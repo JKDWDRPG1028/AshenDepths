@@ -1,5 +1,12 @@
-# Ashen Depths — v1.0
-An original, offline-capable top-down action roguelite. No external assets, accounts, frameworks, dependencies, or servers required. The gameplay, lore, names, sprites, and levels are original.
+# Ashen Depths — v1.1: Lanternlight
+An original, offline-capable top-down action roguelite. No external asset requests, accounts, frameworks, runtime dependencies, or servers required. Original local sprite atlases ship with the game. The gameplay, lore, names, sprites, and levels are original.
+
+## v1.1 visual and input update
+- New original pixel-art atlases: 1,024 character/companion/guardian frames, 160 regional floor/wall tiles, 28 prop tiles and class portraits.
+- Cached dungeon geometry, animated torches, shadows, two lighting modes, camera zoom options, smoother fog edges, hit particles and remnant markings.
+- Added full-height mobile gameplay, dedicated touch pointer ownership, long-press text-selection/context-menu/callout prevention, independent movement/attack release and cancellation handling.
+- Existing v1.0 profile and suspended expedition keys remain compatible. Export a backup before uploading anyway.
+- The update-only archive contains the replaced/new files at ZIP root, including all art PNGs. Keep existing data.js and icon/manifest files.
 
 ## Play and publish
 1. Extract the ZIP. Keep all files together.
@@ -32,5 +39,5 @@ The game pauses when its tab loses focus or an inventory/settings/talent menu op
 - Automatic profile and suspended-run save, portable JSON export/import, optional synthesized sound effects.
 
 ## Testing and limitations
-The supplied test script exercises dungeon generation, map connectivity, class statistics, each class skill, gear, level-up, mastery paths, boss unlocks, floor progression, extraction, death, and save/restore using a lightweight DOM/canvas mock. This execution environment lacked a working Chromium binary, so no full browser rendering, real-device touch test or long-play balance test was performed.
-This is a first playable release, not a feature-for-feature recreation of any existing game. All visuals are lightweight original procedural pixel-style art. Multiplayer/co-op, custom level editor, cloud synchronization, hireable mercenaries (beyond companion spirits), more active-skill loadouts, and expanded hand-crafted encounter variety are not implemented.
+The supplied smoke test script exercises dungeon generation, map connectivity, class statistics, each class skill, gear, level-up, mastery paths, boss unlocks, floor progression, extraction, death, and save/restore using a lightweight DOM/canvas mock. The additional render-input test uses the optional @napi-rs/canvas Node package to decode and render the actual bundled sprite/texture assets across all eight regions, and exercise simulated independent touch pointers. Both automated tests passed. This execution environment lacks a working Chromium binary, so no full browser DOM layout test, real-device iOS Safari touch test or long-play balance test was performed.
+This is a first playable release, not a feature-for-feature recreation of any existing game. All visuals are lightweight original procedural pixel-style art, now generated into bundled sprite atlases. Multiplayer/co-op, custom level editor, cloud synchronization, hireable mercenaries (beyond companion spirits), more active-skill loadouts, and expanded hand-crafted encounter variety are not implemented.
