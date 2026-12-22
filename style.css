@@ -86,3 +86,29 @@
 /* v4.1 painted characters, smooth sprite sampling without changing collision or controls. */
 #world{image-rendering:auto}.sprite-portrait,.sprite-portrait.large{background-image:url("dark-portraits.webp");image-rendering:auto;filter:drop-shadow(0 3px 3px #0009)}.sprite-portrait{--size:52px}.sprite-portrait.large{--size:132px;background-color:#12171b;border-color:#766653;box-shadow:inset 0 0 24px #080b0ecc}
 @media(max-width:600px){.sprite-portrait{--size:44px}.sprite-portrait.large{--size:110px}}
+
+/* Paths of Ascension and the remappable battlefield ability. */
+.ascension-entry{border-color:#8a7351;color:#e5cb9b}
+.ascension-entry.ascension-pending{border-color:#edc77f;background:linear-gradient(150deg,#45372b,#25242d);box-shadow:0 0 12px #ddb46630}
+.ascension-heading{margin:14px 0 9px;padding:10px 12px;background:#25232b;border-left:2px solid #c7aa77}
+.ascension-heading h3{margin:0 0 5px}
+.ascension-heading p{margin:0;font-size:13px}
+.ascension-cards{display:grid;gap:9px}
+.ascension-card{border:1px solid var(--asc-color);border-left-width:3px;border-radius:7px;background:linear-gradient(140deg,#292731,#15191f);padding:12px;box-shadow:0 4px 12px #0003}
+.ascension-card .ascension-tier{display:block;color:var(--asc-color);font-size:10px;letter-spacing:.7px;text-transform:uppercase;margin-bottom:4px}
+.ascension-card>b{display:block;font:600 18px Georgia,serif;color:#f2e9d5}
+.ascension-card p{font-size:13px;margin:7px 0 5px;line-height:1.45;color:#ccc6b9}
+.ascension-card button{margin-top:8px;border-color:var(--asc-color)}
+.ascension-history{margin-top:12px;padding:9px;border:1px solid #51483a;border-radius:6px}
+.ascension-history summary{color:#d8c59f;cursor:pointer;font-size:14px}
+.ascension-history .ascension-card{margin-top:8px}
+.screen-skill{position:absolute;right:12px;bottom:16px;z-index:6;width:82px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1.5px solid #c8ac78;border-radius:15px;padding:6px 5px;background:radial-gradient(ellipse at 50% 15%,#534737e8,#1b202be8 70%);color:#f3dfb7;box-shadow:0 3px 12px #000a,inset 0 0 0 3px #bda57312;touch-action:none}
+.screen-skill[hidden]{display:none!important}
+.screen-skill-symbol{font-size:22px;line-height:1;color:#ffdfa0;text-shadow:0 0 8px #e9ba68}
+.screen-skill b{font-size:10px;font-weight:650;line-height:1.15;text-align:center;white-space:normal}
+.screen-skill small{font-size:9px;color:#bfb9a6}
+.screen-skill.cooling{border-color:#746856;background:#20232be8;opacity:.83}
+.screen-skill.cooling::after{content:"";height:3px;width:calc(var(--skill-progress,0)*100%);background:#d2ad75;position:absolute;bottom:0;left:0;border-radius:2px}
+@media(pointer:coarse){.screen-skill{bottom:130px;right:15px}}
+@media(pointer:coarse) and (orientation:landscape){.screen-skill{bottom:87px;right:14px;min-height:62px;width:74px}}
+@media(min-width:800px){.ascension-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.ascension-card{display:flex;flex-direction:column}.ascension-card button{margin-top:auto}}

@@ -2,7 +2,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('ass
 const root=path.resolve(__dirname);const {createCanvas,Image:NativeImage}=require('@napi-rs/canvas');
 const elements={},storage=new Map(),noop=()=>{};
 const dims={world:[880,530],minimap:[128,104]};
-const eventMap={};const actionButtons=[['attack','touchAttack'],['attack','barAttack'],['skill1','barSkill'],['skill2','barSkill2'],['dodge','barDodge'],['potion','barPotion'],['interact','barInteract']];
+const eventMap={};const actionButtons=[['attack','touchAttack'],['attack','barAttack'],['skill1','barSkill'],['skill2','barSkill2'],['screenSkill','screenSkill'],['dodge','barDodge'],['potion','barPotion'],['interact','barInteract']];
 function el(id){
  if(elements[id])return elements[id];
  let o=dims[id]?createCanvas(...dims[id]):{};
@@ -13,7 +13,7 @@ const loaded=[];class Image extends NativeImage{set src(v){super.src=fs.readFile
 const document={body:el('body'),getElementById:el,querySelectorAll:(selector)=>selector==='[data-action]'?actionButtons.map(([a,id])=>{const b=el(id);b.dataset.action=a;return b;}):[],addEventListener:noop,createElement:t=>t==='canvas'?createCanvas(1,1):el('created')};
 const window={devicePixelRatio:2,addEventListener:(k,f)=>{eventMap['window:'+k]=f},getSelection:()=>({removeAllRanges:noop})};
 const context=vm.createContext({console,document,window,Image,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:noop,confirm:()=>true,Math,Date,Number,Array,Set,Object,String,JSON,Error,Blob,URL,setTimeout,navigator:{},location:{protocol:'file:',hostname:''}});
-for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
+for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
 const t=s=>vm.runInContext(s,context);
 (async()=>{await Promise.all(loaded.map(i=>i.decode()));
 assert(t('Art.ready()&&Art.directionalReady()&&Art.animationReady()'),'Directional atlas failed to load');
@@ -98,6 +98,18 @@ eventMap['game:selectstart'](a);assert(a.prevented);
 eventMap['game:contextmenu'](a);assert(a.prevented);
 eventMap['touchAttack:pointerdown'](a);assert(t('attackPointer===11&&mouse.down'));eventMap['joystick:pointerdown'](j);eventMap['touchAttack:pointerup'](a);assert(t('joyPointer===22&&!mouse.down'));eventMap['joystick:pointerup'](j);
 let action=evt(33,300,100);eventMap['barSkill:pointerdown'](action);assert(t('run.player.q>0'));let cooldown=t('run.player.q');eventMap['barSkill:click']({...action,detail:1});assert(t('run.player.q')===cooldown);
+eventMap['barSkill:pointerup'](action);
+t('profile.settings.screenSkills.monk="r";run.player.r=0;run.player.energy=run.stats.energy;updateHud()');
+eventMap['joystick:pointerdown'](j);eventMap['touchAttack:pointerdown'](a);
+let floating=evt(44,600,200);eventMap['screenSkill:pointerdown'](floating);
+assert(t('run.player.r>0&&joyPointer===22&&attackPointer===11&&!$("screenSkill").hidden'));
+let rc=t('run.player.r');eventMap['screenSkill:click']({...floating,detail:1});assert(t('run.player.r')===rc);
+eventMap['screenSkill:pointerup'](floating);eventMap['joystick:pointerup'](j);eventMap['touchAttack:pointerup'](a);
+t('profile.settings.screenSkills.monk="off";run.player.r=0;updateHud();action("screenSkill")');assert(t('$("screenSkill").hidden&&run.player.r===0'));
+context.effectsCanvas=ac;ac.clearRect(0,0,256,256);
+t('for(const [i,k] of Object.keys({arrow:1,steel:1,fire:1,ice:1,storm:1,holy:1,poison:1,nature:1,void:1,blood:1,rune:1,arcane:1}).entries())SpellFX.projectile(effectsCanvas,{x:36+i%4*65,y:20+Math.floor(i/4)*50,vx:300,vy:0,r:5,ally:true,visual:k},.4);SpellFX.chest(effectsCanvas,{x:50,y:185},.4);SpellFX.effect(effectsCanvas,{type:"ring",visual:"holy",x:140,y:190,radius:35,life:.3,max:.5},.4)');
+assert(ac.getImageData(0,0,256,256).data.some((p,i)=>i%4===3&&p>0),'Effects render blank');
+console.log('PASS remappable screen skill, cooldown, independent three-touch input, off switch');
 console.log('PASS independent multi-touch IDs, capture loss, action buttons, selection and context menu suppression');
 
 })().catch(e=>{console.error(e);process.exitCode=1})

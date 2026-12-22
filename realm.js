@@ -161,7 +161,7 @@ const Realm=(()=>{
    case 'ward':if(n%3===0)p.guard=Math.max(p.guard,.55*m);break;
    case 'distance':d*=distp>165?1+.28*m:distp<65?.72:1;break;
    case 'venom':e.poison=Math.min(3.5,Math.max(e.poison||0,2*m));if(n%3===0)e.mark=Math.max(e.mark,2);break;
-   case 'fire':if(n%3===0){for(let z of r.enemies)if(z!==e&&z.hp>0&&dist(z,e)<48&&lineClear(e,z))damageEnemy(z,d*.55*m,false);r.fx.push({type:'ring',x:e.x,y:e.y,radius:48,color:'#f0a25c',life:.24,max:.24});}break;
+   case 'fire':if(n%3===0){for(let z of r.enemies)if(z!==e&&z.hp>0&&dist(z,e)<48&&lineClear(e,z))damageEnemy(z,d*.55*m,false);r.fx.push({type:'ring',x:e.x,y:e.y,radius:48,color:'#f0a25c',visual:'fire',life:.24,max:.24});}break;
    case 'combo':if(n%4===0){d*=1+.5*m;e.stun=Math.max(e.stun,boss?.12:.55*m);}break;
    case 'heal':if(n%4===0)p.hp=Math.min(s.hp,p.hp+s.hp*.018*m);break;
    case 'rage':d*=1+(1-p.hp/s.hp)*.55*m;break;
@@ -185,17 +185,17 @@ const Realm=(()=>{
    case 'vanguard':p.guard=3.5*power;hit(74,d*1.25,e=>e.mark=4,.95);ring(74,col);break;
    case 'ranger':shot(p.x,p.y,a,d*2.6,555,460,{pierce:true,mark:4,stun:.6,r:5,color:col});break;
    case 'cutpurse':p.invul=.50;for(let i=0;i<12;i++)move(p,Math.cos(a)*7,Math.sin(a)*7);hit(76,d*1.1,e=>e.poison=5*power);ring(76,col);break;
-   case 'pyromancer':{let x=p.x+Math.cos(a)*82,y=p.y+Math.sin(a)*82;if(!openAt(x,y)||!lineClear(p,{x,y})){x=p.x;y=p.y;}r.mines.push({x,y,life:12,dmg:d*3.4*power,color:'#f68a54'});r.fx.push({type:'ring',x,y,radius:80,color:'#ff935b',life:.45,max:.45});break;}
+   case 'pyromancer':{let x=p.x+Math.cos(a)*82,y=p.y+Math.sin(a)*82;if(!openAt(x,y)||!lineClear(p,{x,y})){x=p.x;y=p.y;}r.mines.push({x,y,life:12,dmg:d*3.4*power,color:'#f68a54'});r.fx.push({type:'ring',x,y,radius:80,color:'#ff935b',visual:'fire',life:.45,max:.45});break;}
    case 'monk':hit(68,d*3.5*power,e=>e.stun=e.kind==='boss'?.25:1.35,.66);r.fx.push({type:'slash',x:p.x,y:p.y,a,radius:68,color:'#e7c28e',life:.4,max:.4});break;
    case 'templar':p.guard=3.4*power;p.hp=Math.min(s.hp,p.hp+s.hp*.19);hit(78,d*1.5,e=>e.stun=.5);ring(78,'#f5db9d');break;
    case 'berserker':p.fury=5*power;hit(95,d*(1.8+(1-p.hp/s.hp)*.9));ring(95,col);break;
-   case 'necromancer':if(r.allies.length){for(let ally of r.allies.slice(0,4)){for(let e of r.enemies)if(e.hp>0&&dist(ally,e)<95&&lineClear(ally,e)){damageEnemy(e,d*1.35*power);e.poison=2.8;}r.fx.push({type:'ring',x:ally.x,y:ally.y,radius:95,color:col,life:.4,max:.4});}r.allies=[];}else{hit(105,d*1.3,e=>e.poison=4);ring(105,col);}break;
+   case 'necromancer':if(r.allies.length){for(let ally of r.allies.slice(0,4)){for(let e of r.enemies)if(e.hp>0&&dist(ally,e)<95&&lineClear(ally,e)){damageEnemy(e,d*1.35*power);e.poison=2.8;}r.fx.push({type:'ring',x:ally.x,y:ally.y,radius:95,color:col,visual:'poison',life:.4,max:.4});}r.allies=[];}else{hit(105,d*1.3,e=>e.poison=4);ring(105,col);}break;
    case 'frost':shot(p.x,p.y,a,d*2.3,455,410,{pierce:true,stun:1.45*power,r:6,color:'#b4eafa'});break;
    case 'druid':hit(100,d*.8,e=>e.stun=e.kind==='boss'?.18:1.35);r.allies.push({x:p.x,y:p.y+8,life:19*power,atk:0,color:col,damage:d*.72});ring(100,col);break;
    case 'lancer':{let hitIds=new Set();p.invul=.28;for(let i=0;i<17;i++){move(p,Math.cos(a)*8,Math.sin(a)*8);for(let e of r.enemies)if(e.hp>0&&!hitIds.has(e.id)&&dist(e,p)<28){hitIds.add(e.id);damageEnemy(e,d*2.25*power);}}r.fx.push({type:'slash',x:p.x,y:p.y,a,radius:49,color:col,life:.3,max:.3});break;}
    case 'gunsmith':for(let j=-1;j<=1;j++)shot(p.x,p.y,a+j*.18,d*1.45,430,370,{pierce:true,r:5,color:col});break;
    case 'duelist':p.invul=.48;p.riposte=true;for(let i=0;i<9;i++)move(p,Math.cos(a)*7,Math.sin(a)*7);hit(51,d*1.55,null,.8);ring(42,col);break;
-   case 'storm':{let cur=p,ids=new Set();for(let i=0;i<6;i++){let e=r.enemies.filter(e=>e.hp>0&&!ids.has(e.id)&&dist(e,cur)<175&&lineClear(cur,e)).sort((x,y)=>dist(x,cur)-dist(y,cur))[0];if(!e)break;ids.add(e.id);r.fx.push({type:'beam',x:cur.x,y:cur.y,x2:e.x,y2:e.y,color:'#f7ebad',life:.35,max:.35});damageEnemy(e,d*1.7*power);e.stun=.4;cur=e;}break;}
+   case 'storm':{let cur=p,ids=new Set();for(let i=0;i<6;i++){let e=r.enemies.filter(e=>e.hp>0&&!ids.has(e.id)&&dist(e,cur)<175&&lineClear(cur,e)).sort((x,y)=>dist(x,cur)-dist(y,cur))[0];if(!e)break;ids.add(e.id);r.fx.push({type:'beam',x:cur.x,y:cur.y,x2:e.x,y2:e.y,color:'#f7ebad',visual:'storm',life:.35,max:.35});damageEnemy(e,d*1.7*power);e.stun=.4;cur=e;}break;}
    case 'warden':{let e=r.enemies.filter(e=>e.hp>0&&dist(e,p)<215&&lineClear(p,e)).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(e)e.mark=6;for(let i=0;i<2;i++)r.allies.push({x:p.x+int(-12,12),y:p.y+int(-12,12),life:10*power,atk:0,color:col,damage:d*.53});ring(64,col);break;}
    case 'cleric':{let faith=p.faith||0;p.faith=0;r.sanctum={x:p.x,y:p.y,life:6,pulse:0,power:d*(.65+faith*.045)*power,healing:s.hp*(.012+faith*.0015)*power};ring(105,'#9de9cd',.6);break;}
    case 'paladin':{for(let e of r.enemies)if(e.hp>0&&dist(p,e)<108+e.r&&dir(e)<1.25&&lineClear(p,e)){let marked=e.mark>0;damageEnemy(e,d*(marked?2.6:1.65)*power);if(e.hp>0){e.stun=Math.max(e.stun,e.kind==='boss'?.14:marked?1.1:.35);e.mark=0;}}ring(108,'#ffe0a0',.5);break;}
@@ -205,7 +205,7 @@ const Realm=(()=>{
  function chainReady(q){let a=P(),w=profile.world,k=q.need;if(q.kind==='discovery')return w.landmarks.includes(k[0])&&a.secrets.includes(k[1]);if(q.kind==='boss')return !!a.bosses[k[0]]&&a.rep[q.rep[0]]>=q.rep[1];if(q.kind==='craft')return has('ore',k[0])&&has('alloy',k[1])&&level('smithing')>=k[2];if(q.kind==='siteboss')return a.secrets.includes(k[0])&&!!a.bosses[k[1]];if(q.kind==='dual')return !!w.bosses['region-'+k[0]]&&!!a.bosses[k[1]];if(q.kind==='reputation')return a.secrets.includes(k[0])&&a.rep[k[1]]>=k[2];if(q.kind==='final')return a.secrets.includes(k[0])&&!!a.bosses[k[1]]&&profile.stats.deepest>=k[2];return false;}
  function chainAction(){let a=P(),q=RD.chain[a.chain],t=town();if(!q||t?.id!==q.town)return;if(!a.chainActive){a.chainActive=true;save();ledger('story');return;}if(!chainReady(q))return;
   if(a.chain===7){if(run.pack.length>=48){notify('Free pack space before claiming the final reward.');return;}let slot=RD.setSlots.find(s=>!ownsSet(run.hero,s));if(slot)giveSet(run.hero,slot,35);}
-  if(q.kind==='craft'){material('ore',-12);material('alloy',-4);}a.chain++;a.chainActive=false;profile.gold+=q.reward;material('sigil',2);faction(t.biome,85);hero(run.hero).xp+=140+a.chain*100;recalc();save();ledger('story');
+  if(q.kind==='craft'){material('ore',-12);material('alloy',-4);}a.chain++;a.chainActive=false;profile.gold+=q.reward;material('sigil',2);faction(t.biome,85);let unlocked=gainMastery(run.hero,140+a.chain*100);recalc();save();if(unlocked)showAscension(run.hero);else ledger('story');
  }
  function craft(kind){if(run&&!town())return;let a=P(),lvl=level('smithing'),id=run?.hero||selected;
   if(kind==='alloy'){if(!has('ore',3)||!pay(12))return;material('ore',-3);material('alloy',1);profession('smithing',35);}

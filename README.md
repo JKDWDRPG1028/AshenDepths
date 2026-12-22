@@ -1,12 +1,23 @@
-# Ashen Depths — v4.4: Natural Gait & Scale
+# Ashen Depths — v4.5: Paths of Ascension
 
 An original solo top-down action roguelite and open-world fantasy RPG for static GitHub Pages. No runtime dependencies, server, accounts, or external asset requests. All game art, maps, names, quests and characters are original.
 
 ## Install or upgrade
 1. Export a backup from the game's settings before replacing files.
-2. Extract the full release for a new repository, or the update-only ZIP over **v4.3**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v4.3 assets. Every file is at the root (no subfolders). The test-*.cjs files and build_*.py art generator scripts are optional for hosting.
-3. Wait for GitHub Pages to finish deploying. Reload the page; the v4.4 footer and Crown Saga title confirm the new version. The service worker refreshes its cache.
+2. Extract the full release for a new repository, or the update-only ZIP over **v4.4**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v4.4 assets. Every file is at the root (no subfolders). The test-*.cjs files and build_*.py art generator scripts are optional for hosting.
+3. Wait for GitHub Pages to finish deploying. Reload the page; the v4.5 footer and Crown Saga title confirm the new version. The service worker refreshes its cache.
 4. Keep the same site URL and browser to preserve local progress. Existing equipment and profile progress are retained. A suspended v3 dungeon keeps its original dimensions until descending to the next floor. A suspended v3 surface journey migrates positions, fog of war and dropped loot; active enemies respawn in the new geography. The hero may be relocated to their last settlement if their translated position is blocked. Backups are recommended. Back up regularly.
+
+## v4.5 — Paths of Ascension
+
+- **300 original permanent passive options:** 84 shared and 12 unique to each of the 18 classes. Each hero independently drafts three new choices every five permanent mastery levels (5–100); choose one. The other two and the chosen card cannot ever appear again in that hero's current prestige. Pending choices are saved; leaving, reloading or declining to choose does not reroll them. Existing high-mastery heroes receive all previously earned milestone choices in sequence.
+- Six passive rarities, with Rare unlocking at mastery 15, Epic at 35, Legendary at 60 and Mythic at 85. The draft favors lower rarities. At least one class-exclusive option is offered every tenth mastery level when an eligible unused one remains. Stats, procs and stacking are capped; class-exclusive options support distinct playstyles rather than giving every class the same abilities.
+- The Paths of Ascension button is in the hero's Keep panel and expedition pause menu; it also appears after expedition returns when choices are pending and opens after a quest crosses a milestone. This uses permanent mastery, not temporary dungeon-run levels. At mastery 100, after choosing all 20, optional prestige resets mastery XP, mastery paths, specialization and passives (fresh seed and draft pool), while preserving gear, world progress and currencies. Prestige only when no expedition is active or suspended. Old passive bonuses never stack across prestige.
+- Canvas spell overhaul: layered fire, storm, holy, frost, blood, nature, poison, void, arcane, steel, rune and arrow projectiles; differentiated cast glyphs, sweeping weapons, arcs, runes, sparks, impacts and blast rings. Hostile projectiles have a warm warning rim. The original character art, controls and projectile collision remain. No external assets are required.
+- **Astral Reliquaries:** 0.2% chance per newly generated dungeon floor (one roll per generation, independent, roughly 1 in 500; not guaranteed in 500). An original animated gilded coffer is placed in a reachable room. The chest grants three gear drops, one at the highest tier unlocked by effective depth up to Legendary, plus gold and embers. The other two use normal treasure roll weights; depth gates still apply. Opening is saved and counted once in Chronicle. Existing generated dungeon floors aren't retroactively rerolled.
+- **Floating skill button:** Settings → On-screen ability. Choose Q, R or Off per hero, default Q. Independent touch input allows movement and attack to stay held while casting. It shows cooldown and cost; the original bottom bar still works. No additional cooldown or cost bypass.
+
+Validation: dependency-free smoke tests, procedural map and save tests, world/realm tests, real Canvas rendering and multitouch simulation, animation audit, and new Ascension checks covering all 18 class pools across 100 seeds, milestone persistence, prestige, chest odds/loot, and floating ability. Device-specific iPhone gameplay and long-run balance still need player testing.
 
 ## v4.4 scale and locomotion overhaul
 
