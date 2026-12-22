@@ -3,15 +3,15 @@
 <body><div id="app">
 <header><div class="brand"><span class="crest">✦</span><div><b>ASHEN DEPTHS</b><small>THE LAST LANTERN COMPANY</small></div></div><div id="funds" class="funds"></div><button id="menuBtn" class="quiet" title="Settings">☰</button></header>
 <main id="town">
-<div class="hero"><div class="hero-art"><span>✧</span></div><div class="hero-copy"><div class="eyebrow">THE LANTERN KEEP</div><h1>Beyond the last light.</h1><p>Choose your wanderer. Descend into the ruins. Bring something back alive.</p><div id="townStats" class="statline"></div></div></div>
+<div class="hero"><div class="hero-art"><span>✧</span></div><div class="hero-copy"><div class="eyebrow">THE LANTERN KEEP</div><h1>Beyond the last light.</h1><p>Cross Emberreach, discover settlements and descend into the ruins. Bring something back alive.</p><div id="townStats" class="statline"></div></div></div>
 <nav id="nav"><button data-tab="expedition" class="selected">Expedition</button><button data-tab="armory">Armory</button><button data-tab="keep">Keep</button><button data-tab="contracts">Contracts</button><button data-tab="chronicle">Chronicle</button></nav><section id="panel"></section>
 </main>
 <main id="game" hidden>
-<div class="runhead"><div><b id="floorName">Floor 1</b><small id="runObjective"></small></div><div id="runCurrency"></div><button id="pauseBtn" class="quiet">☰ Pause</button></div>
+<div class="runhead"><div><b id="floorName">Floor 1</b><small id="runObjective"></small></div><div id="runCurrency"></div><button id="mapBtn" class="quiet" aria-label="World map">⌖ Map</button><button id="pauseBtn" class="quiet">☰ Pause</button></div>
 <div class="battle"><canvas id="world" tabindex="0"></canvas><canvas id="minimap" width="128" height="104"></canvas><div id="toast" aria-live="polite"></div><div id="vitals"><div class="bar hp"><i id="hpFill"></i><span id="hpText"></span></div><div class="bar mana"><i id="energyFill"></i><span id="energyText"></span></div><div class="bar xp"><i id="xpFill"></i><span id="xpText"></span></div></div><div id="mobile"><div id="joystick"><i></i></div><div id="touchActions"><button data-action="attack">⚔</button><button data-action="dodge">↗</button><button data-action="interact">✦</button></div></div></div>
 <div class="actionbar"><button data-action="attack"><kbd>Click / F</kbd><b>Attack</b></button><button data-action="skill1" id="skill1"><kbd>Q</kbd><b>Skill</b></button><button data-action="skill2" id="skill2"><kbd>R</kbd><b>Skill</b></button><button data-action="dodge" id="dodge"><kbd>Space</kbd><b>Dodge</b></button><button data-action="potion" id="potion"><kbd>H</kbd><b>Flask</b></button><button data-action="interact"><kbd>E</kbd><b>Interact</b></button><button id="bagBtn"><kbd>I</kbd><b>Pack</b></button></div>
-<div class="hint"><span>WASD / arrows · attack with mouse or F · E to open, descend or extract.</span><span id="companionStatus"></span></div>
+<div class="hint"><span>WASD / arrows · attack with mouse or F · E to interact · M for map / journal.</span><span id="companionStatus"></span></div>
 </main>
 <div id="modal" hidden><div class="modal-card"><button class="close" id="modalClose" aria-label="Close">×</button><div id="modalBody"></div></div></div>
-<footer>ASHEN DEPTHS <span>v1.1 · LOCAL SAVE · SOLO OFFLINE</span></footer></div>
-<script src="data.js"></script><script src="art-atlas.js"></script><script src="game.js"></script><script src="art-renderer.js"></script><script src="ui.js"></script></body></html>
+<footer>ASHEN DEPTHS <span>v2.0 · LOCAL SAVE · SOLO OFFLINE</span></footer></div>
+<script src="data.js"></script><script src="art-atlas.js"></script><script src="world-atlas.js"></script><script src="game.js"></script><script src="art-renderer.js"></script><script src="world.js"></script><script src="ui.js"></script></body></html>

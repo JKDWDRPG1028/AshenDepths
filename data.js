@@ -82,3 +82,20 @@ Object.assign(D.enemies,{
  null:['Null Sentinel','splitter',140,26,48,'#9f9fd6'],hollow:['Hollow Apostle','healer',125,21,56,'#c7b8e8'],rift:['Rift Stalker','charge',125,28,95,'#8d96d1']
 });
 [['bell','mourn','scarab'],['ooze','reed','moss'],['slag','hammer','coal'],['starling','prism','meteor'],['snow','crystal','mist'],['bramble','bloom','root'],['hound','crackle','mask'],['null','hollow','rift']].forEach((a,i)=>D.biomes[i].monsters.push(...a));
+
+// v2.0 rarity ladder. Existing seven rarity indices are preserved for older saves.
+// [label, color, power scalar, relative base weight, minimum effective depth]
+const LOOT_LADDER=[
+ ['Common','#b0b4b8',1,57,1],['Uncommon','#77c293',1.18,26,1],['Rare','#67b1ea',1.43,11,1],
+ ['Epic','#b18bf1',1.80,4.5,2],['Legendary','#f4bd68',2.25,1.2,4],['Mythic','#f276a8',2.85,.35,8],
+ ['Ascendant','#a8ffff',3.60,.13,12],['Ethereal','#d4a4ff',4.35,.065,18],['Celestial','#ffe9a6',5.15,.031,25],
+ ['Primordial','#83e39c',6.05,.015,35],['Eclipse','#f5825c',7.05,.0075,45],['Sovereign','#8da3ff',8.20,.0036,60],
+ ['Transcendent','#f6a3ed',9.45,.0017,75],['Eternal','#fff4df',11,.00075,95]
+];
+D.rarities=LOOT_LADDER;
+D.difficulties=[
+ {name:'Adventurer',hp:1.28,dmg:1.24,speed:1.06,gold:1,luck:0,desc:'Demanding, forgiving enough to learn.'},
+ {name:'Veteran',hp:1.58,dmg:1.48,speed:1.12,gold:1.25,luck:.10,desc:'Recommended · stronger enemies, better rewards.'},
+ {name:'Nightmare',hp:1.85,dmg:1.72,speed:1.16,gold:1.55,luck:.22,desc:'Brutal combat and rarer finds.'},
+ {name:'Abyssal',hp:2.30,dmg:2.05,speed:1.22,gold:1.85,luck:.35,desc:'Endgame challenge for established heroes.'}
+];

@@ -63,3 +63,6 @@
  #touchActions button{width:41px;height:41px}
  #toast{bottom:92px}
 }
+/* The Emberreach, v2.0 */
+#mapBtn{white-space:nowrap}.runhead{gap:7px}.runhead>div:first-child{min-width:0;flex:1}.runhead>div:first-child b{overflow-wrap:anywhere}.runhead #runCurrency{white-space:nowrap}
+@media(max-width:730px){.runhead{gap:4px}.runhead #runCurrency{white-space:normal;font-size:9px;max-width:64px;flex:0 0 auto}.runhead>button{padding:7px 6px;font-size:10px}.runhead>div:first-child b{font-size:13px}.runhead>div:first-child small{font-size:9px}}

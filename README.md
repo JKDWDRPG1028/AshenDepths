@@ -1,43 +1,54 @@
-# Ashen Depths — v1.1: Lanternlight
-An original, offline-capable top-down action roguelite. No external asset requests, accounts, frameworks, runtime dependencies, or servers required. Original local sprite atlases ship with the game. The gameplay, lore, names, sprites, and levels are original.
+# Ashen Depths — v2.0: Emberreach
 
-## v1.1 visual and input update
-- New original pixel-art atlases: 1,024 character/companion/guardian frames, 160 regional floor/wall tiles, 28 prop tiles and class portraits.
-- Cached dungeon geometry, animated torches, shadows, two lighting modes, camera zoom options, smoother fog edges, hit particles and remnant markings.
-- Added full-height mobile gameplay, dedicated touch pointer ownership, long-press text-selection/context-menu/callout prevention, independent movement/attack release and cancellation handling.
-- Existing v1.0 profile and suspended expedition keys remain compatible. Export a backup before uploading anyway.
-- The update-only archive contains the replaced/new files at ZIP root, including all art PNGs. Keep existing data.js and icon/manifest files.
+An original, solo top-down action roguelite and open-world fantasy RPG. Runs on static GitHub Pages; no external asset requests, accounts, frameworks, runtime dependencies, or servers. All art, names, quests and geography are original.
 
-## Play and publish
-1. Extract the ZIP. Keep all files together.
-2. Open index.html in a desktop browser to try the game, or upload every extracted file to the root of a new GitHub repository.
-3. In the repository Settings → Pages, deploy from a branch (usually main, /root).
-4. Open the GitHub Pages URL once while online. The service worker then caches the game for offline playback when supported. On a phone, use your browser's Add to Home Screen or Install command if available.
-5. Export your save from the menu regularly. Data is stored in localStorage for the current browser/origin, not on GitHub. Moving from file:// to your Pages URL or another device requires a backup import.
+## What's new in v2.0
 
-## Getting started
-- Select any of the 16 classes. Your class determines starting damage, health, armor, speed, basic attack style, and two active skills.
-- Enter the Candlecrypt, explore rooms, fight enemies, collect loose loot and open containers. Walk to a pickup or press E near an object.
-- Defeat 60% of the floor's initial monster population (rounded up), and any guardian on a boss floor, to open the stairs.
-- Bosses appear on every fifth floor. Defeating one unlocks the next starting region. Continuing deeper advances to another region after each fifth floor; all eight cycle in endless progression.
-- The green return beacon near your starting room lets you safely extract. You keep collected gear and currency, subject to shared stash capacity, and earn permanent hero mastery XP. Death keeps a fraction of unbanked rewards rather than resetting everything.
-- Spend gold and embers at the Keep, equip or forge gear in Armory, buy companions, claim contracts and achievements, and train class-specific mastery paths.
-- Temporary expedition talents are offered each time you level up or use a shrine. Permanent class mastery has 100 levels and three 33-rank paths per class.
+- Explore Emberreach, an interconnected 240 × 176 tile province (42,240 tiles). Travel on foot from Lantern Keep to 12 settlements in 8 regions with different landscapes and danger ratings. Roads, bridges, rivers, mountain passes and wilderness connect the map.
+- 12 quest givers, 12 local merchants, 12 innkeepers and 12 bankers; 32 persistent quests, 32 respawning enemy camps, 8 landmarks and 8 entrances to endless procedural dungeons.
+- Accept quests at a settlement, follow the map's gold quest-target rings, hunt or explore, and return to the giver to claim rewards. Buy/sell local equipment, rest at an inn, or secure carried valuables with a banker. Gear still worn by your hero remains at risk until the journey ends.
+- Enter a dungeon from an overworld portal and use its return beacon to reach the exact entrance again with carried loot intact. A new dungeon begins at floor 1 on each entry. Alternatively, use Quick Dungeon for the classic standalone dungeon experience.
+- Reworked difficulty: stronger enemies, more dangerous deep floors, 72% clear requirement, reduced healing and energy regeneration, lower early loot supply, more demanding dodges, and readable close-range attack tells. Four difficulty modes: Adventurer, Veteran, Nightmare and Abyssal. Veteran is recommended for a new player seeking a challenge.
+- 14 rarity tiers; seven of them new. Common, Uncommon, Rare, Epic, Legendary, Mythic, Ascendant, Ethereal, Celestial, Primordial, Eclipse, Sovereign, Transcendent and Eternal. High-tier drops require effective depth milestones and become progressively rarer even with luck bonuses. An in-game rarity codex explains the odds. Epic/Legendary forging now requires progress; higher rarities are exploration loot.
+- Original new art: 448 surface tiles, 180 surface prop frames (regional vegetation, terrain features, buildings, towers, camps and portals), 160 redesigned dungeon material tiles, 40 new architectural prop frames. Existing animated hero/enemy art, combat particles, local torch light, shadows and camera zoom remain. Surface decoration is spatially indexed and ground chunks are cached; only nearby enemies are simulated.
+- Existing classes, basic controls, save database keys and mobile screen-selection protections remain. Long-press, drag selection and independent touch ownership are handled on the game surface.
 
-## Controls
-Desktop: WASD or arrow keys to move; mouse click/hold to aim and attack; F to auto-aim and attack; Q/R for class skills; Space to dodge; H for healing flask; E to interact; I for pack; Escape to pause.
-Mobile: Left virtual stick to move, sword button to attack nearest visible foe, arrow button to dodge, star button to interact. Skills and flasks are also on the action bar. Touch the world directly to attack toward that point.
-The game pauses when its tab loses focus or an inventory/settings/talent menu opens.
+## Install/update
 
-## Contents
-- 16 classes: Vanguard, Ranger, Shadowblade, Ember Mage, Monkey-Fist Monk, Dawn Templar, Blood Reaver, Gravecaller, Frost Weaver, Briar Warden, Iron Lancer, Runesmith, Blade Dancer, Storm Herald, Beastmaster, Veil Oracle.
-- 32 class skill assignments using 16 underlying combat effects; 48 permanent mastery paths, 12 run talent choices.
-- 8 regions, 51 base enemy definitions, 3 elite modifiers, 8 regional guardians and differentiated attack patterns.
-- Procedurally connected rooms, fog of war, minimap, traps, chests, supply crates, merchants, shrines, treasure caches, occasional healing fountains and return beacons.
-- 7 loot tiers: Common, Uncommon, Rare, Epic, Legendary, Mythic, Ascendant. Six equipment slots. Random names, quality and stat affixes; rare gear unlocks crafting recipes.
-- 12 permanent Keep buildings (20 upgrade ranks each), 5 recruitable companions, 3 difficulties, 4 daily contracts, 12 lifetime achievements, gear upgrades, crafting, shared stash, class mastery, expedition history.
-- Automatic profile and suspended-run save, portable JSON export/import, optional synthesized sound effects.
+1. Extract the full archive for a new repository, or the update-only archive when upgrading v1.1. Upload every extracted file (including PNGs) to the root of the existing GitHub Pages repository. The tests directory is optional for hosting. If using v1.0 or an uncertain version, use the full archive.
+2. Confirm overwrite of existing game files. Do not delete old files that you personally added.
+3. In repository Settings → Pages, deploy from main / root. Once deployment finishes, reload your site. The updated service-worker cache will replace the older game assets. If the old interface persists, close open game tabs and reopen/refresh; keep a backup before clearing any browser data.
+4. Existing local saves remain on the same browser and origin. Export a JSON backup from Settings first. Older saves retain their previous difficulty selection; choose Veteran or higher for a tougher new expedition. A suspended pre-v2 dungeon retains its generated enemies and clear count until you descend to a new floor.
+5. Open the Pages URL once while online to cache the game for offline playback. You may add it to your home screen when supported.
 
-## Testing and limitations
-The supplied smoke test script exercises dungeon generation, map connectivity, class statistics, each class skill, gear, level-up, mastery paths, boss unlocks, floor progression, extraction, death, and save/restore using a lightweight DOM/canvas mock. The additional render-input test uses the optional @napi-rs/canvas Node package to decode and render the actual bundled sprite/texture assets across all eight regions, and exercise simulated independent touch pointers. Both automated tests passed. This execution environment lacks a working Chromium binary, so no full browser DOM layout test, real-device iOS Safari touch test or long-play balance test was performed.
-This is a first playable release, not a feature-for-feature recreation of any existing game. All visuals are lightweight original procedural pixel-style art, now generated into bundled sprite atlases. Multiplayer/co-op, custom level editor, cloud synchronization, hireable mercenaries (beyond companion spirits), more active-skill loadouts, and expanded hand-crafted encounter variety are not implemented.
+## How to play
+
+Choose any of 16 classes and select a difficulty. **Explore Emberreach** starts in Lantern Keep (or the last discovered settlement). Speak to Warden Elric and accept quests; open Map to see roads, settlements, dungeons, landmarks, camps and quest destinations. Approach an NPC or other interactive object and use Interact. Leave safe settlements and fight enemy camps, then visit new settlements. Use banks to secure loot and currency, and inns or flasks to recover. The map shows regional danger levels. Do not rush straight to the farthest region without improving your gear.
+
+**Quick Dungeon** launches the classic dungeon directly. Defeat 72% of the floor's starting enemies and the guardian on boss floors to open the stairs. Guardians appear every fifth floor; deeper floors eventually cycle through all eight dungeon types. Extract at the green return beacon. Use the Keep menu for permanent class mastery, stash and equipment, crafting, buildings, companions, achievements and contracts. In an overworld-linked dungeon, extraction takes you back to its surface portal rather than ending the journey; end the journey safely using a settlement banker.
+
+### Controls
+
+Desktop: WASD or arrows to move; hold mouse click to aim/attack, F for auto-aim; Q/R for skills; Space to dodge; H for healing flask; E to interact; I for pack; M for world map and quest journal; Esc to pause.
+
+Mobile: movement stick, hold sword to attack nearest enemy, arrow for dodge, star for interact; use the skill/flask/action bar. Touch world directly to aim/attack. Use Map and Pause buttons. Automatic pause on lost focus/menu opens.
+
+### Loot progression
+
+The upper seven rarities unlock at effective depths 18, 25, 35, 45, 60, 75 and 95 respectively. Effective dungeon depth = floor + 4 × starting-region index (0–7); surface depth = 1 + 3 × current region index. Higher dungeon depths, boss and treasure sources, difficulty and luck improve odds, but never remove the depth gate. High tiers have increasingly strong base stats and additional randomized affixes. Very high tiers are intentionally long-term finds. Loot odds are per eligible item roll, not per kill.
+
+## Existing content retained
+
+- 16 classes, including Monkey-Fist Monk; 32 class-specific active skill assignments; 48 permanent class mastery paths; 100 mastery levels per class, 12 temporary expedition talents.
+- 8 dungeon regions, 51 base enemy definitions, three elite modifiers, eight guardians, procedural connected floors, fog, minimap, traps, chests, merchants, shrines and treasure caches.
+- Six gear slots; shared stash; item upgrades and crafting; 12 permanent Keep buildings; five recruitable companions; daily contracts, lifetime achievements and expedition history.
+- Automatic local saves, portable backup import/export, optional synthesized sound.
+
+## Validation
+
+Three automated suites:
+- `node tests/smoke.cjs`: 100 randomly generated connected dungeon floors, all 16 classes and 32 skill assignments, combat, item equip, mastering, boss unlock, extraction/death, and save/restore.
+- `node tests/render-input.cjs`: optional @napi-rs/canvas dependency; actual pixel atlas decoding and Canvas rendering across all eight dungeon regions, simulated independent touch pointer handling, selection and context-menu suppression.
+- `node tests/world.cjs`: optional @napi-rs/canvas dependency; all world objectives reachable from the starting settlement, weighted rarity ordering and depth gates, local spawning, hunt/survey progress and quest reward, buying, banking, dungeon return, map rendering and saved-world restoration.
+
+All three suites passed in the execution environment. A live desktop browser / iOS device and long-duration balance and performance testing were not available; the game is not guaranteed to achieve a particular FPS on every device. This is an original first open-world expansion, not a recreation of an existing commercial game. World geography is fixed; wilderness decoration is deterministically generated, and dungeons are procedural. No multiplayer, mount system, fast travel, building interiors, online economy or cross-device cloud sync yet. Your progress is local, so keep backup files.
