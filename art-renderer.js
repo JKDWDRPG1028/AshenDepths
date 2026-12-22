@@ -1,7 +1,7 @@
 'use strict';
 // Original sprite renderer. Every atlas is bundled locally; no external requests.
 const Art=(()=>{
- const sources={sprites:['art-characters.png',48,16],tiles:['art-tiles.png',32,16],props:['art-props.png',48,8],heroes:['dark-heroes.webp',192,6],bestiary:['dark-bestiary.webp',192,10],heroesEast:['dark-heroes-east.webp',192,6],heroesNorth:['dark-heroes-north.webp',192,6],bestiaryEast:['dark-bestiary-east.webp',192,10],bestiaryNorth:['dark-bestiary-north.webp',192,10],actionSouth:['dark-actions-south.webp',192,6],actionEast:['dark-actions-east.webp',192,6],actionNorth:['dark-actions-north.webp',192,6]};
+ const sources={sprites:['art-characters.png',48,16],tiles:['art-tiles.png',32,16],props:['art-props.png',48,8],heroes:['dark-heroes.webp',192,6],bestiary:['dark-bestiary.webp',192,10],heroesEast:['dark-heroes-east.webp',192,6],heroesNorth:['dark-heroes-north.webp',192,6],bestiaryEast:['dark-bestiary-east.webp',192,10],bestiaryNorth:['dark-bestiary-north.webp',192,10],actionSouth:['dark-actions-south.webp',192,6],actionEast:['dark-actions-east.webp',192,6],actionNorth:['dark-actions-north.webp',192,6],gaitSouth:['dark-gait-south.webp',144,6],gaitEast:['dark-gait-east.webp',144,6],gaitNorth:['dark-gait-north.webp',144,6]};
  const images={};function ensureImage(key){if(!images[key]&&sources[key]&&typeof Image!=='undefined'){let i=new Image();i.src=sources[key][0];images[key]=i;}return images[key];}
  // Legacy pixel sprites are retained as a fallback, but normally never decoded.
  for(let key of Object.keys(sources))if(key!=='sprites')ensureImage(key);
@@ -9,12 +9,14 @@ const Art=(()=>{
  const loaded=k=>!!(images[k]?.complete&&images[k].naturalWidth>0);
  function ready(){return ['tiles','props','heroes','bestiary'].every(loaded);}
  function directionalReady(){return ['heroesEast','heroesNorth','bestiaryEast','bestiaryNorth'].every(loaded);}
- function animationReady(){return typeof ArtMotion!=='undefined'&&['actionSouth','actionEast','actionNorth'].every(loaded);}
+ function animationReady(){return typeof ArtMotion!=='undefined'&&['actionSouth','actionEast','actionNorth','gaitSouth','gaitEast','gaitNorth'].every(loaded);}
  // Painted actors: actual front, east profile and north back-view paintings, mirrored profile for west.
  // Feet remain anchored at the combat position, independently of the sprite dimensions.
  const spritePivots={"heroes":[92,79,86,93,85,94,98,80,83,83,55,78,96,89,84,92,86,88],"bestiary":[110,82,89,80,93,103,86,80,82,80,80,87,79,87,87,82,79,82,82,82,87,82,87,122,90,114,79,79,93,114,103,80,80,80,87,87,82,80,80,122,80,82,90,80,90,104,80,79,87,79,82,97,85,104,81,95,93,87,90,97,85,104,81,95,93,87,90,91,96,95,79,91,79,109,73,85,85,85,74,94],"heroesEast":[76,92,84,88,95,76,82,83,79,83,57,65,84,88,79,93,86,81],"bestiaryEast":[95,86,58,78,63,98,89,80,86,80,66,86,77,86,86,78,77,78,78,78,69,78,69,94,83,81,77,77,63,81,98,80,80,66,86,86,78,87,87,94,87,78,83,80,83,95,66,77,86,77,78,71,98,82,71,91,99,84,77,71,98,82,71,91,99,84,77,91,94,91,88,93,84,110,74,92,92,92,76,79],"heroesNorth":[87,99,95,94,95,89,83,97,92,100,109,108,83,91,101,95,97,87],"bestiaryNorth":[95,91,89,102,98,92,97,98,91,98,97,93,99,93,93,96,99,96,96,96,91,96,91,97,97,95,99,99,98,95,92,98,98,97,93,93,96,88,88,97,88,96,97,98,97,96,97,99,93,99,96,93,95,86,96,97,94,88,95,93,95,86,96,97,94,88,95,95,94,95,97,95,100,108,111,96,96,96,97,95]};
  const CELL=192,enemyIds=Object.keys(D.enemies),enemyCount=enemyIds.length;
  const actionPivots={"actionSouth":[104,94,98,109,93,87,92,88,103,88,101,93,95,91,83,73,87,91,100,105,103,47,84,83,121,96,96,90,97,95,99,100,92,92,87,99],"actionEast":[108,102,104,93,103,82,97,81,97,81,96,94,100,93,92,68,91,74,94,85,86,62,82,62,104,61,94,89,98,93,93,80,100,69,95,81],"actionNorth":[98,87,90,90,97,36,93,71,86,45,94,86,88,86,95,74,92,74,98,101,116,106,102,94,85,76,88,90,95,94,98,84,95,96,95,95]};
+ const gaitPivots={"gaitSouth":[111,105,106,104,103,102,105,105,100,101,107,105,102,94,96,90,94,95,102,92,101,96,99,85,95,99,96,91,103,98,99,91,100,100,103,96],"gaitEast":[108,107,100,95,100,104,92,100,91,103,102,107,97,92,94,88,92,88,93,86,94,84,91,80,91,97,95,88,95,89,90,94,98,98,98,95],"gaitNorth":[95,94,92,95,93,92,95,96,96,92,92,89,89,86,97,96,90,88,95,97,100,93,103,102,94,92,92,94,99,95,95,97,101,106,89,91]};
+ const gaitContactPivots={"actionSouth":[104,94,93,95,101,102,97,86,89,95,97,85,116,92,94,98,90,90],"actionEast":[107,101,100,98,96,97,97,92,90,93,81,83,98,94,93,91,98,98],"actionNorth":[93,93,96,96,91,90,87,97,92,99,112,103,86,91,97,98,98,91]};
  const styles=['heavy','bow','thrust','cast','fist','heavy','heavy','cast','cast','cast','thrust','bow','thrust','cast','heavy','cast','cast','heavy'];
  const weaponSides=[-1,1,1,-1,1,-1,-1,1,1,1,1,1,-1,1,1,1,1,-1];
  const beastForms={rat:'beast',toad:'beast',wolf:'beast',snow:'beast',hound:'beast',beetle:'beast',scarab:'beast',slime:'slime',ooze:'slime',wisp:'float',shade:'float',astral:'float',watcher:'float',wraith:'float',mist:'float',starling:'float',rift:'float'};
@@ -27,24 +29,36 @@ const Art=(()=>{
   if(!im?.complete||!im.naturalWidth)return false;
   let mode=pose?.mode??(frame===3?'attack':frame===1||frame===2?'walk':'idle'),phase=pose?.phase??(mode==='attack'?.45:mode==='walk'?anim*2.6:anim/2.05+(x+y)*.0017),keyPose=false;
   let pivot=spritePivots[source]?.[idx]??96;
-  // The painted stride pose is articulated through a full cycle.
-  // The attack painting becomes the primary weapon or casting pose; wind-up
-  // and recovery use the original ready painting with articulated joints.
-  if(type==='heroes'&&(mode==='walk'||mode==='attack')){
-   const actionSource=dir===2?'actionNorth':dir===1||dir===3?'actionEast':'actionSouth';
-   const actionIndex=index*2+(mode==='attack'?1:0);
-   if(loaded(actionSource)&&actionPivots[actionSource]?.[actionIndex]!=null&&
-      (mode==='walk'||phase>=.12&&phase<.85)){
-    source=actionSource;idx=actionIndex;im=images[source];pivot=actionPivots[source][idx];keyPose=true;
+  // A full cycle crosses two separate contact paintings and two passing
+  // phases; never hold a spread-leg painting while the actor slides.
+  let gaitStage=-1,gaitFrame=-1;
+  if(type==='heroes'&&mode==='walk'){
+   const heading=dir===2?'North':dir===1||dir===3?'East':'South',a='action'+heading,g='gait'+heading;
+   const q=((phase%1)+1)%1;gaitFrame=Math.floor(q*8)%8;
+   // Contact A, weight transfer, passing, reach B, contact B,
+   // weight transfer, passing, reach A. The passing art is flexed
+   // differently during each half of the step cycle.
+   gaitStage=[0,0,1,2,2,2,3,0][gaitFrame];
+   if(gaitStage===0&&loaded(a)){
+    source=a;idx=index*2;im=images[source];pivot=gaitContactPivots[a]?.[index]??actionPivots[a]?.[idx]??96;keyPose=true;
+   }else if(loaded(g)&&gaitPivots[g]?.[index*2+(gaitStage===2?0:1)]!=null){
+    source=g;idx=index*2+(gaitStage===2?0:1);im=images[source];pivot=gaitPivots[g][idx];keyPose=true;
+   }else if(loaded(a)){
+    source=a;idx=index*2;im=images[source];pivot=actionPivots[a]?.[idx]??96;keyPose=true;gaitStage=-1;
+   }
+  }else if(type==='heroes'&&mode==='attack'){
+   const a=dir===2?'actionNorth':dir===1||dir===3?'actionEast':'actionSouth',i=index*2+1;
+   if(loaded(a)&&actionPivots[a]?.[i]!=null&&phase>=.12&&phase<.85){
+    source=a;idx=i;im=images[source];pivot=actionPivots[a][idx];keyPose=true;
    }
   }
-  const cols=sources[source][2];if(Math.floor(idx/cols)*CELL>=im.naturalHeight)return false;
+  const cols=sources[source][2],srcCell=sources[source][1];if(Math.floor(idx/cols)*srcCell>=im.naturalHeight)return false;
   const form=type==='heroes'?'human':anatomy(index),style=type==='heroes'?styles[index]:'heavy',weaponSide=type==='heroes'?(weaponSides[index]||1)*(dir===2?-1:1):1;
-  const drawn=typeof ArtMotion!=='undefined'?ArtMotion.frame(source,im,cols,idx,pivot,{mode,phase,form,style,dir:dir===3?1:dir,weaponSide,keyPose,priority:!!pose?.priority}):null;
+  const drawn=typeof ArtMotion!=='undefined'?ArtMotion.frame(source,im,cols,idx,pivot,{mode,phase,form,style,dir:dir===3?1:dir,weaponSide,keyPose,gaitStage,gaitFrame,attackPhase:pose?.attackPhase,cellSize:srcCell,priority:!!pose?.priority}):null;
   context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';
   context.translate(x+w/2,y+h*.85);context.scale(dir===3?-1:1,1);
   if(drawn)context.drawImage(drawn.canvas,-w*(pivot+drawn.pad)/CELL,-h*(.85+drawn.pad/CELL),w*drawn.span/CELL,h*drawn.span/CELL);
-  else context.drawImage(im,(idx%cols)*CELL,Math.floor(idx/cols)*CELL,CELL,CELL,-w*pivot/CELL,-h*.85,w,h);
+  else context.drawImage(im,(idx%cols)*srcCell,Math.floor(idx/cols)*srcCell,srcCell,srcCell,-w*pivot/CELL,-h*.85,w,h);
   context.restore();return true;
  }
  function blit(context,type,key,x,y,w,h,pose=null){
@@ -118,16 +132,24 @@ const Art=(()=>{
    else if(attack||e.alert&&(m<=.03||e.kind==='ranged'||e.kind==='healer'))dir=direction(Math.atan2(run.player.y-e.y,run.player.x-e.x),dir);
    else if(m>.03)dir=direction(Math.atan2(dy,dx),dir);
   }
-  let mode=attack?'attack':m>.03?'walk':'idle',frame=attack?3:mode==='walk'?1+Math.floor(walk/9)%2:0;
-  if(!attack)phase=mode==='walk'?walk/(player?39:32):anim/2.05+(player?0:(e.x+e.y)*.003);
-  const pose={mode,phase,priority:player};
+  const moving=m>.03&&m<72,attackPhase=attack?phase:null;
+  // An attack must not replace the leg cycle when attack + movement are held.
+  // The weapon gesture is layered onto the gait, while stationary attacks use
+  // the complete painted attack poses. Facing follows actual displacement.
+  if(moving)dir=direction(Math.atan2(dy,dx),dir);
+  const mounted=player&&typeof Realm!=='undefined'&&Realm.mounted(),cycle=mounted?64:player?46:Math.max(24,actorSize(e,false)*.76);
+  if(m>=72)walk=prev?.walk||0;
+  const mode=moving?'walk':attack?'attack':'idle';
+  const frame=mode==='attack'?3:mode==='walk'?1+Math.floor(walk/(cycle/2))%2:0;
+  phase=mode==='walk'?walk/cycle:mode==='attack'?attackPhase:anim/2.05+(player?0:(e.x+e.y)*.003);
+  const pose={mode,phase,priority:player,attackPhase:mode==='walk'&&attack?attackPhase:null};
   state.motion.set(key,{x:e.x,y:e.y,walk,dir,frame,pose,attackTotal,remaining:Math.max(e.telegraph||0,e.swing||0),atk:e.atk||0,visualStart});return {dir,frame,pose};
  }
  function passiveFacing(key,x,y,targetX=null,targetY=null){
   let map=typeof key==='object'?state.allies:state.passive,prev=map.get(key),dx=prev?x-prev.x:0,dy=prev?y-prev.y:0,m=Math.hypot(dx,dy),dir=prev?.dir??0;
   if(paused&&prev)return {dir:prev.dir,frame:prev.frame,pose:prev.pose};
   if(!paused){if(m>.13)dir=direction(Math.atan2(dy,dx),dir);else if(targetX!==null&&targetY!==null&&Math.hypot(targetX-x,targetY-y)>1)dir=direction(Math.atan2(targetY-y,targetX-x),dir);}
-  let walk=(prev?.walk||0)+m,frame=m>.13?1+Math.floor(walk/8)%2:0,pose={mode:frame?'walk':'idle',phase:frame?walk/32:anim/2.05+(x+y)*.003};
+  let walk=(prev?.walk||0)+m,frame=m>.13?1+Math.floor(walk/8)%2:0,pose={mode:frame?'walk':'idle',phase:frame?walk/(typeof key==='string'&&key.startsWith('pet:')?25:42):anim/2.05+(x+y)*.003};
   map.set(key,{x,y,dir,walk,frame,pose});return {dir,frame,pose};
  }
  function currentFacing(id='player'){return state.motion.get(id)?.dir??null;}
@@ -139,23 +161,23 @@ const Art=(()=>{
   if(state.sparks.length>140)state.sparks.splice(0,state.sparks.length-140);
  }
  function shadow(e,size){ctx.save();ctx.translate(e.x,e.y+5);ctx.scale(1,.37);let g=ctx.createRadialGradient(0,0,0,0,0,size*.36);g.addColorStop(0,'#000c');g.addColorStop(.48,'#0008');g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(-size*.36,-size*.36,size*.72,size*.72);ctx.restore();}
- function actorSize(e,player){return player?94:e.worldBoss?128:e.rare?94:e.kind==='boss'?106:e.r>=12?76:['rat','slime','toad','scarab','beetle','ooze'].includes(e.type)?60:72;}
+ function actorSize(e,player){return player?60:e.worldBoss?96:e.rare?68:e.kind==='boss'?82:e.r>=12?58:['rat','slime','toad','scarab','beetle','ooze'].includes(e.type)?36:50;}
  function mountActor(e,dir,frame,pose){
   const m=Realm.getMount(),i=m?.id==='elk'?enemyCount+16:enemyCount+24+({courser:0,ironback:1,moonveil:2}[m?.id]??0);
-  const mountSize=124;if(!painted(ctx,'bestiary',i,dir,frame,e.x-mountSize/2,e.y-mountSize*.85+3,mountSize,mountSize,pose))return false;
+  const mountSize=90;if(!painted(ctx,'bestiary',i,dir,frame,e.x-mountSize/2,e.y-mountSize*.85+3,mountSize,mountSize,pose))return false;
   // The riding pose layers the upper body at the saddle, rather than drawing standing feet on the horse.
-  const rider=86,seat=e.y-(dir===2?69:dir===0?64:m?.id==='elk'?58:65),offset=dir===3?11:dir===1?-11:0;
+  const rider=61,seat=e.y-(dir===2?50:dir===0?46:m?.id==='elk'?42:47),offset=dir===3?8:dir===1?-8:0;
   ctx.save();ctx.beginPath();ctx.rect(e.x-rider*.76,seat-rider*.64,rider*1.52,rider*.64);ctx.clip();
   blit(ctx,'sprites','hero/'+run.hero+'/'+dir+'/'+frame,e.x+offset-rider/2,seat-rider*.53,rider,rider,{mode:"idle",phase:pose.phase,priority:true});ctx.restore();return true;
  }
  function sprite(e,player){
   let {dir,frame,pose}=motion(e,player),size=actorSize(e,player),region=e.worldBiome??run.biome,
     key=(player?'hero/'+run.hero:e.worldBoss?'worldboss/'+region:e.rare?'rare/'+region:e.kind==='boss'?'boss/'+region:'enemy/'+e.type)+'/'+dir+'/'+frame;
-  const mounted=player&&typeof Realm!=='undefined'&&Realm.mounted();shadow(e,mounted?90:player?55:size);if(!player&&(e.worldBoss||e.rare)){ctx.strokeStyle=e.worldBoss?'#ef9b6c9a':'#92eed39a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+6,size*.38,size*.17,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}
+  const mounted=player&&typeof Realm!=='undefined'&&Realm.mounted();shadow(e,mounted?66:player?39:size);if(!player&&(e.worldBoss||e.rare)){ctx.strokeStyle=e.worldBoss?'#ef9b6c9a':'#92eed39a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+6,size*.38,size*.17,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}
   if(!player&&e.elite){ctx.strokeStyle='#d7af6eaa';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(e.x,e.y+5,size*.30,size*.15,0,0,Math.PI*2);ctx.stroke();}
   if(player&&e.invul>0)ctx.globalAlpha=.78+.18*Math.sin(anim*45);
   if(!player&&e.flash>0)ctx.globalAlpha=.68;
-  if(mounted){if(!mountActor(e,dir,frame,pose)){RealmVisual.mount(ctx,e,dir);blit(ctx,'sprites',key,e.x-size/2,e.y-size*.85-13,size,size,pose);}}else if(!blit(ctx,'sprites',key,e.x-size/2,e.y-size*.85,size,size,pose)&&e.specialId)RealmVisual.creature(ctx,e,dir,frame,size);
+  if(mounted){if(!mountActor(e,dir,frame,pose)){RealmVisual.mount(ctx,e,dir);blit(ctx,'sprites',key,e.x-size/2,e.y-size*.85-9,size,size,pose);}}else if(!blit(ctx,'sprites',key,e.x-size/2,e.y-size*.85,size,size,pose)&&e.specialId)RealmVisual.creature(ctx,e,dir,frame,size);
   ctx.globalAlpha=1;
   if(player&&e.guard>0){ctx.strokeStyle='#f2d08fa8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+3,21,13,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}
   if(!player&&e.stun>0){for(let i=0;i<3;i++){let a=anim*4+i*2.1;rect(ctx,e.x+Math.cos(a)*8,e.y-size*.69+Math.sin(a)*3,2,2,'#f4d998');}}
@@ -209,8 +231,8 @@ const Art=(()=>{
   let entities=r.enemies.filter(e=>e.hp>0&&on(e.x,e.y,90)&&visible(e.x,e.y)).map(e=>({e,player:false}));entities.push({e:p,player:true});entities.sort((a,b)=>a.e.y-b.e.y);
   if(r.sanctum){let z=r.sanctum;ctx.save();ctx.globalAlpha=.24+.08*Math.sin(anim*4);radial(ctx,z.x,z.y,105,'#a9eed1','#82bea000');ctx.globalAlpha=.7;ctx.strokeStyle='#bcebd1';ctx.lineWidth=2;ctx.beginPath();ctx.arc(z.x,z.y,103,0,Math.PI*2);ctx.stroke();for(let k=0;k<8;k++){let a=k*Math.PI/4;let x=z.x+Math.cos(a)*91,y=z.y+Math.sin(a)*91;ctx.fillStyle='#d7f6dc';ctx.fillRect(x-2,y-2,4,4);}ctx.restore();}
   for(let {e,player} of entities)if(!player)telegraph(e);
-  if(r.pet!=='none'){let pet={x:r.petX||p.x,y:r.petY||p.y};if(on(pet.x,pet.y)){let {dir,frame,pose}=passiveFacing('pet:'+r.pet,pet.x,pet.y,p.x,p.y);shadow(pet,27);blit(ctx,'sprites','pet/'+r.pet+'/'+dir+'/'+frame,pet.x-19,pet.y-30,38,38,pose);}}
-  for(let a of r.allies)if(on(a.x,a.y)){let {dir,frame,pose}=passiveFacing(a,a.x,a.y,p.x,p.y);ctx.globalAlpha=.77;blit(ctx,'sprites','enemy/wisp/'+dir+'/'+frame,a.x-19,a.y-30,38,38,pose);ctx.globalAlpha=1;}
+  if(r.pet!=='none'){let pet={x:r.petX||p.x,y:r.petY||p.y};if(on(pet.x,pet.y)){let {dir,frame,pose}=passiveFacing('pet:'+r.pet,pet.x,pet.y,p.x,p.y);shadow(pet,20);blit(ctx,'sprites','pet/'+r.pet+'/'+dir+'/'+frame,pet.x-14,pet.y-24,28,28,pose);}}
+  for(let a of r.allies)if(on(a.x,a.y)){let {dir,frame,pose}=passiveFacing(a,a.x,a.y,p.x,p.y);ctx.globalAlpha=.77;blit(ctx,'sprites','enemy/wisp/'+dir+'/'+frame,a.x-14,a.y-24,28,28,pose);ctx.globalAlpha=1;}
   if(overworld){
    let oi=0;for(let {e,player} of entities){while(oi<landscape.length&&landscape[oi].y<=e.y){World.drawScenery(ctx,landscape[oi++]);}sprite(e,player);}
    while(oi<landscape.length){let d=landscape[oi++];if(Math.abs(d.x-p.x)<d.size*.30&&d.y-p.y<d.size*.64)ctx.globalAlpha=.55;World.drawScenery(ctx,d);ctx.globalAlpha=1;}
@@ -228,5 +250,5 @@ const Art=(()=>{
   if(near){let labels={stairs:'Descend',exit:'Return to keep',chest:'Open chest',crate:'Open supply crate',shrine:'Use shrine',merchant:'Trade',treasury:'Open treasury',fountain:'Drink',loot:'Collect'};let label=(typeof matchMedia!=='undefined'&&matchMedia('(pointer: coarse)').matches?'✦ ':'[E] ')+(overworld&&World.promptLabel(near)||labels[near.type]);ctx.font='bold 11px system-ui';ctx.textAlign='center';let w=ctx.measureText(label).width+14;let x=near.x-w/2,y=near.y-35;rect(ctx,x,y,w,18,'#13171cec');rect(ctx,x,y,w,1,'#ad9266');ctx.fillStyle='#f0d6a4';ctx.fillText(label,near.x,y+12);}
   ctx.restore();if(!paused){const count=overworld?22:12;ctx.globalAlpha=overworld?.52:.38;for(let i=0;i<count;i++){let x=(hash2(i,61)*.37+anim*(overworld?4:2))%Math.max(1,view.w),y=(hash2(i,87)*.51+anim*(overworld?6:1.4))%Math.max(1,view.h);if(overworld&&r.biome===4){rect(ctx,x,y,2,2,'#eaf4f6');}else if(overworld){rect(ctx,x,y,1,2,r.biome===2?'#e6ae77':'#bcd1a0');}else if(visible(x+ox,y+oy)&&dist({x:x+ox,y:y+oy},p)<210)rect(ctx,x,y,1,1,'#c9ad83');}ctx.globalAlpha=1;}if(state.minimapTime<0||anim-state.minimapTime>=.12){drawMinimap();state.minimapTime=anim;}
  }
- return {ready,directionalReady,animationReady,draw,hit,reset,blit,direction,currentFacing,currentAnimation,passiveFacing,faceAction};
+ return {ready,directionalReady,animationReady,draw,hit,reset,blit,direction,currentFacing,currentAnimation,actorSize,passiveFacing,faceAction};
 })();

@@ -14,11 +14,11 @@ const ArtMotion=(()=>{
  const canvas=(w,h=w)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c;};
  function touch(map,key,value,cap){if(map.has(key))map.delete(key);map.set(key,value);while(map.size>cap)map.delete(map.keys().next().value);return value;}
  function beginFrame(clock){frameClock=clock;budget=MOBILE?2:4;}
- function cell(source,im,cols,index,pivot){
+ function cell(source,im,cols,index,pivot,srcSize=S){
   let key=source+':'+index,hit=cells.get(key);
   if(hit)return touch(cells,key,hit,CELL_LIMIT);
   const c=canvas(S),g=c.getContext('2d');
-  g.drawImage(im,index%cols*S,Math.floor(index/cols)*S,S,S,0,0,S,S);
+  g.drawImage(im,index%cols*srcSize,Math.floor(index/cols)*srcSize,srcSize,srcSize,0,0,S,S);
   const a=g.getImageData(0,0,S,S).data;
   let l=S,r=0,t=S,b=0,opaque=0;
   for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(a[(y*S+x)*4+3]>24){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);opaque++;}
@@ -71,20 +71,58 @@ const ArtMotion=(()=>{
    return [x+dx,y+dy];
   }
   if(mode==='walk'){
-   const stride=wave,lift=Math.max(0,side*stride);
-   // Alternating fore/aft leg chains: one foot lifting while the other grounds.
-   // A genuine separated-stride key pose is used for heroes, so no hidden leg
-   // needs to be invented by mirroring the whole figure.
-   const length=H*(form==='beast'||form==='dragon'?.115:cmd.keyPose?.095:.12);
-   dx+=side*stride*length*leg*(sideView?1:.40);
-   dy-=lift*H*(form==='beast'?.082:.103)*leg;
-   if(front)dy+=side*stride*H*.035*leg*sign;
-   // Hip twist and counter-swing at shoulder and weapon roots.
-   dx+=H*.031*stride*(1-leg)-side*outer*upper*H*.046*stride;
-   dy-=H*.023*(1-leg)*(1-Math.cos(theta*2));
-   dy+=side*outer*upper*H*.023*stride;
-   if(form==='beast'){dx+=side*upper*H*.027*cos;dy+=outer*upper*H*.02*wave;}
-   if(form==='dragon')dy+=outer*upper*H*.055*cos;
+   // Contact and passing drawings have genuine different leg geometry.
+   // These deformations handle the intervening weight transfer; do not
+   // swing both feet in lockstep or stretch the entire character.
+   const gait=cmd.gaitStage??-1,step=cmd.gaitFrame??-1,half=step%4;
+   if(gait>=0){
+    const stageSide=gait===0||gait===1?1:-1;
+    const supportSide=sideView?1:stageSide;
+    const support=Math.max(0,side*supportSide),swing=Math.max(0,-side*supportSide);
+    if(half===1){ // weight transfers onto the leading planted foot
+     dx-=sideView?H*.104*leg:side*H*.018*leg;
+     dy-=support*H*.055*leg*(front?sign:0);
+     dy-=swing*H*.13*leg;
+     dy+=H*.014*(1-leg);
+    }else if(half===2){ // true passing painting: raised heel, near-vertical support
+     dx+=sideView?-H*.022*leg:stageSide*H*.025*leg;
+     dy-=H*.015*(1-leg);
+     // Slightly different hip and free-foot position each half cycle.
+     dy-=stageSide*side*H*.025*leg;
+    }else if(half===3){ // next contact is reached; swing foot extends forward
+     if(sideView)dx-=side*H*.092*leg;
+     else dx-=side*H*.038*leg;
+     dy-=support*H*.07*leg;
+     dy-=H*.012*(1-leg);
+    }
+    dx-=stageSide*side*outer*upper*H*.028;
+    dy+=stageSide*side*outer*upper*H*.012;
+    dx+=sideView?H*.008*(half===1?-1:1)*(1-leg):0;
+   }else{
+    // Creatures without separately painted stride phases still articulate
+    // their actual fore/hind or left/right legs. A stance foot travels
+    // backwards relative to root movement and only the swing foot lifts.
+    const stride=wave,lift=Math.max(0,side*stride),length=H*(form==='beast'||form==='dragon'?.155:.15);
+    dx+=side*stride*length*leg*(sideView?1:.40);
+    dy-=lift*H*(form==='beast'?.13:.15)*leg;
+    if(front)dy+=side*stride*H*.055*leg*sign;
+    dx+=H*.023*stride*(1-leg)-side*outer*upper*H*.052*stride;
+    dy-=H*.026*(1-leg)*(1-Math.cos(theta*2));
+    dy+=side*outer*upper*H*.025*stride;
+    if(form==='beast'){dx+=side*upper*H*.027*cos;dy+=outer*upper*H*.02*wave;}
+    if(form==='dragon')dy+=outer*upper*H*.055*cos;
+   }
+   // Moving attacks animate the upper weapon/arms without interrupting
+   // the feet. The gait remains distance-driven during held attacks.
+   if(Number.isFinite(cmd.attackPhase)){
+    const drive=Math.sin(Math.PI*clamp(cmd.attackPhase)),ws=sideView?1:cmd.weaponSide||1;
+    const arm=smooth(H*.045,H*.28,rx*ws)*upper;
+    const sx=cx+ws*H*.08,sy=top+H*.32,xx=x-sx,yy=y-sy;
+    const ang=(cmd.style==='heavy'?-.56:cmd.style==='bow'?-.14:cmd.style==='fist'?-.18:-.33)*drive*ws;
+    dx+=(xx*Math.cos(ang)-yy*Math.sin(ang)-xx)*arm;
+    dy+=(xx*Math.sin(ang)+yy*Math.cos(ang)-yy)*arm;
+    dx+=arm*ws*H*.075*drive;dy-=arm*H*.045*drive;
+   }
    return [x+dx,y+dy];
   }
   // Attack: move the weapon/arm around its shoulder with windup, drive and return.
@@ -132,13 +170,13 @@ const ArtMotion=(()=>{
   return c;
  }
  function frame(source,im,cols,index,pivot,cmd){
-  const q=quantize(cmd.mode,cmd.phase),base=[source,index,cmd.mode,cmd.form,cmd.style,cmd.dir,cmd.weaponSide,cmd.keyPose?1:0].join(':')+':',key=base+q.i,hit=frames.get(key);
+  const q=quantize(cmd.mode,cmd.phase),atk=Number.isFinite(cmd.attackPhase)?Math.min(3,Math.floor(clamp(cmd.attackPhase)*4)):-1;cmd={...cmd,attackPhase:atk<0?null:(atk+.5)/4};const base=[source,index,cmd.mode,cmd.form,cmd.style,cmd.dir,cmd.weaponSide,cmd.keyPose?1:0,cmd.gaitStage??-1,atk].join(':')+':',key=base+q.i,hit=frames.get(key);
   if(hit){hits++;return touch(frames,key,hit,LIMIT);}
   // Limit synchronous cache misses during a crowded frame. The main hero and
   // explicit verification calls always have priority. Return nearest already
   // cached pose if possible, then let the next render build missing phases.
   if(budget<=0&&!cmd.priority){let best=null,bestD=Infinity;for(let [k,v] of frames){if(k.startsWith(base)){let d=Math.abs(v.phase-q.i);if(cmd.mode!=='attack')d=Math.min(d,q.n-d);if(d<bestD){bestD=d;best=v;}}}fallbacks++;return best;}
-  const meta=cell(source,im,cols,index,pivot);if(!meta)return null;
+  const meta=cell(source,im,cols,index,pivot,cmd.cellSize||S);if(!meta)return null;
   if(Number.isFinite(budget))budget--;built++;
   const size=cmd.priority?192:MOBILE?144:160;
   const result={canvas:render(meta,cmd,q.p,size),phase:q.i,pad:PAD,span:SPAN,pivot};

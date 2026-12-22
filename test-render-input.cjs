@@ -61,7 +61,15 @@ t('keys={};anim+=.05;draw()');assert(t('Art.currentAnimation().mode==="idle"'),'
 let idle=t('Art.currentAnimation().phase');t('anim+=.2;draw()');assert(t('Art.currentAnimation().phase')>idle,'standing idle did not advance');
 t('run.player.attack=0;attack();draw()');assert(t('Art.currentAnimation().mode==="attack"'),'actual basic attack did not trigger pose');
 t('anim+=.08;draw()');assert(t('Art.currentAnimation().phase')>.05,'actual basic attack did not animate');
-console.log('PASS actual walk, idle, and attack animation states');
+t('keys={d:true};anim+=.035;update(.035);draw()');
+assert(t('Art.currentAnimation().mode==="walk"&&Number.isFinite(Art.currentAnimation().attackPhase)'),'attack interrupts moving legs');
+let movingStrikePhase=t('Art.currentAnimation().phase');
+t('anim+=.035;update(.035);draw()');
+assert(t('Art.currentAnimation().mode==="walk"&&Art.currentAnimation().phase')>movingStrikePhase,'moving attack gait failed to progress');
+t('keys={};run.player.attack=0;anim+=.6;draw()');
+assert(t('Art.currentAnimation().mode==="idle"'),'stop does not settle to breathing idle');
+assert(t('Art.actorSize({},true)===60&&Art.actorSize({type:"rat",r:7},false)===36&&Art.actorSize({kind:"boss"},false)>60'),'actor scale hierarchy not applied');
+console.log('PASS actual walk, idle, attack and simultaneous movement+attack, smaller proportionate actors');
 t('let directionEnemy=run.enemies[0];directionEnemy.x=run.player.x+18;directionEnemy.y=run.player.y+38;directionEnemy.alert=false;directionEnemy.telegraph=0;directionEnemy.swing=0;run.seen.fill(true);draw();directionEnemy.y-=5;draw()');
 assert(t('Art.currentFacing(directionEnemy.id)===2'),'north-moving enemy forced sideways');
 t('directionEnemy.telegraph=.4;directionEnemy.kind="charge";directionEnemy.chargeAngle=Math.PI;draw()');assert(t('Art.currentFacing(directionEnemy.id)===3'),'charge wind-up does not face charge direction');

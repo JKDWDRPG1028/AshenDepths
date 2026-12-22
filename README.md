@@ -1,12 +1,18 @@
-# Ashen Depths — v4.3: Living Animation
+# Ashen Depths — v4.4: Natural Gait & Scale
 
 An original solo top-down action roguelite and open-world fantasy RPG for static GitHub Pages. No runtime dependencies, server, accounts, or external asset requests. All game art, maps, names, quests and characters are original.
 
 ## Install or upgrade
 1. Export a backup from the game's settings before replacing files.
-2. Extract the full release for a new repository, or the update-only ZIP over **v4.2**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v4.2 assets. Every file is at the root (no subfolders). The test-*.cjs files and build_*.py art generator scripts are optional for hosting.
-3. Wait for GitHub Pages to finish deploying. Reload the page; the v4.3 footer and Crown Saga title confirm the new version. The service worker refreshes its cache.
+2. Extract the full release for a new repository, or the update-only ZIP over **v4.3**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v4.3 assets. Every file is at the root (no subfolders). The test-*.cjs files and build_*.py art generator scripts are optional for hosting.
+3. Wait for GitHub Pages to finish deploying. Reload the page; the v4.4 footer and Crown Saga title confirm the new version. The service worker refreshes its cache.
 4. Keep the same site URL and browser to preserve local progress. Existing equipment and profile progress are retained. A suspended v3 dungeon keeps its original dimensions until descending to the next floor. A suspended v3 surface journey migrates positions, fog of war and dropped loot; active enemies respawn in the new geography. The hero may be relocated to their last settlement if their translated position is blocked. Backups are recommended. Back up regularly.
+
+## v4.4 scale and locomotion overhaul
+
+Heroes use a 60-unit illustration cell instead of 94, a 36% reduction in rendered dimensions; a normal standing character is approximately one and a half 32-unit dungeon tiles tall. Common enemies, NPCs, followers and mounts were resized to match; elites, guardians and world bosses remain larger. Collision, world geometry, camera settings, movement speed, gear, save data and combat timing are unchanged.
+
+All 18 classes now have two additional original gait paintings in each painted direction (108 additional poses). The eight-phase walking cycle uses the existing stride contact, a visibly bent-knee passing pose, alternate contact, and separately articulated weight-transfer frames. Phase advances with distance moved rather than elapsed time. The gait stays active while performing moving attacks, with a separate upper-body gesture and existing combat effects; full painted attack poses are retained when standing still. During movement the sprite faces the actual travel direction; the hit and projectile aim remains unchanged. Winged, spectral, quadruped and humanoid creatures retain anatomy-dependent mesh animation. The locomotion is original illustrated 2D sprite animation with locally articulated mesh transitions, not a true physical skeletal rig; a small amount of stylized foot slip may remain, especially at oblique headings. The new 144-pixel gait assets are optimized WebP atlases with bounded runtime frame caching.
 
 ## v4.3 living character animation
 
