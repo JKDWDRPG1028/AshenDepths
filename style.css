@@ -66,3 +66,14 @@
 /* The Emberreach, v2.0 */
 #mapBtn{white-space:nowrap}.runhead{gap:7px}.runhead>div:first-child{min-width:0;flex:1}.runhead>div:first-child b{overflow-wrap:anywhere}.runhead #runCurrency{white-space:nowrap}
 @media(max-width:730px){.runhead{gap:4px}.runhead #runCurrency{white-space:normal;font-size:9px;max-width:64px;flex:0 0 auto}.runhead>button{padding:7px 6px;font-size:10px}.runhead>div:first-child b{font-size:13px}.runhead>div:first-child small{font-size:9px}}
+
+/* v3 realm ledger and specialization */
+.realm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0 16px}.realm-tabs button{padding:7px 4px;font-size:.78rem}
+.talent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}.talent-grid .tile{padding:10px;min-width:0}.talent-grid .tile b{font-size:.88rem}.talent-grid .tile button{width:100%;margin-top:8px}
+.set-label{color:#e4c47b;font-size:.78rem;padding-top:3px}.class-trait{padding:10px;border-left:2px solid #bca16b;background:#cbb27d0c;margin:9px 0}.class-trait small{display:block;color:#bbb5a7}
+@media(max-width:600px){.runhead{grid-template-columns:1fr auto auto auto!important;gap:3px}.runhead #runCurrency{font-size:10px}.runhead #mountBtn{font-size:10px;padding:4px 5px}.runhead button{padding:5px 5px}.talent-grid{grid-template-columns:1fr}.talent-grid .tile{display:grid;grid-template-columns:1fr auto;align-items:center}.talent-grid .tile p{margin:2px 0}.talent-grid .tile button{grid-column:2;grid-row:1/4}}
+
+/* Original panoramic title scene, lightly veiled to maintain readable title copy. */
+.hero-art{background:linear-gradient(90deg,#151b23fa 0%,#141b23e0 27%,#141b2390 53%,#141b2312 85%),url("realm-banner.png") right center/cover no-repeat;image-rendering:pixelated}
+.hero{border-color:#806847;min-height:226px;box-shadow:inset 0 0 38px #0005}.hero-copy .eyebrow{color:#e0bc79}.hero-copy h1{font-family:Georgia,serif;letter-spacing:-.035em}
+@media(max-width:600px){.hero{min-height:178px}.hero-art{background-position:78% center}.hero-copy{max-width:95%}}

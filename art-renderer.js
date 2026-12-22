@@ -13,8 +13,8 @@ const Art=(()=>{
  function hash2(x,y,n=0){return ((Math.imul(x+19,73856093)^Math.imul(y+41,19349663)^Math.imul(n+3,83492791))>>>0)%100003;}
  function reset(){state.map=null;state.motion.clear();state.sparks=[];state.remnants=[];state.lastTime=0;state.lastRun=null;state.minimapTime=-1;}
  function prepare(r){
-  if(state.map===r.map&&state.biome===r.biome)return;
-  reset();state.map=r.map;state.biome=r.biome;state.lastRun=r;state.lastTime=anim;state.torches=[];if(r.mode==='world'){state.background=null;return;}state.background=create(W*T,H*T);
+  if(state.map===r.map&&state.biome===r.biome&&state.realmReady===(typeof RealmVisual!=='undefined'&&RealmVisual.ready()))return;
+  reset();state.realmReady=typeof RealmVisual!=='undefined'&&RealmVisual.ready();state.map=r.map;state.biome=r.biome;state.lastRun=r;state.lastTime=anim;state.torches=[];if(r.mode==='world'){state.background=null;return;}state.background=create(W*T,H*T);
   const b=state.background.getContext('2d');b.imageSmoothingEnabled=false;b.fillStyle='#090b11';b.fillRect(0,0,W*T,H*T);
   const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:r.map[y*W+x],bi=r.biome;
   // Pre-render dungeon geometry once per floor, leaving only dynamic entities each frame.
@@ -44,6 +44,7 @@ const Art=(()=>{
     blit(b,'props',feature,px-6,py-23,44,44);
    }
   }
+  if(typeof RealmVisual!=='undefined')RealmVisual.dungeonDetails(b,r);
  }
  function direction(a){const x=Math.cos(a),y=Math.sin(a);return Math.abs(x)>Math.abs(y)?x>0?1:3:y>0?0:2;}
  function motion(e,player){let key=player?'player':e.id,prev=state.motion.get(key),dx=prev?e.x-prev.x:0,dy=prev?e.y-prev.y:0,m=Math.hypot(dx,dy),walk=prev?prev.walk:0,dir=player?direction(e.dir):prev?.dir??(e.dir===-1?3:1);if(m>.03){walk+=m;if(!player||(!mouse.aim&&e.attack<=0))dir=direction(Math.atan2(dy,dx));}else if(!player&&prev&&e.telegraph>0)dir=direction(Math.atan2(run.player.y-e.y,run.player.x-e.x));
@@ -60,13 +61,13 @@ const Art=(()=>{
  }
  function shadow(e,size){oval(ctx,e.x,e.y+7,size*.27,size*.11,'#0008');oval(ctx,e.x,e.y+6,size*.22,size*.075,'#0008');}
  function sprite(e,player){
-  let {dir,frame}=motion(e,player),size=player?48:e.kind==='boss'?76:e.r>=12?54:['rat','slime','toad','scarab','beetle','ooze'].includes(e.type)?40:46,
-    key=(player?'hero/'+run.hero:e.kind==='boss'?'boss/'+run.biome:'enemy/'+e.type)+'/'+dir+'/'+frame;
-  shadow(e,size);
+  let {dir,frame}=motion(e,player),size=player?48:e.worldBoss?104:e.rare?70:e.kind==='boss'?76:e.r>=12?54:['rat','slime','toad','scarab','beetle','ooze'].includes(e.type)?40:46,
+    key=(player?'hero/'+run.hero:e.kind==='boss'?'boss/'+(e.worldBiome??run.biome):'enemy/'+e.type)+'/'+dir+'/'+frame;
+  shadow(e,size);if(player&&typeof Realm!=='undefined'&&Realm.mounted())RealmVisual.mount(ctx,e,dir);if(!player&&(e.worldBoss||e.rare)){ctx.strokeStyle=e.worldBoss?'#ef9b6c9a':'#92eed39a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+6,size*.38,size*.17,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}
   if(!player&&e.elite){ctx.strokeStyle='#d7af6eaa';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(e.x,e.y+5,size*.30,size*.15,0,0,Math.PI*2);ctx.stroke();}
   if(player&&e.invul>0)ctx.globalAlpha=.78+.18*Math.sin(anim*45);
   if(!player&&e.flash>0)ctx.globalAlpha=.68;
-  blit(ctx,'sprites',key,e.x-size/2,e.y-size*0.66,size,size);
+  if(!e.specialId||!RealmVisual.creature(ctx,e,dir,frame,size))blit(ctx,'sprites',key,e.x-size/2,e.y-size*0.66-(player&&typeof Realm!=='undefined'&&Realm.mounted()?13:0),size,size);
   ctx.globalAlpha=1;
   if(player&&e.guard>0){ctx.strokeStyle='#f2d08fa8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+3,21,13,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}
   if(!player&&e.stun>0){for(let i=0;i<3;i++){let a=anim*4+i*2.1;rect(ctx,e.x+Math.cos(a)*8,e.y-size*.69+Math.sin(a)*3,2,2,'#f4d998');}}
@@ -78,7 +79,7 @@ const Art=(()=>{
   if(name==='stairs'&&run.bossDead&&run.floorKills>=run.needed)name='stairs-open';
   if(name==='trap'&&o.trigger>0)name='trap-hot';
   let size=['gold','flask','ember','loot'].includes(o.type)?32:o.type==='merchant'?46:44;
-  if(o.type==='loot'){let c=D.rarities[o.item.rarity][1];ctx.globalAlpha=.5;radial(ctx,o.x,o.y,14+Math.sin(anim*5)*2,c,'#0000');ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(o.x,o.y-6);ctx.lineTo(o.x,o.y-20-2*Math.sin(anim*3));ctx.stroke();if(o.item.rarity>1)rect(ctx,o.x-1,o.y-21,3,3,c);}
+  if(o.type==='loot'){let c=D.rarities[o.item.rarity][1];ctx.globalAlpha=.5;radial(ctx,o.x,o.y,14+Math.sin(anim*5)*2,c,'#0000');ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(o.x,o.y-6);ctx.lineTo(o.x,o.y-20-2*Math.sin(anim*3));ctx.stroke();if(o.item.rarity>1)rect(ctx,o.x-1,o.y-21,3,3,c);if(o.item.rarity>=3){ctx.globalAlpha=.36;radial(ctx,o.x,o.y-18,26,c,'#0000');ctx.globalAlpha=1;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(o.x,o.y-5);ctx.lineTo(o.x,o.y-34);ctx.stroke();ctx.lineWidth=1;}}
   if(o.type==='exit'||o.type==='shrine'&&!o.used){ctx.globalAlpha=.24;radial(ctx,o.x,o.y,25,o.type==='exit'?'#9de8ba':'#cfa4ed','#0000');ctx.globalAlpha=1;}
   blit(ctx,'props',name,o.x-size/2,o.y-size*.6,size,size);
  }
@@ -105,7 +106,7 @@ const Art=(()=>{
   for(let o of r.objects){if(o.used||!['exit','shrine','loot'].includes(o.type)||!visible(o.x,o.y)||o.x<ox-45||o.x>ox+view.w+45||o.y<oy-45||o.y>oy+view.h+45)continue;radial(lc,o.x-ox,o.y-oy,40,'rgba(0,0,0,.40)','rgba(0,0,0,0)');}
   lc.globalCompositeOperation='source-over';ctx.drawImage(state.light,0,0);
   // Warm torch bloom on top of local darkness, capped to avoid overpowering item colors.
-  for(let t of state.torches)if(visible(t.x,t.y)&&t.x>ox-80&&t.x<ox+view.w+80&&t.y>oy-80&&t.y<oy+view.h+80){ctx.globalAlpha=bright?.12:.27;radial(ctx,t.x-ox,t.y-oy,82,'#f3ad5c','#0000');ctx.globalAlpha=1;}
+  for(let t of state.torches)if(visible(t.x,t.y)&&t.x>ox-80&&t.x<ox+view.w+80&&t.y>oy-80&&t.y<oy+view.h+80){ctx.globalAlpha=bright?.12:.27;radial(ctx,t.x-ox,t.y-oy,82,D.biomes[r.biome].accent,'#0000');ctx.globalAlpha=1;}
  }
  function draw(r){
   prepare(r);const p=r.player,ox=Math.round(cam.x-view.w/2),oy=Math.round(cam.y-view.h/2);ctx.imageSmoothingEnabled=false;
@@ -128,7 +129,7 @@ const Art=(()=>{
   for(let q of r.projectiles)if(on(q.x,q.y))projectile(q);
   for(let f of r.fx)if(f.type!=='text')effect(f);
   let delta=paused?0:clamp(anim-state.lastTime,0,.05);state.lastTime=anim;for(let s of state.sparks){s.life-=delta;s.x+=s.vx*delta;s.y+=s.vy*delta;ctx.globalAlpha=Math.min(1,s.life*5);rect(ctx,s.x,s.y,s.s,s.s,s.color);}state.sparks=state.sparks.filter(s=>s.life>0);ctx.globalAlpha=1;
-  ctx.restore();if(overworld){let night=Math.max(0,Math.sin(r.time/95-1.6))*.20;if(night>0){ctx.fillStyle='rgba(13,20,40,'+night+')';ctx.fillRect(0,0,view.w,view.h);}let g=ctx.createRadialGradient(view.w/2,view.h/2,Math.min(view.w,view.h)*.26,view.w/2,view.h/2,Math.max(view.w,view.h)*.77);g.addColorStop(0,'#0000');g.addColorStop(1,'#10182332');ctx.fillStyle=g;ctx.fillRect(0,0,view.w,view.h);}else light(r,ox,oy);
+  ctx.restore();if(overworld){let night=Math.max(0,Math.sin(r.time/95-1.6))*.20;if(night>0){ctx.fillStyle='rgba(13,20,40,'+night+')';ctx.fillRect(0,0,view.w,view.h);}let g=ctx.createRadialGradient(view.w/2,view.h/2,Math.min(view.w,view.h)*.26,view.w/2,view.h/2,Math.max(view.w,view.h)*.77);g.addColorStop(0,'#0000');g.addColorStop(1,'#10182332');ctx.fillStyle=g;ctx.fillRect(0,0,view.w,view.h);RealmVisual.atmosphere(ctx,r,ox,oy);}else light(r,ox,oy);
   // Hide undiscovered tiles after lighting so distant torches never reveal rooms.
   ctx.save();ctx.translate(-ox,-oy);let x0=Math.max(0,Math.floor(ox/T)-1),x1=Math.min(W-1,Math.ceil((ox+view.w)/T)),y0=Math.max(0,Math.floor(oy/T)-1),y1=Math.min(H-1,Math.ceil((oy+view.h)/T));
   if(!overworld)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let d=Math.hypot((x+.5)*T-p.x,(y+.5)*T-p.y);if(!r.seen[y*W+x])rect(ctx,x*T,y*T,T,T,'#090b11');else{if(d>235)rect(ctx,x*T,y*T,T,T,'#080b1245');const seen=(a,b)=>a>=0&&b>=0&&a<W&&b<H&&r.seen[b*W+a];const px=x*T,py=y*T;for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])if(!seen(x+dx,y+dy)){let g=ctx.createLinearGradient(px+(dx>0?T:0),py+(dy>0?T:0),px+(dx>0?T-11:dx<0?11:0),py+(dy>0?T-11:dy<0?11:0));g.addColorStop(0,'#090b11');g.addColorStop(1,'#090b1100');ctx.fillStyle=g;ctx.fillRect(px+(dx>0?T-11:0),py+(dy>0?T-11:0),dx?11:T,dy?11:T);}}}

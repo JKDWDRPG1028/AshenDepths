@@ -1,54 +1,71 @@
-# Ashen Depths — v2.0: Emberreach
+# Ashen Depths — v3.0: Realms of Emberreach
 
-An original, solo top-down action roguelite and open-world fantasy RPG. Runs on static GitHub Pages; no external asset requests, accounts, frameworks, runtime dependencies, or servers. All art, names, quests and geography are original.
+An original solo top-down action roguelite and open-world fantasy RPG for static GitHub Pages. No runtime dependencies, server, accounts, or external asset requests. All game art, maps, names, quests and characters are original.
 
-## What's new in v2.0
+## Install or upgrade
+1. Export a backup from the game's settings before replacing files.
+2. Extract the full release for a new repository, or the update-only ZIP over **v2.0**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v2.0 assets. Every file is at the root (no subfolders). The test-*.cjs files and build_realm_*.py art generator scripts are optional for hosting.
+3. Wait for GitHub Pages to finish deploying. Reload the page; the v3.0 footer and Crown Saga title confirm the new version. The service worker refreshes its cache.
+4. Keep the same site URL and browser to preserve local progress. Existing equipment is retained; old suspended dungeons are rescaled on resume. The expanded surface terrain may relocate a hero whose old position is now blocked to their last settlement. Back up regularly.
 
-- Explore Emberreach, an interconnected 240 × 176 tile province (42,240 tiles). Travel on foot from Lantern Keep to 12 settlements in 8 regions with different landscapes and danger ratings. Roads, bridges, rivers, mountain passes and wilderness connect the map.
-- 12 quest givers, 12 local merchants, 12 innkeepers and 12 bankers; 32 persistent quests, 32 respawning enemy camps, 8 landmarks and 8 entrances to endless procedural dungeons.
-- Accept quests at a settlement, follow the map's gold quest-target rings, hunt or explore, and return to the giver to claim rewards. Buy/sell local equipment, rest at an inn, or secure carried valuables with a banker. Gear still worn by your hero remains at risk until the journey ends.
-- Enter a dungeon from an overworld portal and use its return beacon to reach the exact entrance again with carried loot intact. A new dungeon begins at floor 1 on each entry. Alternatively, use Quick Dungeon for the classic standalone dungeon experience.
-- Reworked difficulty: stronger enemies, more dangerous deep floors, 72% clear requirement, reduced healing and energy regeneration, lower early loot supply, more demanding dodges, and readable close-range attack tells. Four difficulty modes: Adventurer, Veteran, Nightmare and Abyssal. Veteran is recommended for a new player seeking a challenge.
-- 14 rarity tiers; seven of them new. Common, Uncommon, Rare, Epic, Legendary, Mythic, Ascendant, Ethereal, Celestial, Primordial, Eclipse, Sovereign, Transcendent and Eternal. High-tier drops require effective depth milestones and become progressively rarer even with luck bonuses. An in-game rarity codex explains the odds. Epic/Legendary forging now requires progress; higher rarities are exploration loot.
-- Original new art: 448 surface tiles, 180 surface prop frames (regional vegetation, terrain features, buildings, towers, camps and portals), 160 redesigned dungeon material tiles, 40 new architectural prop frames. Existing animated hero/enemy art, combat particles, local torch light, shadows and camera zoom remain. Surface decoration is spatially indexed and ground chunks are cached; only nearby enemies are simulated.
-- Existing classes, basic controls, save database keys and mobile screen-selection protections remain. Long-press, drag selection and independent touch ownership are handled on the game surface.
+## World and visual overhaul
+Emberreach retains its interconnected 240 × 176 (42,240 tile) map, now with warped biome borders, 15 terrain types, eight regional landscapes, differentiated settlement layouts, and thousands of deterministic scenery objects. The original eight dungeon types have added room geometry, architectural details, and colored lighting. New original pixel-art atlases provide 480 terrain variants, 400 landscape/architecture frames, and 256 larger creature frames, plus a title landscape. Regional weather, shadows, ambient effects, and a new cartographic map help make destinations recognizable.
 
-## Install/update
+| Landscape | Visual identity |
+|---|---|
+| Goldleaf Farms | Fields, orchards, timber villages, stone walls |
+| Mirrorwater Fen | Wetlands, pools, boardwalks, stilt structures |
+| Rustwind Escarpment | Ochre mesas, quarries, brick smithies |
+| Moonmirror Wood | Blue forest, luminous crystals, observatories |
+| Glacierfall Basin | Snowfields, ice, steep roofs and fortifications |
+| Elderroot Sanctuary | Old forest, mossy stone, abbeys |
+| Sableglass Barrens | Basalt, lava, dark towers and bastions |
+| Starfall Wastes | Violet dunes, craters, obelisks and tent markets |
 
-1. Extract the full archive for a new repository, or the update-only archive when upgrading v1.1. Upload every extracted file (including PNGs) to the root of the existing GitHub Pages repository. The tests directory is optional for hosting. If using v1.0 or an uncertain version, use the full archive.
-2. Confirm overwrite of existing game files. Do not delete old files that you personally added.
-3. In repository Settings → Pages, deploy from main / root. Once deployment finishes, reload your site. The updated service-worker cache will replace the older game assets. If the old interface persists, close open game tabs and reopen/refresh; keep a backup before clearing any browser data.
-4. Existing local saves remain on the same browser and origin. Export a JSON backup from Settings first. Older saves retain their previous difficulty selection; choose Veteran or higher for a tougher new expedition. A suspended pre-v2 dungeon retains its generated enemies and clear count until you descend to a new floor.
-5. Open the Pages URL once while online to cache the game for offline playback. You may add it to your home screen when supported.
+Design approach: settlement-centered exploration and regional cartography, dangerous wilderness around safe service hubs, and distinctive zone terrain, architecture, landmarks, and activities. Inspired by broad fantasy world-design principles, not by copying any commercial game map or artwork.
 
-## How to play
+## Expansion systems
+- 12 settlements with 48 service NPCs; 44 ordinary quests, 32 monster camps, eight landmarks and eight dungeon entrances.
+- Four factions, five reputation standings, region-specific reputation rewards.
+- Four unlockable mounts, with surface travel speed bonuses of 48–72%; automatically dismount in combat.
+- Eight traveling merchants with road routes and limited stock.
+- Mining, herbalism, fishing and blacksmithing, 50 levels per profession, 96 gathering nodes, and materials for smelting, brewing, cooking and set forging.
+- Eight regional world bosses, eight rare roaming monsters, eight discoverable secret locations and eight repeatable regional incidents. World bosses and rare monsters respawn on timers.
+- Eight chapters of the legendary Crown Saga: begin at Lantern Keep and progress across the eight regions.
+- Sixteen distinct combat passives and sixteen redesigned signature skills, supplementing existing class abilities.
+- Sixteen specialization trees with nine three-rank nodes each (144 unique nodes), mastery requirements and prerequisites.
+- Six class-bound equipment pieces per class (96 unique pieces), with two-, four- and six-piece set bonuses. Some advanced bosses, high-level blacksmithing and the final Saga reward can yield class sets.
+- Realm progress is persistent between expeditions. Loot still follows the original extraction and banking rules.
 
-Choose any of 16 classes and select a difficulty. **Explore Emberreach** starts in Lantern Keep (or the last discovered settlement). Speak to Warden Elric and accept quests; open Map to see roads, settlements, dungeons, landmarks, camps and quest destinations. Approach an NPC or other interactive object and use Interact. Leave safe settlements and fight enemy camps, then visit new settlements. Use banks to secure loot and currency, and inns or flasks to recover. The map shows regional danger levels. Do not rush straight to the farthest region without improving your gear.
+## Play
+Choose a class and difficulty on the Expedition tab. Explore Emberreach begins in Lantern Keep or your last discovered settlement. Start the Crown Saga with the quest giver or **Emberreach ledger**, and use the map to track objectives, caravan routes and bosses. Approach visible objects/NPCs to interact; secret sites appear on the map after discovery. Gather from ore, plants and fishing sites, then use the ledger for profession recipes, faction reputation, mounts, set collection, specialization and Saga progress.
+Quick Dungeon starts an independent procedural dungeon. Defeat 80% of the floor's starting enemies and its guardian (if present) to open the stairs. Extract through the return beacon; in world-linked dungeons, this returns you to the surface portal, where you can travel to a banker to secure loot.
 
-**Quick Dungeon** launches the classic dungeon directly. Defeat 72% of the floor's starting enemies and the guardian on boss floors to open the stairs. Guardians appear every fifth floor; deeper floors eventually cycle through all eight dungeon types. Extract at the green return beacon. Use the Keep menu for permanent class mastery, stash and equipment, crafting, buildings, companions, achievements and contracts. In an overworld-linked dungeon, extraction takes you back to its surface portal rather than ending the journey; end the journey safely using a settlement banker.
+Desktop: WASD/arrows move; mouse hold or F attack; Q/R skills; Space dodge; H flask; E interact; I pack; M map; V mount; L ledger; Esc pause. Mobile: joystick, sword attack, arrow dodge, star interact, touch-to-aim, action bar, Map/Mount/Pause, and ledger accessible via Map or Pause. Pointer handling suppresses accidental gameplay text selection and retains independent mobile controls.
 
-### Controls
+## Challenge and rarity
+Enemies are substantially stronger, with more dangerous bosses, fewer gear drops, fewer recovery opportunities, a single starting flask, a 30% flask heal, a five-flask cap, and reduced energy recovery. Retreating from a world boss into a safe settlement lets it reset/heal. Adventure, Veteran, Nightmare and Abyssal difficulty modes scale enemy health and damage. Veteran is recommended as a challenging starting mode, or Nightmare for a well-equipped returning hero.
 
-Desktop: WASD or arrows to move; hold mouse click to aim/attack, F for auto-aim; Q/R for skills; Space to dodge; H for healing flask; E to interact; I for pack; M for world map and quest journal; Esc to pause.
+| Random item rarity | Minimum effective depth |
+|---|---:|
+| Common / Uncommon | 1 |
+| Rare | 5 |
+| Epic | 13 |
+| Legendary | 23 |
+| Mythic | 34 |
+| Ascendant | 46 |
+| Ethereal | 58 |
+| Celestial | 72 |
+| Primordial | 88 |
+| Eclipse | 105 |
+| Sovereign | 125 |
+| Transcendent | 150 |
+| Eternal | 180 |
 
-Mobile: movement stick, hold sword to attack nearest enemy, arrow for dodge, star for interact; use the skill/flask/action bar. Touch world directly to aim/attack. Use Map and Pause buttons. Automatic pause on lost focus/menu opens.
+Effective dungeon depth = floor + 4 × starting-region index (0–7); surface effective depth = 1 + 3 × region index. Above the depth gates, each higher rarity is progressively less likely, even with luck and boss/treasure bonuses. Ordinary enemy gear-drop probability is further reduced. Depth gates apply to random loot; deliberate special set rewards and advanced crafting have separate requirements. Existing gear is not retroactively deleted or downgraded.
 
-### Loot progression
-
-The upper seven rarities unlock at effective depths 18, 25, 35, 45, 60, 75 and 95 respectively. Effective dungeon depth = floor + 4 × starting-region index (0–7); surface depth = 1 + 3 × current region index. Higher dungeon depths, boss and treasure sources, difficulty and luck improve odds, but never remove the depth gate. High tiers have increasingly strong base stats and additional randomized affixes. Very high tiers are intentionally long-term finds. Loot odds are per eligible item roll, not per kill.
-
-## Existing content retained
-
-- 16 classes, including Monkey-Fist Monk; 32 class-specific active skill assignments; 48 permanent class mastery paths; 100 mastery levels per class, 12 temporary expedition talents.
-- 8 dungeon regions, 51 base enemy definitions, three elite modifiers, eight guardians, procedural connected floors, fog, minimap, traps, chests, merchants, shrines and treasure caches.
-- Six gear slots; shared stash; item upgrades and crafting; 12 permanent Keep buildings; five recruitable companions; daily contracts, lifetime achievements and expedition history.
-- Automatic local saves, portable backup import/export, optional synthesized sound.
+## Existing systems retained
+Sixteen classes including Monkey-Fist Monk, 100 mastery levels per class, original mastery paths, temporary expedition talents, procedural dungeons, six equipment slots, shared stash, upgrading/crafting, twelve Keep buildings, companions, contracts, achievements, history, local saves, portable backup export/import, and optional synthesized sound.
 
 ## Validation
-
-Three automated suites:
-- `node tests/smoke.cjs`: 100 randomly generated connected dungeon floors, all 16 classes and 32 skill assignments, combat, item equip, mastering, boss unlock, extraction/death, and save/restore.
-- `node tests/render-input.cjs`: optional @napi-rs/canvas dependency; actual pixel atlas decoding and Canvas rendering across all eight dungeon regions, simulated independent touch pointer handling, selection and context-menu suppression.
-- `node tests/world.cjs`: optional @napi-rs/canvas dependency; all world objectives reachable from the starting settlement, weighted rarity ordering and depth gates, local spawning, hunt/survey progress and quest reward, buying, banking, dungeon return, map rendering and saved-world restoration.
-
-All three suites passed in the execution environment. A live desktop browser / iOS device and long-duration balance and performance testing were not available; the game is not guaranteed to achieve a particular FPS on every device. This is an original first open-world expansion, not a recreation of an existing commercial game. World geography is fixed; wilderness decoration is deterministically generated, and dungeons are procedural. No multiplayer, mount system, fast travel, building interiors, online economy or cross-device cloud sync yet. Your progress is local, so keep backup files.
+Run Node.js: `node test-smoke.cjs`, `node test-render-input.cjs`, `node test-world.cjs`, and `node test-realm.cjs`. Rendering tests require `@napi-rs/canvas` installed in the test environment (not needed to play). They validate procedural connectivity, mechanics, actual canvas rendering, input, reachable objectives, rarity gates, world/dungeon saves, and expansion systems. Automated testing is not a full playthrough or a substitute for testing performance on the target phone/browser. The graphics remain original lightweight pixel art, not AAA 3D. No multiplayer, cloud save synchronization, or explorable building interiors. Long-session difficulty and economy may need further tuning from playtesting. 
