@@ -1,9 +1,9 @@
 'use strict';
 // Cached atlas rendering and atmosphere. All original art bundled with the game.
 const RealmVisual=(()=>{
- const imgs={};if(typeof Image!=='undefined')for(let [k,f] of [['tiles','realm-terrain.png'],['props','realm-landscape.png'],['creatures','realm-creatures.png']]){let i=new Image();i.src=f;imgs[k]=i;}
- function ready(){return Object.keys(imgs).length===3&&Object.values(imgs).every(i=>i.complete&&i.naturalWidth>0);}
- function draw(c,type,key,x,y,w,h=w){let im=imgs[type],idx=REALM_ART[type][key];if(!im||!im.complete||!im.naturalWidth||idx===undefined)return false;let cell=type==='tiles'?32:128,cols=type==='tiles'?16:8;c.drawImage(im,idx%cols*cell,Math.floor(idx/cols)*cell,cell,cell,Math.round(x),Math.round(y),Math.round(w),Math.round(h));return true;}
+ const imgs={},files={tiles:'realm-terrain.png',props:'realm-landscape.png',creatures:'realm-creatures.png'};function ensure(k){if(!imgs[k]&&files[k]&&typeof Image!=='undefined'){let i=new Image();i.src=files[k];imgs[k]=i;}return imgs[k];}ensure('tiles');ensure('props');
+ function ready(){return ['tiles','props'].every(k=>imgs[k]?.complete&&imgs[k].naturalWidth>0);}
+ function draw(c,type,key,x,y,w,h=w){let im=ensure(type),idx=REALM_ART[type][key];if(!im||!im.complete||!im.naturalWidth||idx===undefined)return false;let cell=type==='tiles'?32:128,cols=type==='tiles'?16:8;c.drawImage(im,idx%cols*cell,Math.floor(idx/cols)*cell,cell,cell,Math.round(x),Math.round(y),Math.round(w),Math.round(h));return true;}
  function tile(c,b,k,v,x,y,w){return draw(c,'tiles',b+'/'+k+'/'+(v%4),x,y,w);}
  function edge(c,b,k,v,x,y,s,dx,dy,seed){c.save();c.beginPath();let q=5+Math.round(seed*3);for(let i=0;i<s;i+=3){let l=2+Math.round((Math.sin(i*.45+seed*20)+1)*q*.47);if(dx)c.rect(x+(dx<0?0:s-l),y+i,l,3);else c.rect(x+i,y+(dy<0?0:s-l),3,l);}c.clip();c.globalAlpha=.60;tile(c,b,k,v,x,y,s);c.restore();}
  function prop(c,b,key,v,x,y,w){return draw(c,'props',b+'/'+key+'/'+v,x-w/2,y-w*.79,w)||draw(c,'props',b+'/'+key+'/0',x-w/2,y-w*.79,w);}
@@ -16,7 +16,7 @@ const RealmVisual=(()=>{
   let b=o.biome,p=run.player,close=dist(o,p)<140,ready=Realm.ready(o);
   if(o.type==='world-resource'){if(!ready)c.globalAlpha=.32;prop(c,b,{mining:'ore',herbalism:'herb',fishing:'fish'}[o.profession],0,o.x,o.y,58);c.globalAlpha=1;if(ready&&close)label(c,o,o.name,'#c9e3bd',25);return true;}
   if(o.type==='world-secret'){if(!profile.realm.secrets.includes(o.id)&&!close)return true;prop(c,b,'arch',0,o.x,o.y,86);glow(c,o.x,o.y-16,24,'#d6c2ff',.3);if(close)label(c,o,profile.realm.secrets.includes(o.id)?'Explored site':'Hidden site','#e1cbf5',45);return true;}
-  if(o.type==='world-cart'){prop(c,b,'wagon',0,o.x,o.y,82);art(c,'sprites','hero/ranger/0/0',o.x-36,o.y-32,40,40);if(close)label(c,o,o.name,'#f5d48c',45);return true;}
+  if(o.type==='world-cart'){prop(c,b,'wagon',0,o.x,o.y,82);let {dir,frame,pose}=Art.passiveFacing(o.id,o.x,o.y);art(c,'sprites','hero/ranger/'+dir+'/'+frame,o.x-36,o.y-32,40,40,pose);if(close)label(c,o,o.name,'#f5d48c',45);return true;}
   if(o.type==='world-event'){prop(c,b,'banner',0,o.x,o.y,68);if(close)label(c,o,ready?o.name:'Incident resolved','#ead49b',45);return true;}
   if(o.type==='world-boss'||o.type==='world-rare'){c.strokeStyle=o.type==='world-boss'?'#d79b7788':'#83d5cf77';c.lineWidth=1.5;c.beginPath();c.ellipse(o.x,o.y+2,o.type==='world-boss'?32:15,o.type==='world-boss'?17:9,0,0,Math.PI*2);c.stroke();if(close&&ready)label(c,o,o.type==='world-boss'?'World boss lair':'Rare tracks',o.type==='world-boss'?'#ffb594':'#b2e8de',18);return true;}
   return false;
@@ -36,8 +36,15 @@ const RealmVisual=(()=>{
   for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++){let k=g.terrain[y*WW+x];if(k!==2&&k!==10&&k!==11)continue;let z=(Math.imul(x+11,73)^Math.imul(y+19,131))>>>0;if(z%5!==0)continue;let a=.15+.12*Math.sin(anim*2+z),xx=x*T-ox+5+(z%17),yy=y*T-oy+(z%24);c.fillStyle=k===10?'rgba(255,189,92,'+a+')':'rgba(195,232,245,'+a+')';c.fillRect(xx,yy,5+Math.floor(3*Math.sin(anim+z)),1);}
   let count=b===4?48:b===1?16:b===2||b===6?24:22;for(let i=0;i<count;i++){let x=((i*137.13+anim*(b===4?11:3.5))%Math.max(w,1)),y=((i*73.61+anim*(b===4?19:b===2?-4:5))%Math.max(h,1)+h)%Math.max(h,1);c.globalAlpha=.2+.3*(.5+.5*Math.sin(i+anim*1.1));c.fillStyle=b===4?'#e6f4ff':b===2||b===6?'#f8b374':b===3||b===7?'#dfc8fd':'#e6d990';c.fillRect(x,y,b===4?2:1,b===4?2:1);}c.globalAlpha=1;
  }
- function dungeonDetails(c,r){let b=r.biome,accent=D.biomes[b].accent;for(let q of r.rooms||[]){let x=(q.cx+.5)*T,y=(q.cy+.5)*T,rr=Math.min(q.w,q.h)*T*.28,theme=q.theme||'hall';c.save();c.globalAlpha=.34;c.strokeStyle=accent;c.lineWidth=2;if(theme==='sanctum'||theme==='reliquary'){c.beginPath();c.arc(x,y,rr,0,Math.PI*2);c.stroke();c.beginPath();c.arc(x,y,rr*.68,0,Math.PI*2);c.stroke();for(let i=0;i<8;i++){let a=i*Math.PI/4;c.beginPath();c.moveTo(x+Math.cos(a)*rr*.72,y+Math.sin(a)*rr*.72);c.lineTo(x+Math.cos(a)*rr*.92,y+Math.sin(a)*rr*.92);c.stroke();}}else if(theme==='hall'){c.strokeRect(q.x*T+T,q.y*T+T,(q.w-2)*T,(q.h-2)*T);}else if(theme==='barracks'){for(let i=1;i<q.w-1;i++){c.fillStyle='#11172255';c.fillRect((q.x+i)*T+4,(q.y+1)*T+5,24,13);}}c.restore();
-  if(ready()&&theme!=='crypt'){let k=theme==='sanctum'?'obelisk':theme==='reliquary'?'arch':theme==='barracks'?'crate':'banner';for(let xx of [q.x+1,q.x+q.w-2]){let yy=q.y+1,px=(xx+.5)*T,py=(yy+.5)*T;if(r.map[yy*DW+xx]&&!r.objects.some(o=>Math.hypot(o.x-px,o.y-py)<26))prop(c,b,k,0,px,py,55);}}
+ function dungeonDetails(c,r,bounds){let b=r.biome,accent=D.biomes[b].accent;for(let q of r.rooms||[]){if(bounds&&(q.x*T>bounds.x+bounds.w+64||(q.x+q.w)*T<bounds.x-64||q.y*T>bounds.y+bounds.h+64||(q.y+q.h)*T<bounds.y-64))continue;let x=(q.cx+.5)*T,y=(q.cy+.5)*T,rr=Math.min(q.w,q.h)*T*.28,theme=q.theme||'hall';c.save();c.globalAlpha=.34;c.strokeStyle=accent;c.lineWidth=2;if(theme==='sanctum'||theme==='reliquary'){c.globalAlpha=.17;c.fillStyle=accent;c.beginPath();c.arc(x,y,rr*.82,0,Math.PI*2);c.fill();c.globalAlpha=.63;c.beginPath();c.arc(x,y,rr,0,Math.PI*2);c.stroke();c.beginPath();c.arc(x,y,rr*.68,0,Math.PI*2);c.stroke();for(let i=0;i<8;i++){let a=i*Math.PI/4;c.beginPath();c.moveTo(x+Math.cos(a)*rr*.72,y+Math.sin(a)*rr*.72);c.lineTo(x+Math.cos(a)*rr*.92,y+Math.sin(a)*rr*.92);c.stroke();}}else if(theme==='library'||theme==='armory'||theme==='cistern'){
+   c.globalAlpha=.74;
+   for(let yy=q.y+1;yy<q.y+q.h-1;yy++)for(let xx=q.x+1;xx<q.x+q.w-1;xx++){
+    if(!r.map[yy*W+xx])continue;let px=xx*T,py=yy*T;
+    if(theme==='cistern'&&Math.abs(xx-q.cx)<2&&Math.abs(yy-q.cy)<2){c.fillStyle='#243e4abd';c.fillRect(px+2,py+2,T-4,T-4);c.strokeStyle='#91c7bb77';c.strokeRect(px+3,py+3,T-6,T-6);c.fillStyle='#b2d6cf55';c.fillRect(px+7,py+9,14,1);}
+    if((theme==='library'||theme==='armory')&&yy===q.y+1&&xx%2===0){c.fillStyle='#231b1dcc';c.fillRect(px+2,py+1,28,18);c.fillStyle='#897358';c.fillRect(px+3,py+2,26,2);for(let k=0;k<5;k++){c.fillStyle=theme==='library'?['#8d675b','#4b7970','#a78a59','#526a83','#826a8e'][k]:'#9da6b0';c.fillRect(px+5+k*4,py+5,3,10+(k%2));}c.fillStyle='#9d876a';c.fillRect(px+3,py+16,26,2);}
+   }
+  }else if(theme==='hall'){c.strokeRect(q.x*T+T,q.y*T+T,(q.w-2)*T,(q.h-2)*T);}else if(theme==='barracks'){for(let i=1;i<q.w-1;i++){c.fillStyle='#11172255';c.fillRect((q.x+i)*T+4,(q.y+1)*T+5,24,13);}}c.restore();
+  if(ready()&&theme!=='crypt'){let k=theme==='sanctum'?'obelisk':theme==='reliquary'?'arch':theme==='barracks'?'crate':'banner';for(let xx of [q.x+1,q.x+q.w-2]){let yy=q.y+1,px=(xx+.5)*T,py=(yy+.5)*T;if(r.map[yy*W+xx]&&!r.objects.some(o=>Math.hypot(o.x-px,o.y-py)<26))prop(c,b,k,0,px,py,55);}}
  }}
  function cartography(c,g,sc){let w=WW*sc,h=WH*sc;
   for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){let i=y*WW+x,k=g.terrain[i],b=g.biome[i];c.fillStyle=Realm.tileColor(b,k);c.fillRect(x*sc,y*sc,sc,sc);let z=(Math.imul(x+13,73)^Math.imul(y+27,137))>>>0;
@@ -50,7 +57,7 @@ const RealmVisual=(()=>{
  function mapOrnament(c,sc,g,regions){
   c.save();c.strokeStyle='#d6bd8655';c.lineWidth=1;c.strokeRect(2,2,WW*sc-4,WH*sc-4);c.strokeStyle='#211b20';c.strokeRect(0,0,WW*sc,WH*sc);
   // Small ridge and forest glyphs add topographical context without obscuring labels.
-  for(let y=3;y<WH-3;y+=5)for(let x=3;x<WW-3;x+=5){let k=g.terrain[y*WW+x],xx=x*sc,yy=y*sc;if(k===3){c.strokeStyle='#d1c7b276';c.beginPath();c.moveTo(xx-4,yy+2);c.lineTo(xx,yy-4);c.lineTo(xx+4,yy+2);c.stroke();}else if(k===12){c.fillStyle='#263f3055';c.beginPath();c.moveTo(xx,yy-3);c.lineTo(xx+3,yy+3);c.lineTo(xx-3,yy+3);c.closePath();c.fill();}}
+  for(let y=3;y<WH-3;y+=10)for(let x=3;x<WW-3;x+=10){let k=g.terrain[y*WW+x],xx=x*sc,yy=y*sc;if(k===3){c.strokeStyle='#d1c7b276';c.beginPath();c.moveTo(xx-4,yy+2);c.lineTo(xx,yy-4);c.lineTo(xx+4,yy+2);c.stroke();}else if(k===12){c.fillStyle='#263f3055';c.beginPath();c.moveTo(xx,yy-3);c.lineTo(xx+3,yy+3);c.lineTo(xx-3,yy+3);c.closePath();c.fill();}}
   c.fillStyle='#1d2025dd';c.fillRect(8,8,66,27);c.fillStyle='#eed5a0';c.font='bold 9px system-ui';c.textAlign='center';c.fillText('EMBERREACH',41,19);c.font='8px system-ui';c.fillText('N ↑',41,30);c.restore();
  }
  return {ready,tile,edge,prop,scenery,creature,object,mount,atmosphere,dungeonDetails,cartography,mapOrnament};

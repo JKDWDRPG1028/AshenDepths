@@ -47,7 +47,9 @@ const RD={
   duelist:{name:'Riposte',desc:'A dodge primes the next landed strike for bonus damage. Narrow, fast dueling arcs.',type:'riposte',set:'Silken Phantom',style:'rapier',talent:'Fleetblade',stat:'speed',value:2.5},
   storm:{name:'Static Arc',desc:'Every third successful bolt arcs to a nearby enemy; specializes in groups.',type:'arc',set:'Stormborne Mantle',style:'lightning',talent:'Thunder Conduit',stat:'skillPower',value:.055},
   warden:{name:'Pack Bond',desc:'Basic attacks on marked prey are stronger; every fourth hit summons a hunting spirit.',type:'pack',set:'Wild Hunt Harness',style:'hunt',talent:'Alpha Instinct',stat:'pet',value:1.5},
-  oracle:{name:'Fateweaver',desc:'Every fourth bolt marks a foe and restores energy. Weaker direct damage but potent support.',type:'fate',set:'Twilight Prophecy',style:'orb',talent:'Sight Beyond',stat:'skillCD',value:.03}
+  oracle:{name:'Fateweaver',desc:'Every fourth bolt marks a foe and restores energy. Weaker direct damage but potent support.',type:'fate',set:'Twilight Prophecy',style:'orb',talent:'Sight Beyond',stat:'skillCD',value:.03},
+  cleric:{name:'Faith of the Lantern',desc:'Each landed bolt builds one Faith (maximum 6). Healing rites consume Faith for stronger restoration; holy ground rewards positional play.',type:'faith',set:'Vestments of the Verdant Flame',style:'holy',talent:'Absolution',stat:'energy',value:8},
+  paladin:{name:'Seal of Judgment',desc:'Every third landed strike marks its target; strikes against marked foes deal increased damage. Shield vows set up a crushing Judgment.',type:'judgment',set:'Aegis of the Golden Covenant',style:'sword',talent:'Shield of the Just',stat:'armor',value:2}
  },
  chain:[
   {id:'whisper',name:'I · The Unlit Crown',town:'lantern',text:'Inspect the Broken Crown and uncover the Forgotten Orchard Shrine.',kind:'discovery',need:['landmark-0','secret-0'],reward:130},
@@ -68,7 +70,7 @@ D.difficulties.forEach((d,i)=>Object.assign(d,{hp:[1.48,1.95,2.47,3.15][i],dmg:[
 for(const c of D.classes){let t=RD.classTraits[c.id];c.trait=t.name;c.traitDesc=t.desc;}
 // Separate talent points from the existing three mastery paths; unlock by mastery level.
 function freshRealm(){return {rep:{lantern:0,forge:0,veil:0,wild:0},prof:{mining:0,herbalism:0,fishing:0,smithing:0},materials:{ore:0,herbs:0,fish:0,alloy:0,sigil:0,star:0},mounts:[],mount:'',nodes:{},secrets:[],bosses:{},rares:{},events:{},chain:0,chainActive:false,talents:{},cartStock:{},setsFound:[],schema:1};}
-function restoreRealm(src){let a=freshRealm();if(!src||typeof src!=='object')return a;const num=(v,max=1e9)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;for(let k of ['rep','prof','materials'])for(let id of Object.keys(a[k]))a[k][id]=num(src[k]?.[id]);let ids=(v,lim=200)=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&/^[a-z0-9_-]{1,64}$/.test(x)))].slice(0,lim):[];a.mounts=ids(src.mounts).filter(x=>RD.mounts.some(m=>m.id===x));a.mount=a.mounts.includes(src.mount)?src.mount:'';a.secrets=ids(src.secrets,8).filter(x=>/^secret-[0-7]$/.test(x));a.setsFound=ids(src.setsFound,96);for(let k of ['nodes','bosses','rares','events','cartStock'])for(let [id,v] of Object.entries(src[k]||{}).slice(0,400))if(/^[a-z0-9_-]{1,64}$/.test(id)&&Number.isFinite(v))a[k][id]=num(v,1e15);a.chain=num(src.chain,8);a.chainActive=!!src.chainActive&&a.chain<8;for(let c of D.classes){let v=src.talents?.[c.id];if(Array.isArray(v))a.talents[c.id]=Array.from({length:9},(_,i)=>num(v[i],3));}return a;}
+function restoreRealm(src){let a=freshRealm();if(!src||typeof src!=='object')return a;const num=(v,max=1e9)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;for(let k of ['rep','prof','materials'])for(let id of Object.keys(a[k]))a[k][id]=num(src[k]?.[id]);let ids=(v,lim=200)=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&/^[a-z0-9_-]{1,64}$/.test(x)))].slice(0,lim):[];a.mounts=ids(src.mounts).filter(x=>RD.mounts.some(m=>m.id===x));a.mount=a.mounts.includes(src.mount)?src.mount:'';a.secrets=ids(src.secrets,8).filter(x=>/^secret-[0-7]$/.test(x));a.setsFound=ids(src.setsFound,D.classes.length*6);for(let k of ['nodes','bosses','rares','events','cartStock'])for(let [id,v] of Object.entries(src[k]||{}).slice(0,400))if(/^[a-z0-9_-]{1,64}$/.test(id)&&Number.isFinite(v))a[k][id]=num(v,1e15);a.chain=num(src.chain,8);a.chainActive=!!src.chainActive&&a.chain<8;for(let c of D.classes){let v=src.talents?.[c.id];if(Array.isArray(v))a.talents[c.id]=Array.from({length:9},(_,i)=>num(v[i],3));}return a;}
 // A distinct signature skill per class; first skills remain familiar.
 const SIGNATURES={
  vanguard:['Bulwark Counter', 'signature',23,9,'Raise a ward and break the armor of nearby enemies.'],
@@ -86,6 +88,11 @@ const SIGNATURES={
  duelist:['Perfect Riposte','signature',19,7,'Briefly evade incoming damage, prime a riposte and lunge into the duel.'],
  storm:['Stormcall','signature',27,9,'Strike clustered enemies with a chain of lightning strikes.'],
  warden:['Call of the Hunt','signature',23,9,'Mark the nearest prey and call two hunting spirits.'],
- oracle:['Threads of Fate','signature',24,9,'Mark and weaken enemies in a wide area while recovering energy.']
+ oracle:['Threads of Fate','signature',24,9,'Mark and weaken enemies in a wide area while recovering energy.'],
+ cleric:['Consecration','signature',28,11,'Create sacred ground for 6 seconds. It pulses holy damage to enemies and restores health while you remain in the circle.'],
+ paladin:['Hammer of Judgment','signature',26,9,'Smite foes in a wide cone. Marked enemies take additional damage and stagger.']
 };
 for(let c of D.classes)c.r=SIGNATURES[c.id];
+
+// Double the original geographic coordinates without copying terrain tiles.
+for(const r of RD.regions)for(const key of ['site','secretXY','bossXY','rareXY'])r[key]=r[key].map(n=>n*2);

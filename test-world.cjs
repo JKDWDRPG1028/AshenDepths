@@ -13,7 +13,7 @@ const loaded=[];class Image extends NativeImage{set src(v){super.src=fs.readFile
 const document={body:el('body'),getElementById:el,querySelectorAll:(selector)=>selector==='[data-action]'?actionButtons.map(([a,id])=>{const b=el(id);b.dataset.action=a;return b;}):[],addEventListener:noop,createElement:t=>t==='canvas'?createCanvas(1,1):el('created')};
 const window={addEventListener:(k,f)=>{eventMap['window:'+k]=f},getSelection:()=>({removeAllRanges:noop})};
 const context=vm.createContext({console,document,window,Image,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:noop,confirm:()=>true,Math,Date,Number,Array,Set,Object,String,JSON,Error,Blob,URL,setTimeout,navigator:{},location:{protocol:'file:',hostname:''}});
-for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','game.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
+for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
 const t=s=>vm.runInContext(s,context);
 (async()=>{await Promise.all(loaded.map(i=>i.decode()));
 assert(t('Art.ready()'),'Atlas failed to load');
@@ -23,8 +23,8 @@ check('rarityWeights(1,0).slice(3).every(n=>n===0)&&rarityWeights(180,0).every(n
 check('(()=>{for(let depth of [1,12,45,95,250])for(let diff=1;diff<=4;diff++)for(let source of ["normal","boss","treasure"]){let w=rarityWeights(depth,1.2,source,diff).filter(n=>n>0);if(w.some((n,i)=>i&&n>=w[i-1]))return false;}return true;})()','Eligible weights decrease even at maximum luck and difficulty');
 check('D.difficulties.length===4&&D.difficulties[3].hp>D.difficulties[1].hp','Difficulty ladder');
 t('startRun("vanguard",0,2,true);update(.016);draw()');
-check('run.mode==="world"&&W===WW&&H===WH&&run.map.length===42240','Enter 240×176 world');
-check('World.towns.length===12&&World.portals.length===8&&World.camps.length===32&&World.quests.length===44','World content counts');
+check('run.mode==="world"&&W===WW&&H===WH&&run.map.length===168960','Enter 480×352 world');
+check('World.towns.length===20&&World.portals.length===8&&World.camps.length===96&&World.quests.length===60','World content counts');
 t('draw()');fs.writeFileSync('/tmp/ashen-world-city.png',elements.world.toBuffer('image/png'));
 testReachability();
 function testReachability(){check(`(()=>{let g=World.build(),start=Math.floor(run.player.y/T)*WW+Math.floor(run.player.x/T),seen=new Set(),q=[start];for(let head=0;head<q.length;head++){let i=q[head];if(seen.has(i)||!g.map[i])continue;seen.add(i);let x=i%WW,y=Math.floor(i/WW);if(x>0)q.push(i-1);if(x<WW-1)q.push(i+1);if(y>0)q.push(i-WW);if(y<WH-1)q.push(i+WW);}return [...g.npcs,...g.objects].every(o=>seen.has(Math.floor(o.y/T)*WW+Math.floor(o.x/T)));})()`,'All NPCs, camps, landmarks and portals reachable');}
@@ -45,6 +45,7 @@ t('run.gold+=88;let beforeBank=profile.gold;World.bank("lantern");hideModal()');
 check('run.gold===0&&profile.gold>=beforeBank+88&&profile.stash.length>0','Bank valuables safely');
 t('let portal=World.portals[0];run.player.x=(portal.x+.5)*T;run.player.y=(portal.y+.5)*T;let oldX=run.player.x;let oldY=run.player.y;World.descend(portal.id)');
 check('run.mode==="dungeon"&&run.worldTravel&&W===DW&&run.floor===1','Enter linked dungeon');
+t('World.mapModal();hideModal()');console.log('PASS expanded dungeon floor map renders');
 t('run.floor=5;generateFloor();let guardian=run.enemies.find(e=>e.kind==="boss");damageEnemy(guardian,guardian.hp*10,false);while(run.levelChoices)takeTalent(0)');
 check('profile.world.bosses["region-0"]===1&&run.bossDead','Regional guardian recorded');
 t('World.surface()');
@@ -55,5 +56,8 @@ t('World.mapModal();hideModal()');
 console.log('PASS World map/journal renders without exception');
 t('finishRun(true)');
 check('run===null&&W===DW&&profile.world.quests["lantern-survey"].status==="claimed"','World journey ends and persistent quest remains');
+t('startRun("cleric",0,2,true);let oldTown=World.towns[0];run.map=Array(240*176).fill(1);run.seen=Array(240*176).fill(false);run.seen[84*240+36]=true;run.realmVersion=3;run.player.x=(36+.5)*T;run.player.y=(84+.5)*T;run.gold=321;run.pack=[makeItem(1,0,"weapon",0)];localStorage.setItem(RKEY,JSON.stringify(run));run=null;resumeRun();');
+check('W===480&&H===352&&run.gold===321&&run.pack.length===1&&World.safeAt(run.player.x,run.player.y).id==="lantern"&&run.seen[168*480+72]','Legacy surface save migrates coordinates, exploration and carried loot');
+t('finishRun(true)');
 console.log('ALL WORLD TESTS PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1})

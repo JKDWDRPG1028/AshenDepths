@@ -38,6 +38,29 @@ const World=(()=>{
   [[201,19],[224,39],[201,53],[215,66]],[[109,123],[144,125],[116,167],[155,143]],
   [[174,86],[205,88],[174,121],[205,127]],[[212,139],[229,133],[208,166],[232,157]]
  ].flatMap((list,biome)=>list.map(([x,y],i)=>({id:'camp-'+biome+'-'+i,x,y,biome,name:['Scavenger encampment','Corrupted grove','Ruined watchpost','Wilderness lair'][i]})));
+ // Keep all original IDs, double the geography, and fill the added space with destinations.
+ for(let o of [...regions,...towns,...portals,...landmarks,...camps]){o.x*=2;o.y*=2;}
+ const frontier=[
+ ['gold','Goldmeadow',25,54,0,'Keeper Anwen','The Harvest Hearth','A farmstead between hedgerows and orchard shrines.','The Sunlit Mill',19,45],
+ ['silt','Siltbridge',39,158,1,'Ferryman Cadoc','Reed & Rope','An isolated hamlet where fishermen meet the southern road.','The Weeping Weir',43,168],
+ ['copper','Copperfall',100,24,2,'Foreman Brina','The Copper Crucible','A ridge settlement overlooking the rust-colored quarry terraces.','The Hammered Gate',114,24],
+ ['moon','Moonbrook',163,57,3,'Astronomer Cael','The Crescent Lamp','A woodland crossing where the sky reflects in pools.','The Sapphire Circle',155,68],
+ ['pine','Pinewatch',225,12,4,'Ranger Edda','The Frosted Hearth','A high-country refuge below the snowy cliffs.','The Snowbound Beacon',232,23],
+ ['moss','Mossford',104,148,5,'Archivist Tamsin','The Elder Kettle','A quiet abbey hamlet built at a forest crossing.','The Rootbound Cloister',96,163],
+ ['slag','Slagcross',190,70,6,'Watchman Rurik','Cinder & Stone','A fortified road station watching the northern volcanic ridge.','The Shattered Bastion',206,75],
+ ['dust','Dustveil',232,138,7,'Wayfinder Liora','The Wandering Star','A caravan village hidden among the violet dunes.','The Fallen Sundial',234,148]
+ ];
+ for(let [id,name,x,y,biome,leader,shop,detail,lname,lx,ly] of frontier){
+  towns.push({id,name,x:x*2,y:y*2,biome,kind:'village',leader,shop,detail,landmark:'frontier-'+biome});
+  landmarks.push({id:'frontier-'+biome,name:lname,x:lx*2,y:ly*2,biome});
+ }
+ // Eight extra camps per region, spread out rather than clustered on the old objectives.
+ let campNames=[['Hedge maze','Old granary','Bandit barricade','Fallen orchard','Limestone hollow','Broken mill','Outlaw road','Hill shrine'],['Reed maze','Sunken skiff','Mire lair','Flooded ruin','Bog crossing','Swamp cairn','Drowned grove','Rotting bridge'],['Copper mine','Ash ridge','Broken foundry','Quarry works','Smelter ruins','Iron slag trail','Cinder pit',' Furnace gate'],['Moon grove','Crystal alcove','Star ruin','Glass pool','Astral ring','Fallen dome','Bluewood lair','Veil crossing'],['Ice cavern','Snowdrift lair','Fallen watch','Frost cairn','Glacier trail','Snowpack den','Frozen chapel','Ice ridge'],['Ancient root','Mossy court','Lost shrine','Hollow grove','Thorn tangle','Fallen arch','Briar hall','Wild glade'],['Basalt spire','Ash trench','Slag camp','Shattered gate','Black shrine','Obsidian ridge','Fumarole lair','Cinder bastion'],['Dune outpost','Meteor hollow','Twilight arch','Dust ravine','Starlit crater','Wrecked caravan','Obelisk field','Forgotten oasis']];
+ for(let biome=0;biome<8;biome++){
+  let candidates=[];for(let y=14;y<WH-14;y+=7)for(let x=14;x<WW-14;x+=7)if(regionAt(x,y)===biome)candidates.push({x,y,v:h(x,y,biome+211)});
+  candidates.sort((a,b)=>a.v-b.v);
+  let n=4;for(let a of candidates){if(n>=12)break;if([...towns,...portals,...landmarks,...camps].some(o=>Math.hypot(o.x-a.x,o.y-a.y)<(o.kind?20:17)))continue;camps.push({id:'camp-'+biome+'-'+n,x:a.x,y:a.y,biome,name:campNames[biome][n-4].trim()});n++;}
+ }
  const quests=[];
  const story=[
   ['Clear the Lantern Road','Echoes of the Broken Crown','The Sepulcher Oath'],
@@ -52,7 +75,7 @@ const World=(()=>{
  for(let t of towns){
   let b=t.biome,depth=regions[b].danger,n=t.kind==='village'?5+b:8+b*2;
   quests.push({id:t.id+'-hunt',town:t.id,biome:b,kind:'kill',goal:n,title:t.kind==='village'?'Protect '+t.name:story[b][0],text:'Defeat '+n+' wilderness enemies in '+regions[b].name+'. Hunt the nearby camps.',gold:45+depth*12,embers:2+b});
-  quests.push({id:t.id+'-survey',town:t.id,biome:b,kind:'visit',target:'landmark-'+b,goal:1,title:story[b][1],text:'Find and inspect '+landmarks[b].name+'. Then return to '+t.leader+'.',gold:40+depth*9,embers:2+b});
+  quests.push({id:t.id+'-survey',town:t.id,biome:b,kind:'visit',target:t.landmark||'landmark-'+b,goal:1,title:t.landmark?'Beyond '+t.name:story[b][1],text:'Find and inspect '+landmarks.find(l=>l.id===(t.landmark||'landmark-'+b)).name+'. Then return to '+t.leader+'.',gold:40+depth*9,embers:2+b});
   if(t.kind!=='village')quests.push({id:t.id+'-guardian',town:t.id,biome:b,kind:'boss',goal:1,title:story[b][2],text:'Enter '+D.biomes[b].name+' from its entrance in the wilderness and defeat its guardian on floor 5.',gold:150+depth*20,embers:8+b*2});
  }
  // Tailored settlement requests augment the original hunt and dungeon contracts.
@@ -77,7 +100,7 @@ const World=(()=>{
  let geography=null,cache=new Map(),stamp=0,actionTown=null,elapsed=0,hudTown=null,worldImages={};
  if(typeof Image!=='undefined')for(let [k,f] of [['tiles','world-tiles.png'],['props','world-props.png']]){let im=new Image();im.src=f;worldImages[k]=im;}
  function h(x,y,n=0){let z=Math.imul(x+41,73856093)^Math.imul(y+17,19349663)^Math.imul(n+7,83492791);z=Math.imul(z^(z>>>16),0x7feb352d);z=Math.imul(z^(z>>>15),0x846ca68b);return ((z^(z>>>16))>>>0)/4294967295;}
- function regionAt(x,y){let t=towns.find(t=>Math.abs(x-t.x)<7&&Math.abs(y-t.y)<6);if(t)return t.biome;let id=0,best=Infinity,wx=x+7*Math.sin(y*.085)+3*Math.sin((x+y)*.19),wy=y+6*Math.cos(x*.09)+3*Math.sin((x-y)*.17);for(let i=0;i<regions.length;i++){let r=regions[i],d=(wx-r.x)**2+(wy-r.y)**2;if(d<best){best=d;id=i;}}return id;}
+ function regionAt(x,y){let t=towns.find(t=>Math.abs(x-t.x)<7&&Math.abs(y-t.y)<6);if(t)return t.biome;let id=0,best=Infinity,wx=x+13*Math.sin(y*.043)+5*Math.sin((x+y)*.095),wy=y+12*Math.cos(x*.045)+5*Math.sin((x-y)*.085);for(let i=0;i<regions.length;i++){let r=regions[i],d=(wx-r.x)**2+(wy-r.y)**2;if(d<best){best=d;id=i;}}return id;}
  function safeAt(x,y){let tx=x/T-.5,ty=y/T-.5;return towns.find(t=>Math.abs(t.x-tx)<(t.kind==='city'?7:5.8)&&Math.abs(t.y-ty)<5.8)||null;}
  function build(){
   if(geography)return geography;let terrain=new Uint8Array(WW*WH),biome=new Uint8Array(WW*WH),map=Array(WW*WH).fill(1),scenery=[],buildings=[],roads=[],kind=Realm.textures;
@@ -85,9 +108,9 @@ const World=(()=>{
   const put=(x,y,v,pass=v!==2&&v!==3)=>{if(inside(x,y)){terrain[idx(x,y)]=v;map[idx(x,y)]=pass?1:0;}};
   for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){
    let b=regionAt(x,y);biome[idx(x,y)]=b;
-   let river=81+10*Math.sin(y*.058)+5*Math.sin(y*.13),eastRiver=165+9*Math.sin(y*.071+1.6);
-   let wet=Math.abs(x-river)<2.3+1.3*Math.sin(y*.18)||(y>72&&Math.abs(x-eastRiver)<2.0);
-   let mountain=(y<11+5*Math.sin(x*.06)||x>WW-9||y>WH-7||x<7)||(b===4&&y<23&&Math.sin(x*.28)+Math.cos(y*.4)>.35)||(b===2&&Math.sin(x*.16)+Math.cos(y*.13)>1.67)||(b===6&&Math.sin(x*.16)+Math.cos(y*.15)>1.61);
+   let river=162+20*Math.sin(y*.029)+10*Math.sin(y*.065),eastRiver=330+18*Math.sin(y*.0355+1.6);
+   let wet=Math.abs(x-river)<3.8+2.0*Math.sin(y*.09)||(y>144&&Math.abs(x-eastRiver)<3.5);
+   let mountain=(y<17+8*Math.sin(x*.03)||x>WW-15||y>WH-12||x<12)||(b===4&&y<46&&Math.sin(x*.14)+Math.cos(y*.2)>.35)||(b===2&&Math.sin(x*.16)+Math.cos(y*.13)>1.67)||(b===6&&Math.sin(x*.16)+Math.cos(y*.15)>1.61);
    if(x===0||y===0||x===WW-1||y===WH-1){terrain[idx(x,y)]=3;map[idx(x,y)]=0;}
    else if(wet){terrain[idx(x,y)]=2;map[idx(x,y)]=0;}
    else if(mountain){terrain[idx(x,y)]=3;map[idx(x,y)]=0;}
@@ -99,8 +122,9 @@ const World=(()=>{
   }
   const links=[['lantern','willow'],['lantern','reed'],['lantern','barrow'],['willow','cinder'],['cinder','barrow'],['cinder','astral'],['barrow','briar'],['reed','briar'],['astral','pass'],['pass','white'],['pass','obsidian'],['briar','obsidian'],['briar','ember'],['obsidian','ember'],['ember','horizon'],['obsidian','horizon']];
   for(let [a,b] of links)road(townBy(a),townBy(b));
+  for(let t of towns.filter(t=>t.landmark)){let near=towns.filter(o=>!o.landmark&&o.biome===t.biome).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];road(near,t);}
   // Each landmark, camp and dungeon has a road or trail to a settlement; no disconnected objectives.
-  for(let p of [...portals,...landmarks,...camps]){let t=towns.filter(t=>t.biome===p.biome).sort((a,b)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y))[0];road(t,p);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)put(p.x+dx,p.y+dy,p.id.startsWith('portal')?13:p.id.startsWith('landmark')?13:0,true);}
+  for(let p of [...portals,...landmarks,...camps]){let t=towns.filter(t=>t.biome===p.biome).sort((a,b)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y))[0];road(t,p);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)put(p.x+dx,p.y+dy,p.id.startsWith('portal')?13:(p.id.startsWith('landmark')||p.id.startsWith('frontier'))?13:0,true);}
   const npcs=[],objects=[];
   for(let t of towns){
    let city=t.kind==='city',rw=city?7:6,rh=5,b=t.biome;
@@ -131,7 +155,7 @@ const World=(()=>{
     obsidian:[[-5,-3,'forge'],[0,-4,'hall'],[5,-3,'bank'],[-5,3,'market'],[5,3,'inn'],[-7,0,'tower'],[7,0,'tower'],[0,5,'tower']],
     ember:[[-5,-3,'market'],[0,-4,'hall'],[5,-3,'forge'],[-5,3,'inn'],[4,3,'bank'],[5,5,'tent']],
     horizon:[[-5,-2,'market'],[-1,-4,'hall'],[4,-3,'bank'],[-5,3,'inn'],[4,3,'forge'],[5,5,'tent']]
-   };const structures=layouts[t.id];
+   };const structures=layouts[t.id]||[[ -4,-3,'house'],[0,-3,'hall'],[4,-3,b===2||b===6?'forge':'inn'],[-4,3,'market'],[4,3,'bank'],[5,1,b===4?'tower':b===7?'tent':'house']];
    for(let [dx,dy,type] of structures){let x=t.x+dx,y=t.y+dy;buildings.push({x:px(x),y:px(y),tx:x,ty:y,size:type==='tower'?82:90,type,variant:b%4,town:t.id});
     for(let by=y-1;by<=y;by++)for(let bx=x-1;bx<=x+1;bx++)put(bx,by,t.id==='reed'?5:t.id==='briar'?12:t.id==='horizon'||t.id==='ember'?6:4,false);
    }
@@ -143,9 +167,10 @@ const World=(()=>{
   for(let p of portals){objects.push({id:p.id,type:'world-portal',portal:p.id,name:p.name,x:px(p.x),y:px(p.y),biome:p.biome});}
   for(let l of landmarks)objects.push({id:l.id,type:'world-landmark',landmark:l.id,name:l.name,x:px(l.x),y:px(l.y),biome:l.biome});
   for(let c of camps)objects.push({id:c.id,type:'world-camp',camp:c.id,name:c.name,x:px(c.x),y:px(c.y),biome:c.biome});
+  const avoid=new Uint8Array(WW*WH);for(let o of objects){let tx=Math.floor(o.x/T),ty=Math.floor(o.y/T);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(inside(tx+dx,ty+dy)&&dx*dx+dy*dy<6)avoid[idx(tx+dx,ty+dy)]=1;}
   for(let y=2;y<WH-2;y++)for(let x=2;x<WW-2;x++){
    let i=idx(x,y),v=terrain[i],b=biome[i],roll=h(x,y,b),kindName=null,sz=64;
-   if([0,8,9,11,12,13].includes(v)&&!safeAt(px(x),px(y))&&!objects.some(o=>Math.hypot(o.x-px(x),o.y-px(y))<70)){
+   if([0,8,9,11,12,13].includes(v)&&!safeAt(px(x),px(y))&&!avoid[i]){
     let woods=(Math.sin(x*.21)+Math.cos(y*.18)+Math.sin((x+y)*.1))*.055+(v===12?.10:v===7?-.09:v===13?-.04:0);
     if(roll>.91-woods){kindName=b===2||b===6?(roll>.97?'tree':'rock'):'tree';sz=b===4?128:b===5?140:b===3?120:104;}
     else if(roll>.86-woods){kindName=v===8?'reeds':'bush';sz=72;}
@@ -193,18 +218,18 @@ const World=(()=>{
  function drawScenery(c,o){let key=o.building?o.type+'/'+o.variant:o.name,sz=o.size;if(!RealmVisual.scenery(c,o)&&!blit(c,'props',key,o.x-sz/2,o.y-sz*.79,sz)){c.fillStyle='#394c40';c.fillRect(o.x-8,o.y-18,16,20);}}
  function drawObject(c,o,artBlit){
   if(RealmVisual.object(c,o,artBlit))return true;
-  if(o.type==='world-npc'){let cl={quest:'vanguard',inn:'monk',shop:'ranger',bank:'oracle'}[o.role];artBlit(c,'sprites','hero/'+cl+'/0/0',o.x-24,o.y-32,48,48);c.font='bold 9px system-ui';c.textAlign='center';c.fillStyle='#181c23d9';let w=c.measureText(o.name).width+5;c.fillRect(o.x-w/2,o.y-36,w,12);c.fillStyle=o.role==='quest'?'#f7d88b':'#e1d9c7';c.fillText(o.name,o.x,o.y-27);if(o.role==='quest'&&quests.some(q=>q.town===o.town&&(!profile.world.quests[q.id]||profile.world.quests[q.id].status==='active'&&profile.world.quests[q.id].progress>=q.goal))){c.fillStyle='#ffd783';c.font='bold 14px system-ui';c.fillText('!',o.x,o.y-39);}return true;}
+  if(o.type==='world-npc'){let cl={quest:'vanguard',inn:'monk',shop:'ranger',bank:'oracle'}[o.role];let d=dist(o,run.player)<120?Art.direction(Math.atan2(run.player.y-o.y,run.player.x-o.x)):0;artBlit(c,'sprites','hero/'+cl+'/'+d+'/0',o.x-34,o.y-58,68,68);c.font='bold 9px system-ui';c.textAlign='center';c.fillStyle='#181c23d9';let w=c.measureText(o.name).width+5;c.fillRect(o.x-w/2,o.y-60,w,12);c.fillStyle=o.role==='quest'?'#f7d88b':'#e1d9c7';c.fillText(o.name,o.x,o.y-51);if(o.role==='quest'&&quests.some(q=>q.town===o.town&&(!profile.world.quests[q.id]||profile.world.quests[q.id].status==='active'&&profile.world.quests[q.id].progress>=q.goal))){c.fillStyle='#ffd783';c.font='bold 14px system-ui';c.fillText('!',o.x,o.y-65);}return true;}
   if(o.type==='world-portal'||o.type==='world-camp'||o.type==='world-landmark'){let key=o.type==='world-portal'?'portal/'+(o.biome%4):o.type==='world-camp'?'camp/'+(o.biome%4):o.biome+'/ruin/0';if(!RealmVisual.prop(c,o.biome,o.type==='world-portal'?'portal':o.type==='world-camp'?'tent':'obelisk',0,o.x,o.y,112))blit(c,'props',key,o.x-42,o.y-66,84);c.fillStyle='#f0d9a0';c.font='bold 10px system-ui';c.textAlign='center';if(dist(o,run.player)<180)c.fillText(o.name,o.x,o.y-46);return true;}return false;
  }
  function makeWorldObjects(extra=[]){let g=build();return [...g.npcs,...g.objects].map(o=>({...o})).concat(extra.filter(o=>o&&!o.used&&['loot','gold','ember','flask'].includes(o.type)).slice(-200));}
  function enter(returning=false){
   const g=build(),t=townBy(profile.world.lastTown)||towns[0],saved=returning?run.worldTravel:null;
   W=WW;H=WH;run.mode='world';run.floor=1;run.map=g.map.slice();run.rooms=[];run.seen=Array.isArray(saved?.seen)&&saved.seen.length===WW*WH?saved.seen:Array(WW*WH).fill(false);
-  run.player.x=saved?.x??px(t.x);run.player.y=saved?.y??px(t.y);run.player.invul=1.2;
+  run.player.x=saved?.x??px(t.x);run.player.y=saved?.y??px(t.y);if(!passable(run.player.x,run.player.y)){let portal=portals[run.startBiome||0];run.player.x=saved?px(portal.x):px(t.x);run.player.y=saved?px(portal.y):px(t.y);}run.player.invul=1.2;run.sanctum=null;
   run.biome=regionAt(run.player.x/T,run.player.y/T);run.startBiome=run.biome;run.mounted=false;
-  run.enemies=[];run.objects=makeWorldObjects(saved?.drops||[]);run.projectiles=[];run.fx=[];run.mines=[];run.allies=[];run.path=null;run.pathOrigin=-1;run.floorKills=0;run.needed=0;run.bossFloor=false;run.bossDead=true;run.worldTravel=null;run.petX=run.player.x;run.petY=run.player.y;run.worldPulse=0;elapsed=0;hudTown=null;cam.x=run.player.x;cam.y=run.player.y;cache.clear();discoverTown(t);if(typeof Art!=='undefined')Art.reset();notify(returning?'Returned to the surface':'Welcome to the Emberreach. Follow roads to settlements.');save();
+  run.enemies=[];run.objects=makeWorldObjects(saved?.drops||[]);for(let o of run.objects)if(!o.type.startsWith('world-')&&!passable(o.x,o.y,3)){o.x=run.player.x;o.y=run.player.y;}run.projectiles=[];run.fx=[];run.mines=[];run.allies=[];run.path=null;run.pathOrigin=-1;run.floorKills=0;run.needed=0;run.bossFloor=false;run.bossDead=true;run.worldTravel=null;run.petX=run.player.x;run.petY=run.player.y;run.worldPulse=0;elapsed=0;hudTown=null;cam.x=run.player.x;cam.y=run.player.y;cache.clear();discoverTown(t);if(typeof Art!=='undefined')Art.reset();notify(returning?'Returned to the surface':'Welcome to the Emberreach. Follow roads to settlements.');save();
  }
- function resume(){build();W=WW;H=WH;run.map=geography.map.slice();if(!passable(run.player.x,run.player.y)){let t=townBy(profile.world.lastTown)||towns[0];run.player.x=px(t.x);run.player.y=px(t.y);}run.mounted=false;if(run.seen?.length!==WW*WH)run.seen=Array(WW*WH).fill(false);run.objects=makeWorldObjects(run.objects||[]);elapsed=0;hudTown=null;cache.clear();if(typeof Art!=='undefined')Art.reset();}
+ function resume(){build();W=WW;H=WH;run.map=geography.map.slice();if(!passable(run.player.x,run.player.y)){let t=townBy(profile.world.lastTown)||towns[0];run.player.x=px(t.x);run.player.y=px(t.y);}if(run.surfaceMigrated){for(let o of run.objects||[])if(!passable(o.x,o.y,3)){o.x=run.player.x;o.y=run.player.y;}delete run.surfaceMigrated;}run.enemies=run.enemies.filter(e=>passable(e.x,e.y,Math.max(4,e.r-2)));run.petX=run.player.x;run.petY=run.player.y;run.mounted=false;if(run.seen?.length!==WW*WH)run.seen=Array(WW*WH).fill(false);run.objects=makeWorldObjects(run.objects||[]);elapsed=0;hudTown=null;cache.clear();if(typeof Art!=='undefined')Art.reset();}
  function discoverTown(t){if(!t)return;if(!profile.world.discovered.includes(t.id)){profile.world.discovered.push(t.id);notify('Discovered '+t.name);}profile.world.lastTown=t.id;}
  function activeQuests(){let active=quests.filter(q=>profile.world.quests[q.id]?.status==='active');active.forEach(refreshSpecial);return active;}
  function progress(q,amount=1){let st=profile.world.quests[q.id];if(!st||st.status!=='active'||st.progress>=q.goal)return;st.progress=Math.min(q.goal,st.progress+amount);if(st.progress>=q.goal)notify('Quest complete: '+q.title+' — return to the quest giver.');}
@@ -228,7 +253,7 @@ const World=(()=>{
    let previous=run.biome;run.biome=c.biome;let count=4+Math.min(4,Math.floor(c.biome/2));
    for(let j=0;j<count;j++){let x=px(c.x)+int(-50,50),y=px(c.y)+int(-50,50);if(!passable(x,y,8)){x=px(c.x);y=px(c.y);}let e=makeEnemy(pick(D.biomes[c.biome].monsters),{x,y});e.camp=c.id;e.worldBiome=c.biome;run.enemies.push(e);}run.biome=previous;
   }
-  if(run.objects.length>360){let staticO=run.objects.filter(o=>o.type.startsWith('world-')),drops=run.objects.filter(o=>!o.type.startsWith('world-')&&!o.used).slice(-200);run.objects=[...staticO,...drops];}
+  if(run.objects.length>build().objects.length+build().npcs.length+200){let staticO=run.objects.filter(o=>o.type.startsWith('world-')),drops=run.objects.filter(o=>!o.type.startsWith('world-')&&!o.used).slice(-200);run.objects=[...staticO,...drops];}
  }
  function promptLabel(o){let extension=Realm.label(o);if(extension)return extension;if(o.type==='world-npc')return o.role==='quest'?'Talk · quests':o.role==='shop'?'Browse shop':o.role==='inn'?'Rest at inn':'Access bank';if(o.type==='world-portal')return 'Enter '+o.name;if(o.type==='world-landmark')return 'Inspect '+o.name;if(o.type==='world-camp')return 'Inspect camp';return null;}
  function interact(){let p=run.player,os=run.objects.filter(o=>!o.used&&dist(p,o)<49&&(o.type.startsWith('world-')||o.type==='loot')).sort((a,b)=>dist(p,a)-dist(p,b)),o=os[0];if(!o||!o.type.startsWith('world-'))return false;if(Realm.interact(o))return true;
@@ -239,7 +264,7 @@ const World=(()=>{
   return true;
  }
  function descend(id){if(!run||run.mode!=='world')return;let o=portals.find(x=>x.id===id);if(!o||Math.hypot(run.player.x-px(o.x),run.player.y-px(o.y))>65)return;
-  Realm.dismount();run.worldTravel={x:run.player.x,y:run.player.y,seen:run.seen,drops:run.objects.filter(o=>!o.type.startsWith('world-')&&!o.used).slice(-200)};run.startBiome=o.biome;run.biome=o.biome;run.floor=1;generateFloor();hideModal(true);showGame();save();
+  Realm.dismount();cache.clear();run.worldTravel={x:run.player.x,y:run.player.y,seen:run.seen,drops:run.objects.filter(o=>!o.type.startsWith('world-')&&!o.used).slice(-200)};run.startBiome=o.biome;run.biome=o.biome;run.floor=1;generateFloor();hideModal(true);showGame();save();
  }
  function surfacePrompt(){modal('<h2>Return to the surface?</h2><p>You will return to the overworld entrance with your carried loot and gold. Visit a settlement banker to secure it permanently.</p><button class="primary wide" onclick="World.surface()">Return to Emberreach</button><button class="wide" onclick="hideModal()">Keep exploring</button>');}
  function surface(){if(!run?.worldTravel)return;enter(true);hideModal(true);showGame();save();}
@@ -262,21 +287,23 @@ const World=(()=>{
  function nearest(){let p=run.player;return [...towns].sort((a,b)=>Math.hypot(px(a.x)-p.x,px(a.y)-p.y)-Math.hypot(px(b.x)-p.x,px(b.y)-p.y))[0];}
  function hud(){let t=safeAt(run.player.x,run.player.y),r=regions[run.biome],near=nearest(),q=activeQuests().length;$('floorName').textContent=t?t.name:'Emberreach · '+r.name;$('runObjective').textContent=t?'Safe settlement · '+q+' active quests':'Danger '+r.danger+' · '+near.name+' '+compass(px(near.x)-run.player.x,px(near.y)-run.player.y)+' · '+Math.round(Math.hypot(px(near.x)-run.player.x,px(near.y)-run.player.y)/T)+' tiles'+(run.mounted?' · Mounted':'');}
  function minimap(){let g=build(),p=run.player,tx=Math.floor(p.x/T),ty=Math.floor(p.y/T),scale=4,rx=16,ry=13;mc.fillStyle='#121b23';mc.fillRect(0,0,128,104);for(let y=-ry;y<ry;y++)for(let x=-rx;x<rx;x++){let xx=tx+x,yy=ty+y;if(xx<0||xx>=WW||yy<0||yy>=WH)continue;let i=yy*WW+xx,k=g.terrain[i];mc.fillStyle=Realm.tileColor(g.biome[i],k);mc.fillRect((x+rx)*scale,(y+ry)*scale,scale,scale);}for(let o of [...towns,...portals,...landmarks,...camps]){let dx=o.x-tx,dy=o.y-ty;if(Math.abs(dx)<rx&&Math.abs(dy)<ry){mc.fillStyle=o.kind?'#f9dc9e':o.id.startsWith('portal')?'#c7a4ff':'#eee1ba';mc.fillRect((dx+rx)*scale-1,(dy+ry)*scale-1,5,5);}}mc.fillStyle='#fff';mc.fillRect(62,50,4,4);}
- function mapModal(){
-  if(!run)return;let active=activeQuests(),pos=run.mode==='world'?run.player:run.worldTravel?{x:run.worldTravel.x,y:run.worldTravel.y}:null;
-  modal('<div class="eyebrow">THE EMBERREACH</div><h2>World map & quest journal</h2><canvas id="journeyMap" width="720" height="528" aria-label="Map of settlements and dungeon entrances" style="width:100%;height:auto;border:1px solid #77644f;border-radius:5px;image-rendering:pixelated"></canvas><div class="row small" style="gap:12px"><span>● Settlement</span><span style="color:#cda4ff">◆ Dungeon</span><span>✧ Landmark</span><span style="color:#ef997e">• Enemy camp</span><span style="color:#da7470">● World boss</span><span style="color:#ffe2a1">● Caravan / incident</span><span style="color:#fff">▲ You</span></div><p class="caption">Follow roads on foot. All settlements are safe. Gold rings mark active quest destinations; red dots mark enemy camps.</p><button class="wide" onclick="Realm.ledger()">Expedition ledger · factions, professions & story</button><h3>Quest journal</h3>'+(active.length?active.map(q=>{let st=profile.world.quests[q.id];return '<div class="item"><b>'+esc(q.title)+'</b><small>'+esc(q.text)+'</small><div class="row space"><span>'+st.progress+'/'+q.goal+' · '+(st.progress>=q.goal?'Ready to turn in':esc(townBy(q.town).name))+'</span></div></div>';}).join(''):'<p>No active quests. Talk to a quest giver at a settlement.</p>')+'<h3>Settlements · '+profile.world.discovered.length+'/'+towns.length+'</h3><div class="grid">'+towns.map(t=>'<div class="tile"><b>'+esc(t.name)+'</b><small class="caption">'+esc(regions[t.biome].name)+' · danger '+regions[t.biome].danger+'</small><div class="small">'+(profile.world.discovered.includes(t.id)?'Discovered':'Unvisited')+'</div></div>').join('')+'</div><button class="primary wide" onclick="hideModal()">Continue journey</button>');
-  let c=$('journeyMap');if(!c?.getContext)return;let m=c.getContext('2d'),g=build(),sc=3;
-  m.fillStyle='#17212b';m.fillRect(0,0,720,528);
+ function zoomMap(btn){let c=$('journeyMap');let large=c.style.width==='960px';c.style.width=large?'100%':'960px';c.style.maxWidth=large?'100%':'none';if(btn)btn.textContent=large?'Zoom map':'Fit map';}
+ function mapModal(surface=false){
+  if(!run)return;if(run.mode==='dungeon'&&!surface){let sc=Math.min(720/W,552/H),width=Math.round(W*sc),height=Math.round(H*sc);modal('<div class="eyebrow">DUNGEON CARTOGRAPHY</div><h2>Floor '+run.floor+' · '+esc(D.biomes[run.biome].name)+'</h2><p>'+run.floorKills+' / '+run.needed+' foes defeated · '+run.rooms.length+' chambers</p><canvas id="journeyMap" width="'+width+'" height="'+height+'" style="width:100%;height:auto;border:1px solid #77644f" aria-label="Explored dungeon floor"></canvas><p>Gold: stairs · green: return beacon · violet: services · white: your position. Unexplored areas remain hidden.</p><button class="wide" onclick="World.mapModal(true)">View surface world map</button><button class="primary wide" onclick="hideModal()">Continue exploring</button>');let c=$('journeyMap');if(!c?.getContext)return;c.width=width;c.height=height;let m=c.getContext('2d');m.fillStyle='#0b1017';m.fillRect(0,0,width,height);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(run.seen[y*W+x]){m.fillStyle=run.map[y*W+x]?'#ada08a':'#403a3d';m.fillRect(x*sc,y*sc,Math.ceil(sc),Math.ceil(sc));}for(let o of run.objects)if(!o.used&&['exit','stairs','merchant','shrine'].includes(o.type)&&run.seen[Math.floor(o.y/T)*W+Math.floor(o.x/T)]){m.fillStyle=o.type==='exit'?'#9de6ad':o.type==='stairs'?'#eed68d':'#c8a9eb';m.fillRect(o.x/T*sc-3,o.y/T*sc-3,6,6);}m.fillStyle='#fff';m.beginPath();m.arc(run.player.x/T*sc,run.player.y/T*sc,4,0,Math.PI*2);m.fill();return;}
+let active=activeQuests(),pos=run.mode==='world'?run.player:run.worldTravel?{x:run.worldTravel.x,y:run.worldTravel.y}:null;
+  modal('<div class="eyebrow">THE EMBERREACH</div><h2>World map & quest journal</h2><div class="map-scroll"><canvas id="journeyMap" width="960" height="704" aria-label="Map of settlements and dungeon entrances" style="width:100%;height:auto;border:1px solid #77644f;border-radius:5px;image-rendering:pixelated"></canvas></div><button class="quiet wide" onclick="World.zoomMap(this)">Zoom map</button><div class="row small" style="gap:12px"><span>● Settlement</span><span style="color:#cda4ff">◆ Dungeon</span><span>✧ Landmark</span><span style="color:#ef997e">• Enemy camp</span><span style="color:#da7470">● World boss</span><span style="color:#ffe2a1">● Caravan / incident</span><span style="color:#fff">▲ You</span></div><p class="caption">Follow roads on foot. All settlements are safe. Gold rings mark active quest destinations; red dots mark enemy camps.</p><button class="wide" onclick="Realm.ledger()">Expedition ledger · factions, professions & story</button><h3>Quest journal</h3>'+(active.length?active.map(q=>{let st=profile.world.quests[q.id];return '<div class="item"><b>'+esc(q.title)+'</b><small>'+esc(q.text)+'</small><div class="row space"><span>'+st.progress+'/'+q.goal+' · '+(st.progress>=q.goal?'Ready to turn in':esc(townBy(q.town).name))+'</span></div></div>';}).join(''):'<p>No active quests. Talk to a quest giver at a settlement.</p>')+'<h3>Settlements · '+profile.world.discovered.length+'/'+towns.length+'</h3><div class="grid">'+towns.map(t=>'<div class="tile"><b>'+esc(t.name)+'</b><small class="caption">'+esc(regions[t.biome].name)+' · danger '+regions[t.biome].danger+'</small><div class="small">'+(profile.world.discovered.includes(t.id)?'Discovered':'Unvisited')+'</div></div>').join('')+'</div><button class="primary wide" onclick="hideModal()">Continue journey</button>');
+  let c=$('journeyMap');if(!c?.getContext)return;c.width=960;c.height=704;let m=c.getContext('2d'),g=build(),sc=2;
+  m.fillStyle='#17212b';m.fillRect(0,0,960,704);
   RealmVisual.cartography(m,g,sc);
   m.font='bold 11px system-ui';m.textAlign='center';for(let t of towns){let x=t.x*sc,y=t.y*sc;m.fillStyle='#242226';m.fillRect(x-4,y-4,9,9);m.fillStyle=profile.world.discovered.includes(t.id)?'#ffe1a3':'#d9c7a3';m.fillRect(x-3,y-3,7,7);m.strokeStyle='#181b25';m.lineWidth=3;m.strokeText(t.name,x,y-7);m.fillText(t.name,x,y-7);}
   for(let p of portals){m.fillStyle='#e0adef';let x=p.x*sc,y=p.y*sc;m.beginPath();m.moveTo(x,y-4);m.lineTo(x+4,y);m.lineTo(x,y+4);m.lineTo(x-4,y);m.closePath();m.fill();}
   for(let l of landmarks){m.fillStyle='#f9e7a2';m.fillRect(l.x*sc-1,l.y*sc-1,3,3);}
   for(let c of camps){m.fillStyle=campReady(c)?'#ef997e':'#a6a69e';m.fillRect(c.x*sc-2,c.y*sc-2,4,4);}
   // Rings indicate sites relevant to an active quest.
-  for(let q of active){let st=profile.world.quests[q.id],sites=st.progress>=q.goal?[townBy(q.town)]:q.kind==='boss'?[portals[q.biome]]:q.kind==='visit'?[landmarks[q.biome]]:q.kind==='kill'?camps.filter(c=>c.biome===q.biome&&campReady(c)):q.kind==='incident'?Realm.sites.filter(o=>o.id==='event-'+q.target).map(o=>({x:o.tx,y:o.ty})):q.kind==='delivery'?Realm.resources.filter(o=>o.biome===q.biome&&RD.professions.find(p=>p.id===o.profession)?.material===q.target).map(o=>({x:o.tx,y:o.ty})):[];for(let o of sites){m.strokeStyle='#ffe59b';m.lineWidth=1;m.beginPath();m.arc(o.x*sc,o.y*sc,7,0,Math.PI*2);m.stroke();}}
+  for(let q of active){let st=profile.world.quests[q.id],sites=st.progress>=q.goal?[townBy(q.town)]:q.kind==='boss'?[portals[q.biome]]:q.kind==='visit'?[landmarks.find(l=>l.id===q.target)]:q.kind==='kill'?camps.filter(c=>c.biome===q.biome&&campReady(c)):q.kind==='incident'?Realm.sites.filter(o=>o.id==='event-'+q.target).map(o=>({x:o.tx,y:o.ty})):q.kind==='delivery'?Realm.resources.filter(o=>o.biome===q.biome&&RD.professions.find(p=>p.id===o.profession)?.material===q.target).map(o=>({x:o.tx,y:o.ty})):[];for(let o of sites){m.strokeStyle='#ffe59b';m.lineWidth=1;m.beginPath();m.arc(o.x*sc,o.y*sc,7,0,Math.PI*2);m.stroke();}}
 
   Realm.mapMarkers(m,sc);RealmVisual.mapOrnament(m,sc,g,regions);
   if(pos){let x=pos.x/T*sc,y=pos.y/T*sc;m.fillStyle='#fff';m.beginPath();m.moveTo(x,y-7);m.lineTo(x+5,y+5);m.lineTo(x-5,y+5);m.closePath();m.fill();m.strokeStyle='#1b1b1b';m.lineWidth=1;m.stroke();}
  }
- return {regions,towns,portals,landmarks,camps,quests,build,regionAt,safeAt,enter,resume,tick,onKill,interact,promptLabel,descend,surfacePrompt,surface,ground,scenery,drawScenery,drawObject,hud,minimap,mapModal,accept,claim,questModal,shopModal,buy,sellItem,rest,innModal,bank,bankModal,endJourney};
+ return {regions,towns,portals,landmarks,camps,quests,build,regionAt,safeAt,enter,resume,tick,onKill,interact,promptLabel,descend,surfacePrompt,surface,ground,scenery,drawScenery,drawObject,hud,minimap,mapModal,zoomMap,accept,claim,questModal,shopModal,buy,sellItem,rest,innModal,bank,bankModal,endJourney};
 })();

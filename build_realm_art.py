@@ -141,6 +141,11 @@ def natural(b,kind,v):
      cy=77-j*16;w=37-j*6;pts=[(64-w,cy),(64-9,cy-29),(64,cy-36),(64+w,cy),(64+4,cy+5)];poly(d,pts,tone(col,.82+j*.10),tone(deep,.62));poly(d,[(64-w,cy),(64,cy-36),(63,cy+3)],tone(col,1.13+j*.07))
      if b==4:line(d,[(64-w+2,cy-2),(64-9,cy-26),(64,cy-32),(64+w-5,cy-2)],tone(accent,.92),3)
      else:line(d,[(64-w+4,cy-2),(64,cy-30)],tone(col,1.33))
+     for k in range(18):
+      yy=cy-r.randint(1,22);span=max(2,int(w*(1-(cy-yy)/36)));xx=64+r.randint(-span,span)
+      line(d,[(xx-2,yy),(xx,yy-3),(xx+2,yy)],tone(col,r.uniform(.73,1.4)),1)
+      if b==4 and k%4==0:line(d,[(xx-2,yy),(xx,yy-2)],tone(accent,r.uniform(.77,1.04)))
+
    elif b in [2,6,7]:
     for j in range(5):
      x=18+j*22;line(d,[(62,78),(x,40),(x+r.randrange(-8,9),18+r.randrange(8))],tone(soil,.75),4)
@@ -274,6 +279,92 @@ def building(b,kind,v):
    if kind=='inn':d.rectangle((83,63,104,69),fill=tone(soil,.5),outline=dark);d.rectangle((91,57,106,71),fill=accent,outline=dark);line(d,[(98,59),(98,68)],dark)
    if kind=='bank':poly(d,[(64,65),(75,71),(64,77),(53,71)],glow,dark)
    if large:line(d,[(18,80),(18,48)],tone(stone,.65),3);poly(d,[(19,50),(37,54),(19,63)],accent,dark)
+ # Second detail pass: carved trim, weathered roof materials, individual civic silhouettes,
+ # layered stairs and raised architectural features. These remain original painted pixels.
+ if kind in ['house','inn','forge','hall','bank']:
+  large=kind=='hall';x=13 if large else 22;w=102 if large else 84
+  # Larger timber-and-stone foundations, carved pilasters and a projecting base course.
+  for j in range(3):
+   yy=101+j*2;left=x-3-j;right=x+w+3+j
+   line(d,[(left,yy),(right,yy)],tone(stone,.66+j*.06),2)
+   line(d,[(left+2,yy-1),(right-2,yy-1)],tone(stone,1.23-j*.12),1)
+  for xx in [x+3,x+w-7]:
+   d.rectangle((xx,69,xx+4,99),fill=tone(stone,.7 if b not in [0,1,5] else .55),outline=dark)
+   line(d,[(xx+1,71),(xx+1,97)],tone(stone,1.15))
+   d.rectangle((xx-1,70,xx+5,75),fill=tone(stone,1.04),outline=dark)
+   d.rectangle((xx-1,95,xx+5,99),fill=tone(stone,.94),outline=dark)
+  # Windows have individual shutters or pointed stone surrounds. Lantern pairs flank doors.
+  for xx in [x+10,x+w-20]:
+   if b in [0,1,5]:
+    for a in [xx-5,xx+11]:
+     d.rectangle((a,72,a+3,86),fill=tone(roof,.62),outline=dark);line(d,[(a+1,75),(a+1,83)],tone(roof,1.29))
+   elif b!=2:
+    poly(d,[(xx-2,73),(xx+5,65),(xx+13,73),(xx+13,87),(xx-2,87),(xx-2,73)],tone(stone,1.06),dark)
+    poly(d,[(xx,74),(xx+5,69),(xx+10,74),(xx+10,85),(xx,85)],glow,dark);line(d,[(xx+5,72),(xx+5,85)],dark);line(d,[(xx+1,79),(xx+9,79)],dark)
+   line(d,[(xx-3,88),(xx+14,88)],tone(stone,1.38),2)
+  # Recessed door, stone voussoirs, handle, top-light and entrance stairs.
+  doorcol=tone(soil,.49)
+  poly(d,[(50,100),(50,85),(54,78),(64,75),(74,78),(78,85),(78,100)],tone(stone,1.13),dark)
+  poly(d,[(54,100),(54,85),(58,79),(64,78),(70,79),(74,85),(74,100)],doorcol,dark)
+  for xx in [58,64,70]:line(d,[(xx,84),(xx,98)],tone(soil,.79))
+  d.rectangle((67,90,69,92),fill=glow)
+  for xx in [44,83]:
+   d.rectangle((xx,85,xx+4,92),fill=dark);d.rectangle((xx+1,86,xx+3,90),fill=tone(glow,1.33))
+  # More articulated roof texture confined to the visible roof color family.
+  pix=im.load()
+  for _ in range(420):
+   xx=r.randrange(7,122);yy=r.randrange(6,63);c=pix[xx,yy]
+   if c[3]>0 and sum(abs(c[i]-rgb(roof)[i]) for i in range(3))<90:
+    pix[xx,yy]=(*tone(c,r.uniform(.82,1.15)),c[3])
+  if b in [0,4,5,6] and kind in ['hall','inn']:
+   # Secondary gabled dormer breaks up the plain main roof.
+   ww=19 if large else 15;xx=38 if large else 49;yy=35 if b!=4 else 26
+   poly(d,[(xx-ww,yy+9),(xx,yy-13),(xx+ww,yy+9),(xx+ww-3,yy+23),(xx-ww+3,yy+23)],tone(stone,1.08),dark)
+   poly(d,[(xx-ww-3,yy+10),(xx,yy-17),(xx+ww+4,yy+10)],tone(roof,.75),dark)
+   line(d,[(xx-ww-3,yy+10),(xx,yy-17),(xx+ww+4,yy+10)],tone(accent if b==4 else roof,1.28),2)
+   window(d,xx-5,yy+2,10,12,stone,glow)
+   if b==4:line(d,[(xx-ww-3,yy+8),(xx,yy-17),(xx+ww+4,yy+8)],tone(accent,1.1),3)
+  if kind=='hall':
+   if b in [0,4,6]:
+    # Flanking civic turret with a separate crenellated or peaked silhouette.
+    xx=98 if b!=4 else 92;yy=33
+    wall(d,xx-9,yy,21,41,stone,r);poly(d,[(xx+12,yy),(xx+18,yy+5),(xx+18,yy+38),(xx+12,yy+41)],tone(stone,.65),dark)
+    if b==0:
+     d.rectangle((xx-11,yy-3,xx+15,yy+4),fill=tone(stone,1.19),outline=dark)
+     for a in [xx-10,xx+1,xx+11]:d.rectangle((a,yy-10,a+5,yy-3),fill=stone,outline=dark)
+    else:poly(d,[(xx-12,yy),(xx+2,yy-25),(xx+16,yy)],tone(roof,.8),dark);line(d,[(xx-12,yy),(xx+2,yy-25)],tone(accent,1.15),2)
+    window(d,xx-2,yy+11,6,10,stone,glow)
+   elif b==2:
+    wall(d,96,9,16,56,stone,r);d.rectangle((94,7,114,14),fill=tone(stone,1.16),outline=dark);d.rectangle((100,10,108,13),fill=dark);line(d,[(99,16),(99,62)],tone(stone,1.3),2)
+   elif b==3:
+    # Brass observatory telescope and star finial.
+    line(d,[(62,24),(82,7)],tone(stone,.52),6);line(d,[(64,22),(83,7)],tone(accent,1.18),3);ell(d,(80,4,89,12),tone(stone,1.15),dark)
+   elif b==5:
+    # Abbey cross-shaped roof ornament and a stained-glass rose.
+    ell(d,(53,40,75,62),tone(stone,1.25),dark);ell(d,(57,44,71,58),tone(accent,.66),dark)
+    for a in range(0,360,45):
+     q=math.radians(a);line(d,[(64,51),(64+7*math.cos(q),51+7*math.sin(q))],tone(stone,.62))
+    line(d,[(64,14),(64,3)],tone(stone,1.35),2);line(d,[(59,7),(69,7)],tone(stone,1.35),2)
+   # Sign of the hall: pennants frame the public entrance.
+   for xx in [x+12,x+w-12]:
+    poly(d,[(xx-4,91),(xx-4,65),(xx+4,65),(xx+4,91),(xx,96)],tone(roof,.9),dark);line(d,[(xx-3,66),(xx-3,90),(xx,93)],tone(accent,1.28))
+  elif kind=='forge':
+   # Glowing open forge hearth, iron tools and racks.
+   poly(d,[(14,101),(14,86),(20,78),(31,78),(37,86),(37,101)],stone,dark);poly(d,[(18,100),(18,88),(22,82),(29,82),(33,88),(33,100)],'#30272b',dark)
+   poly(d,[(20,98),(25,89),(29,96),(33,91),(33,100),(19,100)],'#b64931');poly(d,[(24,98),(27,92),(30,98)],'#ffd48a')
+  elif kind=='bank':
+   d.rectangle((55,64,73,76),fill=tone(stone,.87),outline=dark);poly(d,[(64,65),(70,70),(64,75),(58,70)],glow,dark)
+  elif kind=='inn':
+   line(d,[(88,68),(108,68),(108,76)],dark,2);d.rectangle((101,75,115,87),fill=roof,outline=dark);line(d,[(103,76),(113,76)],tone(accent,1.28));d.rectangle((106,78,109,83),fill=glow);d.arc((109,78,113,83),-90,90,fill=glow)
+ if kind=='tower':
+  # Deeply inset slit windows, parapet ledge and masonry ribs.
+  for yy in [44,70]:
+   poly(d,[(55,yy),(62,yy-5),(70,yy),(70,yy+12),(55,yy+12)],tone(stone,1.22),dark)
+   poly(d,[(59,yy+1),(62,yy-2),(66,yy+1),(66,yy+9),(59,yy+9)],tone(water,.46),dark)
+   RRR=(62,yy+1,63,yy+9);d.rectangle(RRR,fill=tone(stone,.66))
+  for yy in [32,57,82,100]:line(d,[(38,yy),(90,yy)],tone(stone,1.29),2)
+  for xx in [41,86]:line(d,[(xx,34),(xx,99)],tone(stone,.68),2);line(d,[(xx+1,34),(xx+1,99)],tone(stone,1.10))
+  if b==4:line(d,[(33,21),(54,21),(75,21),(95,21)],tone(accent,1.12),3)
  return im
 props=Atlas(N,8)
 naturals=['tree','bush','rock','flower','ruin','crystal','grain','reeds','herb','fish','ore']

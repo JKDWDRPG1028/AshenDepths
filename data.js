@@ -19,7 +19,9 @@ const D={
  {id:'duelist',name:'Blade Dancer',role:'Mobile melee',glyph:'◇',color:'#e5a8bc',hp:94,dmg:14,armor:2,speed:156,range:53,rate:.31,weapon:'Sabre',desc:'An elusive swordsman who excels at moving through crowds.',q:['Silken Dash','blink',14,4,'Dash through danger and strike.'],r:['Blade Storm','flurry',24,7,'Deliver successive area strikes.']},
  {id:'storm',name:'Storm Herald',role:'Lightning caster',glyph:'ϟ',color:'#dbe488',hp:82,dmg:17,armor:1,speed:135,range:288,rate:.56,weapon:'Storm Rod',desc:'A conductor of lightning with chained attacks.',q:['Chain Arc','chain',17,4,'Lightning jumps between nearby enemies.'],r:['Thunderfall','slam',26,8,'Stun and blast enemies surrounding you.']},
  {id:'warden',name:'Beastmaster',role:'Companion fighter',glyph:'♞',color:'#bc9c79',hp:113,dmg:14,armor:3,speed:136,range:52,rate:.4,weapon:'Hunting Axe',desc:'A rugged hunter riding the momentum of loyal spirit beasts.',q:['Pack Call','summon',16,5,'Call temporary allied spirits.'],r:['Pack Fury','fury',23,8,'Boost attack speed and lifesteal.']},
- {id:'oracle',name:'Veil Oracle',role:'Support caster',glyph:'◉',color:'#b4a1e5',hp:92,dmg:15,armor:2,speed:128,range:265,rate:.58,weapon:'Astral Orb',desc:'A keeper of healing rites and celestial curses.',q:['Veil Mend','heal',16,5,'Heal and repel close enemies.'],r:['Omen','mark',22,8,'Curse nearby targets to take greater damage.']}
+ {id:'oracle',name:'Veil Oracle',role:'Support caster',glyph:'◉',color:'#b4a1e5',hp:92,dmg:15,armor:2,speed:128,range:265,rate:.58,weapon:'Astral Orb',desc:'A keeper of healing rites and celestial curses.',q:['Veil Mend','heal',16,5,'Heal and repel close enemies.'],r:['Omen','mark',22,8,'Curse nearby targets to take greater damage.']},
+ {id:'cleric',name:'Cleric',role:'Ranged healer / consecration',glyph:'✦',color:'#8cd7c7',hp:94,dmg:13,armor:3,speed:125,range:245,rate:.59,weapon:'Censer of Light',desc:'A lantern priest who builds Faith through successful ranged attacks, then spends it on recovery and holy ground.',q:['Merciful Light','cleric-mend',24,7,'Restore 16% health, cleanse nearby threats with holy light; spend accumulated Faith for additional healing.'],r:['Consecration','signature',28,11,'Create a six-second sacred circle that pulses damage and restores health while you stand inside.']},
+ {id:'paladin',name:'Paladin',role:'Armored melee / judgment',glyph:'✚',color:'#eacf86',hp:136,dmg:17,armor:8,speed:111,range:58,rate:.64,weapon:'Judgment Blade & Shield',desc:'A slow holy knight who marks enemies with Judgment. Guard first, then deliver a powerful shield-backed execution.',q:['Shield of Vows','paladin-vow',20,7,'Raise a short ward and mark enemies in a frontal cone.'],r:['Hammer of Judgment','signature',26,9,'Deliver a sweeping holy strike; marked enemies take extra damage and are briefly stunned.']}
  ],
  biomes:[
  {name:'The Candlecrypt',desc:'Forgotten burial passages',floor:'#343536',wall:'#4a5051',edge:'#70716c',accent:'#c2a068',monsters:['rat','husk','bone','archer','warden'],boss:'The Sepulcher Knight'},
@@ -68,7 +70,9 @@ D.paths={
  duelist:[['Sabre Art','crit',.008],['Dance Step','speed',.65],['Silken Flow','skillCD',.008]],
  storm:[['Arc Lore','dmg',.58],['Storm Vessel','energy',1.3],['Thunder Rites','skillPower',.026]],
  warden:[['Pack Instinct','dmg',.52],['Beast Bond','pet',.4],['Wild Fury','skillCD',.007]],
- oracle:[['Astral Wisdom','dmg',.5],['Veil Mending','regen',.055],['Fateweaving','skillPower',.024]]
+ oracle:[['Astral Wisdom','dmg',.5],['Veil Mending','regen',.055],['Fateweaving','skillPower',.024]],
+ cleric:[['Scripture of Mercy','energy',1.25],['Pilgrim’s Resolve','hp',1.8],['Sanctuary Rite','skillPower',.022]],
+ paladin:[['Judgment Edge','dmg',.56],['Oathbound Plate','armor',.28],['Sacred Discipline','skillCD',.008]]
 };
 // Additional regional enemy families with distinct combat behaviors.
 Object.assign(D.enemies,{

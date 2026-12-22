@@ -17,8 +17,8 @@ const Realm=(()=>{
  function pay(n){if(!Number.isFinite(n)||n<0||coins()<n)return false;let c=run?Math.min(run.gold,n):0;if(run)run.gold-=c;profile.gold-=n-c;return true;}
  function hash(x,y,seed=0){let z=Math.imul(x+73,73856093)^Math.imul(y+139,19349663)^Math.imul(seed+11,83492791);z=Math.imul(z^(z>>>16),0x7feb352d);z=Math.imul(z^(z>>>15),0x846ca68b);return ((z^(z>>>16))>>>0)/4294967295;}
  function tileColor(b,v){const bases=['#486a41','#53764c','#a67b50','#4c597d','#9eb9c1','#425f3c','#625064','#504b78'];return [bases[b],'#a49270',['#365f76','#305a5c','#42666d','#3a5075','#577f9b','#356461','#47375c','#343b66'][b],'#555b65','#777b74','#a38a63','#b28b62','#baa35f','#55594a','#779963','#d35a34','#bcd1db','#365749','#87877b','#847c70'][v]||bases[b];}
- function terrainFeature(x,y,b){let r=RD.regions[b],n=hash(x,y,45),wave=Math.sin(x*.17)+Math.cos(y*.19)+Math.sin((x-y)*.13),[cx,cy]=r.site;
-  let d=Math.hypot((x-cx)*.9,y-cy);
+ function terrainFeature(x,y,b){let r=RD.regions[b],n=hash(x,y,45),wave=Math.sin(x*.10)+Math.cos(y*.11)+Math.sin((x-y)*.075)+.22*Math.sin((x+y)*.31),[cx,cy]=r.site;
+  let d=Math.hypot((x-cx)*.9,y-cy)/1.5;
   // Broad connected environmental shapes, not independent random tiles.
   if(b===0){if(d<13&&x%9>0&&x%9<8&&y%8>0&&y%8<7)return 7;if(wave>1.3)return 9;if(wave<-1.8)return 12;}
   if(b===1){if(d<8&&wave>.25)return 2;if(wave>1.5)return 2;if(wave>-.3)return 8;return 12;}
@@ -33,10 +33,10 @@ const Realm=(()=>{
  // Add coherent adventure locations and gathering nodes without blocking the existing connected road network.
  function decorate(g){
   const {map,terrain,biome,objects,scenery,buildings,towns,landmarks,portals,camps}=g,idx=(x,y)=>y*WW+x;
-  const seen=new Set(),q=[84*WW+36];for(let i=0;i<q.length;i++){let j=q[i];if(seen.has(j)||!map[j])continue;seen.add(j);let x=j%WW,y=Math.floor(j/WW);if(x>0)q.push(j-1);if(x<WW-1)q.push(j+1);if(y>0)q.push(j-WW);if(y<WH-1)q.push(j+WW);}
+  const seen=new Set(),q=[towns[0].y*WW+towns[0].x];for(let i=0;i<q.length;i++){let j=q[i];if(seen.has(j)||!map[j])continue;seen.add(j);let x=j%WW,y=Math.floor(j/WW);if(x>0)q.push(j-1);if(x<WW-1)q.push(j+1);if(y>0)q.push(j-WW);if(y<WH-1)q.push(j+WW);}
   const busy=new Set([...g.npcs,...objects].map(o=>Math.floor(o.y/T)*WW+Math.floor(o.x/T)));
   function pickSpot(x,y,b,spacing=3,nearWater=false){
-   for(let radius=0;radius<32;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+   for(let radius=0;radius<64;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
     if(Math.max(Math.abs(dx),Math.abs(dy))!==radius)continue;let a=x+dx,z=y+dy,i=idx(a,z);
     if(a<2||z<2||a>=WW-2||z>=WH-2||!seen.has(i)||biome[i]!==b||busy.has(i)||towns.some(t=>Math.abs(t.x-a)<8&&Math.abs(t.y-z)<7)||objects.some(o=>Math.hypot(o.x-px(a),o.y-px(z))<spacing*T))continue;
     if(nearWater&&![i-1,i+1,i-WW,i+WW,i-2,i+2,i-2*WW,i+2*WW].some(j=>terrain[j]===2||terrain[j]===11))continue;
@@ -52,8 +52,8 @@ const Realm=(()=>{
    p=pickSpot(...r.rareXY,b,4);let rare=point('rare-'+b,'world-rare',r.rare,p,b);if(rare)specials.push(rare);
    p=pickSpot(...r.site,b,3);let ev=point('event-'+b,'world-event',r.event,p,b);if(ev){sites.push(ev);prop(p.x-2,p.y,b,b===0?'wagon':b===2?'forge':b===4?'obelisk':'arch',128);}
    // 12 gathering nodes per region. Fishing is constrained to a shoreline whenever available.
-   for(let j=0;j<12;j++){
-    let kind=j%3===0?'mining':j%3===1?'herbalism':'fishing',a=Math.round(t.x+Math.cos(j*2.4+b)* (13+j*.8)),z=Math.round(t.y+Math.sin(j*2.4+b)*(13+j*.8));
+   for(let j=0;j<24;j++){
+    let kind=j%3===0?'mining':j%3===1?'herbalism':'fishing',a=Math.round(t.x+Math.cos(j*2.4+b)* (15+j*1.9)),z=Math.round(t.y+Math.sin(j*2.4+b)*(15+j*1.9));
     p=pickSpot(a,z,b,1.5,kind==='fishing')||pickSpot(a,z,b,1.5);if(!p)continue;
     let label=kind==='mining'?['Iron vein','Bog iron','Copper seam','Moonstone vein','Frostsilver vein','Moss iron','Obsidian seam','Star metal'][b]:kind==='herbalism'?['Goldleaf','Marsh mint','Ember sage','Moonbell','Snowbloom','Elder fern','Ash thistle','Stargrass'][b]:['Ripple pool','Reedwater pool','Warmwater spring','Mirror pool','Ice fishing hole','Deepwood brook','Sable spring','Starlit oasis'][b];
     let o=point('node-'+b+'-'+j,'world-resource',label,p,b,{profession:kind,required:1+Math.floor(b/2)*2});if(o)resources.push(o);
@@ -61,7 +61,7 @@ const Realm=(()=>{
    // Traveling traders walk the connected local roads, pausing by nearby settlements and landmarks.
    let anchor=landmarks[b],waypoints=[{x:t.x+1,y:t.y+1},{x:anchor.x,y:anchor.y},{x:portals[b].x,y:portals[b].y}];
    // Use reachable map path, not straight-line movement through rivers, structures or hills.
-   let path=[];function pathTo(a,z){let start=idx(a.x,a.y),end=idx(z.x,z.y),que=[start],prev=new Map([[start,-1]]);for(let k=0;k<que.length;k++){let i=que[k];if(i===end)break;let x=i%WW,y=Math.floor(i/WW);for(let n of [x>0?i-1:-1,x<WW-1?i+1:-1,y>0?i-WW:-1,y<WH-1?i+WW:-1])if(n>=0&&map[n]&&!prev.has(n)){que.push(n);prev.set(n,i);}}if(!prev.has(end))return [a];let list=[];for(let i=end;i!==-1;i=prev.get(i))list.push({x:i%WW,y:Math.floor(i/WW)});return list.reverse();}
+   let path=[];function pathTo(a,z){let start=idx(a.x,a.y),end=idx(z.x,z.y),que=new Int32Array(WW*WH),prev=new Int32Array(WW*WH);prev.fill(-2);prev[start]=-1;que[0]=start;let nQ=1;for(let k=0;k<nQ;k++){let i=que[k];if(i===end)break;let x=i%WW,y=Math.floor(i/WW);for(let n of [x>0?i-1:-1,x<WW-1?i+1:-1,y>0?i-WW:-1,y<WH-1?i+WW:-1])if(n>=0&&map[n]&&prev[n]===-2){que[nQ++]=n;prev[n]=i;}}if(prev[end]===-2)return [a];let list=[];for(let i=end;i!==-1;i=prev[i])list.push({x:i%WW,y:Math.floor(i/WW)});return list.reverse();}
    for(let j=0;j<waypoints.length;j++)path.push(...pathTo(waypoints[j],waypoints[(j+1)%waypoints.length]).slice(0,-1));if(path.length<2)path=waypoints;
    let cart=point('cart-'+b,'world-cart',r.merchants,path[0],b,{route:b});routes.push({id:cart.id,path});
   }
@@ -72,7 +72,7 @@ const Realm=(()=>{
   }
   // Landmark and camp-specific recognizable architecture.
   for(let l of landmarks){prop(l.x-2,l.y-1,l.biome,'obelisk',118);prop(l.x+2,l.y-1,l.biome,'arch',108);}
-  for(let c of camps){let n=Number(c.id.slice(-1));for(let j=0;j<3;j++){let a=j*2.1;prop(c.x+Math.round(Math.cos(a)*2.5),c.y+Math.round(Math.sin(a)*2.5),c.biome,['tent','ruin','wall','rock'][n],92,j);}}
+  for(let c of camps){let n=Number(c.id.slice(-1));for(let j=0;j<3;j++){let a=j*2.1;prop(c.x+Math.round(Math.cos(a)*2.5),c.y+Math.round(Math.sin(a)*2.5),c.biome,['tent','ruin','wall','rock'][n%4],92,j);}}
  }
  function cooldown(id){return Math.max(0,(P().nodes[id]||0)-now());}
  function ready(o){return cooldown(o.id)===0;}
@@ -172,6 +172,8 @@ const Realm=(()=>{
    case 'riposte':if(p.riposte){d*=1+.6*m;p.riposte=false;}break;
    case 'arc':if(n%3===0){let z=r.enemies.find(z=>z!==e&&z.hp>0&&dist(z,e)<100&&lineClear(e,z));if(z){damageEnemy(z,d*.65*m,false);r.fx.push({type:'beam',x:e.x,y:e.y,x2:z.x,y2:z.y,life:.2,max:.2,color:'#f4e99b'});}}break;
    case 'pack':if(e.mark>0)d*=1+.24*m;if(n%4===0){e.mark=Math.max(e.mark,2);if(r.allies.length<3)r.allies.push({x:p.x,y:p.y,life:5,atk:0,color:'#cab18e',damage:d*.32*m});}break;
+   case 'faith':p.faith=Math.min(6,(p.faith||0)+1);break;
+   case 'judgment':if(e.mark>0)d*=1+.17*m;if(n%3===0)e.mark=Math.max(e.mark,4);break;
    case 'fate':if(n%4===0){e.mark=Math.max(e.mark,2*m);p.energy=Math.min(s.energy,p.energy+5);}break;
   }return d;
  }
@@ -195,6 +197,8 @@ const Realm=(()=>{
    case 'duelist':p.invul=.48;p.riposte=true;for(let i=0;i<9;i++)move(p,Math.cos(a)*7,Math.sin(a)*7);hit(51,d*1.55,null,.8);ring(42,col);break;
    case 'storm':{let cur=p,ids=new Set();for(let i=0;i<6;i++){let e=r.enemies.filter(e=>e.hp>0&&!ids.has(e.id)&&dist(e,cur)<175&&lineClear(cur,e)).sort((x,y)=>dist(x,cur)-dist(y,cur))[0];if(!e)break;ids.add(e.id);r.fx.push({type:'beam',x:cur.x,y:cur.y,x2:e.x,y2:e.y,color:'#f7ebad',life:.35,max:.35});damageEnemy(e,d*1.7*power);e.stun=.4;cur=e;}break;}
    case 'warden':{let e=r.enemies.filter(e=>e.hp>0&&dist(e,p)<215&&lineClear(p,e)).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(e)e.mark=6;for(let i=0;i<2;i++)r.allies.push({x:p.x+int(-12,12),y:p.y+int(-12,12),life:10*power,atk:0,color:col,damage:d*.53});ring(64,col);break;}
+   case 'cleric':{let faith=p.faith||0;p.faith=0;r.sanctum={x:p.x,y:p.y,life:6,pulse:0,power:d*(.65+faith*.045)*power,healing:s.hp*(.012+faith*.0015)*power};ring(105,'#9de9cd',.6);break;}
+   case 'paladin':{for(let e of r.enemies)if(e.hp>0&&dist(p,e)<108+e.r&&dir(e)<1.25&&lineClear(p,e)){let marked=e.mark>0;damageEnemy(e,d*(marked?2.6:1.65)*power);if(e.hp>0){e.stun=Math.max(e.stun,e.kind==='boss'?.14:marked?1.1:.35);e.mark=0;}}ring(108,'#ffe0a0',.5);break;}
    case 'oracle':hit(190,d*.65,e=>{e.mark=5*power;e.chill=2;});p.energy=Math.min(s.energy,p.energy+11);ring(190,col);break;
   }
  }

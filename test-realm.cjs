@@ -13,7 +13,7 @@ const loaded=[];class Image extends NativeImage{set src(v){super.src=fs.readFile
 const document={body:el('body'),getElementById:el,querySelectorAll:(selector)=>selector==='[data-action]'?actionButtons.map(([a,id])=>{const b=el(id);b.dataset.action=a;return b;}):[],addEventListener:noop,createElement:t=>t==='canvas'?createCanvas(1,1):el('created')};
 const window={addEventListener:(k,f)=>{eventMap['window:'+k]=f},getSelection:()=>({removeAllRanges:noop})};
 const context=vm.createContext({console,document,window,Image,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:noop,confirm:()=>true,Math,Date,Number,Array,Set,Object,String,JSON,Error,Blob,URL,setTimeout,navigator:{},location:{protocol:'file:',hostname:''}});
-for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','game.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
+for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
 const t=s=>vm.runInContext(s,context);
 (async()=>{await Promise.all(loaded.map(i=>i.decode()));
 function check(code,label){assert(t(code),label);console.log('PASS',label);}
@@ -21,9 +21,9 @@ check('Art.ready()&&RealmVisual.ready()','All original sprite/terrain/creature a
 check('(()=>{for(let d=1;d<=12;d++)for(let diff=1;diff<=4;diff++)for(let src of ["normal","boss","treasure"])if(rarityWeights(d,99,src,diff).slice(3).some(Boolean))return false;return true;})()','No Epic-or-higher random loot at depths 1–12, even max luck/boss/treasure');
 check('(()=>{let w=rarityWeights(13,0,"normal",2);return w[3]/w.reduce((a,b)=>a+b,0)<.003&&w.slice(4).every(n=>n===0);})()','Epic unlock odds below 0.3%, Legendary still gated');
 check('(()=>{let w=rarityWeights(180,0,"normal",2);return w.every((x,i)=>x>0&&(!i||x<w[i-1]));})()','All fourteen rarity weights remain descending at deep endgame');
-check('new Set(D.classes.map(c=>c.trait)).size===16&&new Set(D.classes.map(c=>c.r[0])).size===16&&D.classes.every(c=>c.r[1]==="signature")','Sixteen unique class mechanics and signature abilities');
+check('new Set(D.classes.map(c=>c.trait)).size===18&&new Set(D.classes.map(c=>c.r[0])).size===18&&D.classes.every(c=>c.r[1]==="signature")','Eighteen unique class mechanics and signature abilities');
 t('startRun("monk",0,2,true);draw()');
-check('Realm.resources.length===96&&Realm.specials.length===16&&Realm.sites.length===16&&Realm.routes.length===8','96 profession nodes, 8 rare lairs, 8 world bosses, 8 secrets, 8 events, 8 merchant routes');
+check('Realm.resources.length===192&&Realm.specials.length===16&&Realm.sites.length===16&&Realm.routes.length===8','192 profession nodes, 8 rare lairs, 8 world bosses, 8 secrets, 8 events, 8 merchant routes');
 check('World.build().objects.every(o=>run.map[Math.floor(o.y/T)*WW+Math.floor(o.x/T)]===1)','All interactive locations stand on traversable ground');
 console.log(t('({terrain:[...new Set(World.build().terrain)],scenery:World.build().scenery.length,objects:World.build().objects.length})'));
 const visit='id=>{let o=run.objects.find(x=>x.id===id);run.player.x=o.x;run.player.y=o.y;cam.x=o.x;cam.y=o.y;run.enemies=[];return o;}';
@@ -41,6 +41,7 @@ t('run.player.x=(World.towns[0].x+.5)*T;run.player.y=(World.towns[0].y+.5)*T;pro
 check('profile.realm.materials.alloy===1&&profile.realm.materials.ore===9&&profile.realm.prof.smithing===35','Blacksmithing consumes ore/gold and gains alloy and skill XP');
 t('Realm.buyMount("courser");hideModal();Realm.toggleMount()');
 check('Realm.mounted()&&Realm.getMount().id==="courser"&&profile.realm.mounts.includes("courser")','Reputation-gated mount purchase/activation');
+for(const [key,d] of [["w",2],["d",1],["s",0],["a",3]]){t('cam.x=run.player.x;cam.y=run.player.y;keys={'+key+':true};draw()');check('Art.currentFacing()==='+d,'Mounted facing '+key);fs.writeFileSync('/tmp/ashen-mounted-'+d+'.png',elements.world.toBuffer('image/png'));}t('keys={};');
 t('visit("node-0-0");run.player.x+=20;run.player.attack=0;attack()');
 check('!run.mounted','Attack dismounts player');
 t('let cart=run.objects.find(o=>o.id==="cart-0");let cx=cart.x,cy=cart.y;run.time+=8;Realm.tick(.3)');
