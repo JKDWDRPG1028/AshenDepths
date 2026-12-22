@@ -1,12 +1,25 @@
-# Ashen Depths — v4.5: Paths of Ascension
+# Ashen Depths — v5.0: Roads of Emberreach
 
 An original solo top-down action roguelite and open-world fantasy RPG for static GitHub Pages. No runtime dependencies, server, accounts, or external asset requests. All game art, maps, names, quests and characters are original.
 
 ## Install or upgrade
 1. Export a backup from the game's settings before replacing files.
-2. Extract the full release for a new repository, or the update-only ZIP over **v4.4**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v4.4 assets. Every file is at the root (no subfolders). The test-*.cjs files and build_*.py art generator scripts are optional for hosting.
-3. Wait for GitHub Pages to finish deploying. Reload the page; the v4.5 footer and Crown Saga title confirm the new version. The service worker refreshes its cache.
-4. Keep the same site URL and browser to preserve local progress. Existing equipment and profile progress are retained. A suspended v3 dungeon keeps its original dimensions until descending to the next floor. A suspended v3 surface journey migrates positions, fog of war and dropped loot; active enemies respawn in the new geography. The hero may be relocated to their last settlement if their translated position is blocked. Backups are recommended. Back up regularly.
+2. Extract the full release for a new repository, or the update-only ZIP over **v4.5**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v4.5 assets. Every file is at the root (no subfolders). The test-*.cjs files and build_*.py art generator scripts are optional for hosting.
+3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.0 footer confirm the new version. The service worker refreshes its cache.
+4. Keep the same site URL and browser to preserve local progress. Existing equipment and profile progress are retained. A suspended dungeon retains its existing floor. Earlier surface saves relocate to the last known settlement on the remade continent. Returning from a suspended world-linked dungeon brings you to the relocated entrance. Equipment, inventory, currency, discovered settlements, quest progress and other persistent realm systems are retained. Dropped surface loot is moved to the relocation point or entrance; active enemies respawn. Surface exploration fog is recomputed around previously discovered settlements (the old terrain no longer exists). Back up regularly.
+
+## v5.0 — Roads of Emberreach
+
+- **A fixed, originally designed 768 × 512-tile continent** (393,216 tiles, 2.33 times v4.5's surface). Eight contiguous regions share a connected road network organized around valleys, bridges, mountain passes, gates, major trade roads and secondary village lanes. Terrain is arranged in mountain ridges, rocky escarpments, irregular forests, rivers, lakes, coastal flats, fields and regional wilderness, rather than uniformly spaced objectives.
+- **32 settlements and 128 service NPCs.** New characters begin at Hearthguard Refuge, a sheltered starter settlement, then travel to Willowcross, Lantern Keep or Goldmeadow. Capitals have 31 × 23-tile plans, defensive walls, gates, central plazas, separate market/inn/bank districts, and service NPCs near their buildings. Smaller hamlets, mining and fishing communities, and frontier forts have distinctive footprints.
+- **128 named monster camps, 16 landmarks, 8 dungeon entrances and 8 roadside signs.** Wilderness sites branch off the road network. There are 110 quests, including 14 route handoffs that must be turned in at the destination, and 12 additional local requests. Existing quest, settlement and camp IDs are stable so world progress remains compatible.
+- **278 profession gathering nodes** are distributed according to terrain: mining close to rock, herbs in green areas, fishing on actual shores. Merchants travel between regional settlements along the available road network; regional world bosses, rare creatures, incidents and secret sites have deliberate new locations.
+- **World atlas:** whole-continent and selectable regional maps, terrain relief, named settlements, dungeon entrances, local camps, discovered secrets and active quest markers. Select Track in the map journal for compass and tile distance. Settlement HUD gives directions to services; local minimap shows color-coded NPCs.
+- Retains all 18 classes, existing character art and animations, Paths of Ascension, prestige, spell effects, rarity gates, difficulty modes and all previous dungeon mechanics. World details are generated once, with chunk-based scenery and map caching to keep the static-browser game practical. Large dungeon floors remain 104 × 80 tiles.
+
+Design research: use general settlement and quest-hub principles found in MMORPG starting areas: sheltered beginnings, a nearby village and gathering sites, connected roads, terrain-defined region boundaries and progressively dangerous travel. These are original geography, names and assets, not a reproduction of Warcraft maps.
+
+Validation: comprehensive world connectivity, road quest handoffs, shore placement, merchant routes, regional map rendering, and v4.5 world/dungeon save migration tests. Long-term balance and device-specific performance need player testing.
 
 ## v4.5 — Paths of Ascension
 
@@ -59,11 +72,11 @@ Reworked building details include carved windows, stairs, doors, dormers, turret
 Design approach: settlement-centered exploration and regional cartography, dangerous wilderness around safe service hubs, and distinctive zone terrain, architecture, landmarks, and activities. Inspired by broad fantasy world-design principles, not by copying any commercial game map or artwork.
 
 ## Expansion systems
-- 20 settlements with 80 service NPCs; 60 ordinary quests, 96 monster camps, 16 landmarks and eight dungeon entrances.
+- 32 settlements with 128 service NPCs; 110 quests, 128 monster camps, 16 landmarks and eight dungeon entrances.
 - Four factions, five reputation standings, region-specific reputation rewards.
 - Four unlockable mounts, with surface travel speed bonuses of 48–72%; automatically dismount in combat.
 - Eight traveling merchants with road routes and limited stock.
-- Mining, herbalism, fishing and blacksmithing, 50 levels per profession, 192 gathering nodes, and materials for smelting, brewing, cooking and set forging.
+- Mining, herbalism, fishing and blacksmithing, 50 levels per profession, 278 gathering nodes, and materials for smelting, brewing, cooking and set forging.
 - Eight regional world bosses, eight rare roaming monsters, eight discoverable secret locations and eight repeatable regional incidents. World bosses and rare monsters respawn on timers.
 - Eight chapters of the legendary Crown Saga: begin at Lantern Keep and progress across the eight regions.
 - Eighteen distinct combat passives and eighteen signature skills, supplementing existing class abilities.
@@ -72,7 +85,7 @@ Design approach: settlement-centered exploration and regional cartography, dange
 - Realm progress is persistent between expeditions. Loot still follows the original extraction and banking rules.
 
 ## Play
-Choose a class and difficulty on the Expedition tab. Explore Emberreach begins in Lantern Keep or your last discovered settlement. Start the Crown Saga with the quest giver or **Emberreach ledger**, and use the map to track objectives, caravan routes and bosses. Approach visible objects/NPCs to interact; secret sites appear on the map after discovery. Gather from ore, plants and fishing sites, then use the ledger for profession recipes, faction reputation, mounts, set collection, specialization and Saga progress.
+Choose a class and difficulty on the Expedition tab. Explore Emberreach begins in Hearthguard Refuge or your last discovered settlement. Start the Crown Saga with the quest giver or **Emberreach ledger**, and use the map to track objectives, caravan routes and bosses. Approach visible objects/NPCs to interact; secret sites appear on the map after discovery. Gather from ore, plants and fishing sites, then use the ledger for profession recipes, faction reputation, mounts, set collection, specialization and Saga progress.
 Quick Dungeon starts an independent procedural dungeon. Defeat 80% of the floor's starting enemies and its guardian (if present) to open the stairs. Extract through the return beacon; in world-linked dungeons, this returns you to the surface portal, where you can travel to a banker to secure loot.
 
 Desktop: WASD/arrows move; mouse hold or F attack; Q/R skills; Space dodge; H flask; E interact; I pack; M map; V mount; L ledger; Esc pause. Mobile: joystick, sword attack, arrow dodge, star interact, touch-to-aim, action bar, Map/Mount/Pause, and ledger accessible via Map or Pause. Pointer handling suppresses accidental gameplay text selection and retains independent mobile controls.

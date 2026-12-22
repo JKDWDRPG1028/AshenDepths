@@ -46,19 +46,26 @@ const RealmVisual=(()=>{
   }else if(theme==='hall'){c.strokeRect(q.x*T+T,q.y*T+T,(q.w-2)*T,(q.h-2)*T);}else if(theme==='barracks'){for(let i=1;i<q.w-1;i++){c.fillStyle='#11172255';c.fillRect((q.x+i)*T+4,(q.y+1)*T+5,24,13);}}c.restore();
   if(ready()&&theme!=='crypt'){let k=theme==='sanctum'?'obelisk':theme==='reliquary'?'arch':theme==='barracks'?'crate':'banner';for(let xx of [q.x+1,q.x+q.w-2]){let yy=q.y+1,px=(xx+.5)*T,py=(yy+.5)*T;if(r.map[yy*W+xx]&&!r.objects.some(o=>Math.hypot(o.x-px,o.y-py)<26))prop(c,b,k,0,px,py,55);}}
  }}
- function cartography(c,g,sc){let w=WW*sc,h=WH*sc;
-  for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){let i=y*WW+x,k=g.terrain[i],b=g.biome[i];c.fillStyle=Realm.tileColor(b,k);c.fillRect(x*sc,y*sc,sc,sc);let z=(Math.imul(x+13,73)^Math.imul(y+27,137))>>>0;
-   if(k!==1&&k!==5){c.fillStyle=z%2?'#f5d8a018':'#1e242618';c.fillRect(x*sc,y*sc,sc,sc);}
-   if(k===2&&z%4===0){c.fillStyle='#bddce64a';c.fillRect(x*sc,y*sc,sc+1,1);}
-   if(k===3&&z%3===0){c.fillStyle='#e4dacc44';c.fillRect(x*sc,y*sc,sc,1);}
+ let atlasCache=null,atlasSource=null;
+ function atlasBitmap(g){
+  if(atlasSource===g&&atlasCache)return atlasCache;
+  const c=document.createElement('canvas');c.width=WW;c.height=WH;let m=c.getContext('2d');let img=m.createImageData(WW,WH),d=img.data;
+  const colors=Array.from({length:8},(_,b)=>Array.from({length:15},(_,k)=>{let z=Realm.tileColor(b,k).slice(1);return [parseInt(z.slice(0,2),16),parseInt(z.slice(2,4),16),parseInt(z.slice(4,6),16)];}));
+  for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){let i=y*WW+x,k=g.terrain[i],b=g.biome[i],rgb=colors[b][k],relief=(Math.sin(x*.048)+Math.cos(y*.062)+Math.sin((x-y)*.031))*4,noise=((Math.imul(x+31,73)^Math.imul(y+47,137))&7)-3;
+   const edge=(x>0&&g.terrain[i-1]!==k||y>0&&g.terrain[i-WW]!==k);let height=Math.sin(x*.14+y*.10)*5+Math.cos(y*.19-x*.04)*4;let tint=k===1||k===5?24:k===2?height*.65:k===3?relief+noise+height*2+(edge?19:0):relief+noise+height-(edge?3:0);
+   for(let j=0;j<3;j++)d[i*4+j]=clamp(rgb[j]+tint+(j===0?7:j===1?4:0),0,255);d[i*4+3]=255;
   }
-  let vignette=c.createRadialGradient(w/2,h/2,h*.2,w/2,h/2,w*.66);vignette.addColorStop(0,'#f4d4a016');vignette.addColorStop(1,'#291e21a3');c.fillStyle=vignette;c.fillRect(0,0,w,h);
+  m.putImageData(img,0,0);
+  // Cartographic woodland crowns and mountain ridge symbols, aligned to actual terrain.
+  for(let y=5;y<WH-5;y+=7)for(let x=5;x<WW-5;x+=7){let i=y*WW+x,k=g.terrain[i],z=(Math.imul(x+11,73)^Math.imul(y+19,131))>>>0;if(k===3&&z%3!==0){m.strokeStyle='#e1d3b58e';m.lineWidth=.55;m.beginPath();m.moveTo(x-2,y+1);m.lineTo(x,y-2);m.lineTo(x+2,y+1);m.stroke();}else if(k===12&&z%3===0){m.fillStyle='#213e3355';m.beginPath();m.arc(x,y,1.4,0,Math.PI*2);m.fill();}}
+  atlasSource=g;atlasCache=c;return c;
  }
+ function cartography(c,g,sc){c.drawImage(atlasBitmap(g),0,0,WW*sc,WH*sc);}
  function mapOrnament(c,sc,g,regions){
   c.save();c.strokeStyle='#d6bd8655';c.lineWidth=1;c.strokeRect(2,2,WW*sc-4,WH*sc-4);c.strokeStyle='#211b20';c.strokeRect(0,0,WW*sc,WH*sc);
   // Small ridge and forest glyphs add topographical context without obscuring labels.
   for(let y=3;y<WH-3;y+=10)for(let x=3;x<WW-3;x+=10){let k=g.terrain[y*WW+x],xx=x*sc,yy=y*sc;if(k===3){c.strokeStyle='#d1c7b276';c.beginPath();c.moveTo(xx-4,yy+2);c.lineTo(xx,yy-4);c.lineTo(xx+4,yy+2);c.stroke();}else if(k===12){c.fillStyle='#263f3055';c.beginPath();c.moveTo(xx,yy-3);c.lineTo(xx+3,yy+3);c.lineTo(xx-3,yy+3);c.closePath();c.fill();}}
   c.fillStyle='#1d2025dd';c.fillRect(8,8,66,27);c.fillStyle='#eed5a0';c.font='bold 9px system-ui';c.textAlign='center';c.fillText('EMBERREACH',41,19);c.font='8px system-ui';c.fillText('N ↑',41,30);c.restore();
  }
- return {ready,tile,edge,prop,scenery,creature,object,mount,atmosphere,dungeonDetails,cartography,mapOrnament};
+ return {ready,tile,edge,prop,scenery,creature,object,mount,atmosphere,dungeonDetails,atlasBitmap,cartography,mapOrnament};
 })();

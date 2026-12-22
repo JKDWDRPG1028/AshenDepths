@@ -22,9 +22,9 @@ check('D.rarities.length===14&&D.rarities.every((v,i)=>i===0||v[3]<D.rarities[i-
 check('rarityWeights(1,0).slice(3).every(n=>n===0)&&rarityWeights(180,0).every(n=>n>0)','Depth gates for rarest gear');
 check('(()=>{for(let depth of [1,12,45,95,250])for(let diff=1;diff<=4;diff++)for(let source of ["normal","boss","treasure"]){let w=rarityWeights(depth,1.2,source,diff).filter(n=>n>0);if(w.some((n,i)=>i&&n>=w[i-1]))return false;}return true;})()','Eligible weights decrease even at maximum luck and difficulty');
 check('D.difficulties.length===4&&D.difficulties[3].hp>D.difficulties[1].hp','Difficulty ladder');
-t('startRun("vanguard",0,2,true);update(.016);draw()');
-check('run.mode==="world"&&W===WW&&H===WH&&run.map.length===168960','Enter 480×352 world');
-check('World.towns.length===20&&World.portals.length===8&&World.camps.length===96&&World.quests.length===60','World content counts');
+t('profile.world.lastTown="lantern";startRun("vanguard",0,2,true);update(.016);draw()');
+check('run.mode==="world"&&W===WW&&H===WH&&run.map.length===393216','Enter 768×512 world');
+check('World.towns.length===32&&World.portals.length===8&&World.camps.length===128&&World.quests.length===110','World content counts');
 t('draw()');fs.writeFileSync('/tmp/ashen-world-city.png',elements.world.toBuffer('image/png'));
 testReachability();
 function testReachability(){check(`(()=>{let g=World.build(),start=Math.floor(run.player.y/T)*WW+Math.floor(run.player.x/T),seen=new Set(),q=[start];for(let head=0;head<q.length;head++){let i=q[head];if(seen.has(i)||!g.map[i])continue;seen.add(i);let x=i%WW,y=Math.floor(i/WW);if(x>0)q.push(i-1);if(x<WW-1)q.push(i+1);if(y>0)q.push(i-WW);if(y<WH-1)q.push(i+WW);}return [...g.npcs,...g.objects].every(o=>seen.has(Math.floor(o.y/T)*WW+Math.floor(o.x/T)));})()`,'All NPCs, camps, landmarks and portals reachable');}
@@ -56,8 +56,29 @@ t('World.mapModal();hideModal()');
 console.log('PASS World map/journal renders without exception');
 t('finishRun(true)');
 check('run===null&&W===DW&&profile.world.quests["lantern-survey"].status==="claimed"','World journey ends and persistent quest remains');
-t('startRun("cleric",0,2,true);let oldTown=World.towns[0];run.map=Array(240*176).fill(1);run.seen=Array(240*176).fill(false);run.seen[84*240+36]=true;run.realmVersion=3;run.player.x=(36+.5)*T;run.player.y=(84+.5)*T;run.gold=321;run.pack=[makeItem(1,0,"weapon",0)];localStorage.setItem(RKEY,JSON.stringify(run));run=null;resumeRun();');
-check('W===480&&H===352&&run.gold===321&&run.pack.length===1&&World.safeAt(run.player.x,run.player.y).id==="lantern"&&run.seen[168*480+72]','Legacy surface save migrates coordinates, exploration and carried loot');
+t('profile.world.lastTown="lantern";startRun("cleric",0,2,true);let oldTown=World.towns[0];run.map=Array(240*176).fill(1);run.seen=Array(240*176).fill(false);run.seen[84*240+36]=true;run.realmVersion=3;run.player.x=(36+.5)*T;run.player.y=(84+.5)*T;run.gold=321;run.pack=[makeItem(1,0,"weapon",0)];localStorage.setItem(RKEY,JSON.stringify(run));run=null;resumeRun();');
+check('W===768&&H===512&&run.gold===321&&run.pack.length===1&&World.safeAt(run.player.x,run.player.y).id==="lantern"&&run.seen[World.towns[0].y*WW+World.towns[0].x]','Legacy surface save relocates safely, preserves settlement discovery and carried loot');
+t('finishRun(true)');
+t('profile=defaultProfile();startRun("cleric",0,2,true);cam.x=run.player.x;cam.y=run.player.y;draw()');
+check('World.safeAt(run.player.x,run.player.y).id==="hearth"&&World.towns.find(t=>t.id==="lantern").rx>World.towns.find(t=>t.id==="hearth").rx','New heroes start in sheltered refuge with a separate capital');
+fs.writeFileSync('/tmp/ashen5-refuge.png',elements.world.toBuffer('image/png'));
+t('World.accept("road-hearth-willow");hideModal();World.claim("road-hearth-willow");hideModal()');
+check('profile.world.quests["road-hearth-willow"].status==="active"&&profile.world.quests["road-hearth-willow"].progress===0&&run.trackedQuest==="road-hearth-willow"','Travel quest tracks destination and cannot turn in at origin');
+t('let dest=World.towns.find(t=>t.id==="willow");run.player.x=(dest.x+.5)*T;run.player.y=(dest.y+.5)*T;World.tick(.3);World.claim("road-hearth-willow");hideModal()');
+check('profile.world.quests["road-hearth-willow"].status==="claimed"&&profile.world.discovered.includes("willow")','Quest handoff at destination and settlement discovery');
+check('World.build().objects.filter(o=>o.type==="world-sign").length===8','Regional road signage');
+check('Realm.resources.filter(o=>o.profession==="fishing").every(o=>{let i=o.ty*WW+o.tx;return [i-1,i+1,i-WW,i+WW,i-2,i+2,i-2*WW,i+2*WW].some(j=>World.build().terrain[j]===2)})','Fishing nodes on real shores');
+check('Realm.resources.length===278&&Realm.routes.every(r=>r.path.length>20&&r.path.every(p=>World.build().map[p.y*WW+p.x]))','Expanded resources and connected merchant routes');
+t('World.mapModal();hideModal()');fs.writeFileSync('/tmp/ashen5-atlas.png',elements.journeyMap.toBuffer('image/png'));
+t('World.mapModal(true,"0");hideModal()');fs.writeFileSync('/tmp/ashen5-lantern-map.png',elements.journeyMap.toBuffer('image/png'));
+check('run!==null','Regional atlas renders');
+t('let capitalTown=World.towns.find(t=>t.id==="lantern");run.player.x=(capitalTown.x+.5)*T;run.player.y=(capitalTown.y+.5)*T;cam.x=run.player.x;cam.y=run.player.y;run.biome=0;draw()');
+fs.writeFileSync('/tmp/ashen5-capital.png',elements.world.toBuffer('image/png'));
+t('run.map=Array(480*352).fill(1);run.seen=Array(480*352).fill(false);run.gold=456;run.embers=7;run.pack=[makeItem(2,0,"weapon",0)];run.objects.push({id:"migration-drop",type:"loot",x:20,y:30,item:makeItem(2,0,"armor",0)});profile.world.lastTown="willow";localStorage.setItem(RKEY,encodeRun(run));run=null;resumeRun()');
+check('run.map.length===WW*WH&&run.gold===456&&run.embers===7&&run.pack.length===1&&run.objects.some(o=>o.id==="migration-drop")&&World.safeAt(run.player.x,run.player.y).id==="willow"&&profile.world.quests["road-hearth-willow"].status==="claimed"','v4.5 surface migration preserves carried and dropped loot plus completed travel quests');
+t('let v5Portal=World.portals[2];run.player.x=(v5Portal.x+.5)*T;run.player.y=(v5Portal.y+.5)*T;World.descend(v5Portal.id);run.worldTravel.seen=Array(480*352).fill(false);run.worldTravel.x=100;run.worldTravel.y=100;run.worldTravel.drops=[{id:"old-surface-gold",type:"gold",amount:9,x:12,y:12}];localStorage.setItem(RKEY,encodeRun(run));run=null;resumeRun();World.surface()');
+check('run.mode==="world"&&Math.abs(run.player.x-(World.portals[2].x+.5)*T)<1&&run.objects.some(o=>o.id==="old-surface-gold")','Legacy suspended dungeon returns to moved entrance with surface drops');
 t('finishRun(true)');
 console.log('ALL WORLD TESTS PASSED');
+
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -112,3 +112,8 @@
 @media(pointer:coarse){.screen-skill{bottom:130px;right:15px}}
 @media(pointer:coarse) and (orientation:landscape){.screen-skill{bottom:87px;right:14px;min-height:62px;width:74px}}
 @media(min-width:800px){.ascension-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.ascension-card{display:flex;flex-direction:column}.ascension-card button{margin-top:auto}}
+/* World atlas legend and regional selectors */
+.atlas-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:11px;color:#dfd1b6}
+#regionSelect{margin:6px 0 12px;width:100%}
+.map-scroll{max-width:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#journeyMap{display:block}

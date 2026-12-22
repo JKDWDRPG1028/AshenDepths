@@ -33,12 +33,13 @@ const Realm=(()=>{
  // Add coherent adventure locations and gathering nodes without blocking the existing connected road network.
  function decorate(g){
   const {map,terrain,biome,objects,scenery,buildings,towns,landmarks,portals,camps}=g,idx=(x,y)=>y*WW+x;
-  const seen=new Set(),q=[towns[0].y*WW+towns[0].x];for(let i=0;i<q.length;i++){let j=q[i];if(seen.has(j)||!map[j])continue;seen.add(j);let x=j%WW,y=Math.floor(j/WW);if(x>0)q.push(j-1);if(x<WW-1)q.push(j+1);if(y>0)q.push(j-WW);if(y<WH-1)q.push(j+WW);}
+  const seen=new Uint8Array(WW*WH),q=new Int32Array(WW*WH);let first=towns[0].y*WW+towns[0].x,tail=1;q[0]=first;seen[first]=1;for(let i=0;i<tail;i++){let j=q[i],x=j%WW,y=Math.floor(j/WW);for(let z of [x>0?j-1:-1,x<WW-1?j+1:-1,y>0?j-WW:-1,y<WH-1?j+WW:-1])if(z>=0&&map[z]&&!seen[z]){seen[z]=1;q[tail++]=z;}}
+  const townMask=new Uint8Array(WW*WH);for(let t of towns)for(let y=Math.max(0,t.y-t.ry-3);y<=Math.min(WH-1,t.y+t.ry+3);y++)for(let x=Math.max(0,t.x-t.rx-3);x<=Math.min(WW-1,t.x+t.rx+3);x++)townMask[idx(x,y)]=1;
   const busy=new Set([...g.npcs,...objects].map(o=>Math.floor(o.y/T)*WW+Math.floor(o.x/T)));
   function pickSpot(x,y,b,spacing=3,nearWater=false){
    for(let radius=0;radius<64;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
     if(Math.max(Math.abs(dx),Math.abs(dy))!==radius)continue;let a=x+dx,z=y+dy,i=idx(a,z);
-    if(a<2||z<2||a>=WW-2||z>=WH-2||!seen.has(i)||biome[i]!==b||busy.has(i)||towns.some(t=>Math.abs(t.x-a)<8&&Math.abs(t.y-z)<7)||objects.some(o=>Math.hypot(o.x-px(a),o.y-px(z))<spacing*T))continue;
+    if(a<2||z<2||a>=WW-2||z>=WH-2||!seen[i]||biome[i]!==b||busy.has(i)||townMask[i]||objects.some(o=>Math.hypot(o.x-px(a),o.y-px(z))<spacing*T))continue;
     if(nearWater&&![i-1,i+1,i-WW,i+WW,i-2,i+2,i-2*WW,i+2*WW].some(j=>terrain[j]===2||terrain[j]===11))continue;
     busy.add(i);return {x:a,y:z};
    }return null;
@@ -51,24 +52,38 @@ const Realm=(()=>{
    p=pickSpot(...r.bossXY,b,4);let boss=point('worldboss-'+b,'world-boss',r.boss,p,b);if(boss){specials.push(boss);for(let z=0;z<8;z++){let a=z*Math.PI/4;prop(p.x+Math.round(Math.cos(a)*3),p.y+Math.round(Math.sin(a)*3),b,z%2?'obelisk':'ruin',96,z%3);}}
    p=pickSpot(...r.rareXY,b,4);let rare=point('rare-'+b,'world-rare',r.rare,p,b);if(rare)specials.push(rare);
    p=pickSpot(...r.site,b,3);let ev=point('event-'+b,'world-event',r.event,p,b);if(ev){sites.push(ev);prop(p.x-2,p.y,b,b===0?'wagon':b===2?'forge':b===4?'obelisk':'arch',128);}
-   // 12 gathering nodes per region. Fishing is constrained to a shoreline whenever available.
-   for(let j=0;j<24;j++){
-    let kind=j%3===0?'mining':j%3===1?'herbalism':'fishing',a=Math.round(t.x+Math.cos(j*2.4+b)* (15+j*1.9)),z=Math.round(t.y+Math.sin(j*2.4+b)*(15+j*1.9));
-    p=pickSpot(a,z,b,1.5,kind==='fishing')||pickSpot(a,z,b,1.5);if(!p)continue;
+   // Profession nodes follow the land: ores at rock/quarries, herbs in glades, fish on actual shores.
+   const spots={mining:[],herbalism:[],fishing:[]};
+   for(let i=0;i<tail;i++){let j=q[i],x=j%WW,y=Math.floor(j/WW);if(biome[j]!==b||x<3||y<3||x>=WW-3||y>=WH-3||townMask[j])continue;
+    let k=terrain[j],near=[j-1,j+1,j-WW,j+WW,j-2,j+2,j-2*WW,j+2*WW];
+    if(near.some(n=>terrain[n]===2)&&![1,4,5,14].includes(k))spots.fishing.push({x,y});
+    if((k===13||k===6||k===11&&near.some(n=>terrain[n]===3)||near.some(n=>terrain[n]===3||terrain[n]===10))&&![1,4,5,14].includes(k))spots.mining.push({x,y});
+    if([0,7,8,9,12].includes(k))spots.herbalism.push({x,y});
+   }
+   for(let j=0;j<36;j++){
+    let kind=j%3===0?'mining':j%3===1?'herbalism':'fishing',pool=spots[kind],start=Math.floor(hash(b,j,249)*pool.length);p=null;
+    for(let attempt=0;attempt<Math.min(pool.length,300);attempt++){let z=pool[(start+attempt*29)%pool.length],index=idx(z.x,z.y);if(busy.has(index)||objects.some(o=>Math.hypot(o.x-px(z.x),o.y-px(z.y))<T*2.7))continue;p=z;busy.add(index);break;}
+    if(!p&&kind!=='fishing')p=pickSpot(t.x+Math.round(Math.cos(j*2.4)*24),t.y+Math.round(Math.sin(j*2.4)*24),b,2);
+    if(!p)continue;
     let label=kind==='mining'?['Iron vein','Bog iron','Copper seam','Moonstone vein','Frostsilver vein','Moss iron','Obsidian seam','Star metal'][b]:kind==='herbalism'?['Goldleaf','Marsh mint','Ember sage','Moonbell','Snowbloom','Elder fern','Ash thistle','Stargrass'][b]:['Ripple pool','Reedwater pool','Warmwater spring','Mirror pool','Ice fishing hole','Deepwood brook','Sable spring','Starlit oasis'][b];
     let o=point('node-'+b+'-'+j,'world-resource',label,p,b,{profession:kind,required:1+Math.floor(b/2)*2});if(o)resources.push(o);
    }
    // Traveling traders walk the connected local roads, pausing by nearby settlements and landmarks.
-   let anchor=landmarks[b],waypoints=[{x:t.x+1,y:t.y+1},{x:anchor.x,y:anchor.y},{x:portals[b].x,y:portals[b].y}];
+   let nearby=towns.filter(o=>o.biome===b&&o!==t).sort((a,z)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(z.x-t.x,z.y-t.y)).slice(0,2),waypoints=[t,...nearby].map(o=>({x:o.x,y:o.y}));
    // Use reachable map path, not straight-line movement through rivers, structures or hills.
-   let path=[];function pathTo(a,z){let start=idx(a.x,a.y),end=idx(z.x,z.y),que=new Int32Array(WW*WH),prev=new Int32Array(WW*WH);prev.fill(-2);prev[start]=-1;que[0]=start;let nQ=1;for(let k=0;k<nQ;k++){let i=que[k];if(i===end)break;let x=i%WW,y=Math.floor(i/WW);for(let n of [x>0?i-1:-1,x<WW-1?i+1:-1,y>0?i-WW:-1,y<WH-1?i+WW:-1])if(n>=0&&map[n]&&prev[n]===-2){que[nQ++]=n;prev[n]=i;}}if(prev[end]===-2)return [a];let list=[];for(let i=end;i!==-1;i=prev[i])list.push({x:i%WW,y:Math.floor(i/WW)});return list.reverse();}
+   let path=[];function pathTo(a,z){let start=idx(a.x,a.y),end=idx(z.x,z.y);
+    function search(roadsOnly){let que=new Int32Array(WW*WH),prev=new Int32Array(WW*WH);prev.fill(-2);prev[start]=-1;que[0]=start;let nQ=1;
+     for(let k=0;k<nQ;k++){let i=que[k];if(i===end)break;let x=i%WW,y=Math.floor(i/WW);for(let n of [x>0?i-1:-1,x<WW-1?i+1:-1,y>0?i-WW:-1,y<WH-1?i+WW:-1])if(n>=0&&map[n]&&prev[n]===-2&&(!roadsOnly||[1,4,5,14].includes(terrain[n])||n===end)){que[nQ++]=n;prev[n]=i;}}
+     if(prev[end]===-2)return null;let list=[];for(let i=end;i!==-1;i=prev[i])list.push({x:i%WW,y:Math.floor(i/WW)});return list.reverse();
+    }return search(true)||search(false)||[a];
+   }
    for(let j=0;j<waypoints.length;j++)path.push(...pathTo(waypoints[j],waypoints[(j+1)%waypoints.length]).slice(0,-1));if(path.length<2)path=waypoints;
    let cart=point('cart-'+b,'world-cart',r.merchants,path[0],b,{route:b});routes.push({id:cart.id,path});
   }
   // Distinct settlements: civic buildings, smaller homes, fenced gardens and regional market structures.
   for(let t of towns){let b=t.biome;for(let a of buildings.filter(a=>a.town===t.id)){a.variant=b;a.size=a.type==='hall'?142:a.type==='tower'?112:a.type==='forge'?122:a.type==='inn'?110:100;}
    for(let [dx,dy,k,size] of [[-6,0,'lantern',48],[6,0,'lantern',48],[0,4,'well',69],[-3,-4,'banner',65],[3,-4,'banner',65],[-5,5,'crate',55],[5,5,'crate',55]])prop(t.x+dx,t.y+dy,b,k,size);
-   if(t.id==='lantern'||t.id==='obsidian')for(let dx of [-7,7])for(let dy of [-3,0,3])prop(t.x+dx,t.y+dy,b,'wall',90);else if(t.id==='white')for(let dx of [-3,3])prop(t.x+dx,t.y-5,b,'wall',85);else if(t.id==='cinder')for(let dx of [-6,6])prop(t.x+dx,t.y-5,b,'banner',72);if(t.id==='reed')for(let dx of [-6,6])prop(t.x+dx,t.y+4,b,'wagon',80);if(t.id==='briar')for(let dx of [-6,6])prop(t.x+dx,t.y+4,b,'tree',135);
+   if(t.kind==='city')for(let dx of [-t.rx+3,t.rx-3])prop(t.x+dx,t.y-t.ry+2,b,'banner',72);if(t.id==='reed')for(let dx of [-6,6])prop(t.x+dx,t.y+4,b,'wagon',80);if(t.id==='briar')for(let dx of [-6,6])prop(t.x+dx,t.y+4,b,'tree',135);
   }
   // Landmark and camp-specific recognizable architecture.
   for(let l of landmarks){prop(l.x-2,l.y-1,l.biome,'obelisk',118);prop(l.x+2,l.y-1,l.biome,'arch',108);}
