@@ -7,12 +7,13 @@ const ArtMotion=(()=>{
  const S=192,PAD=24,SPAN=S+PAD*2,TAU=Math.PI*2;
  const frames=new Map(),cells=new Map();
  const MOBILE=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
- const LIMIT=MOBILE?116:164,CELL_LIMIT=MOBILE?42:60;
+ const LIMIT=MOBILE?84:164,CELL_LIMIT=MOBILE?30:60;
  let budget=Infinity,built=0,hits=0,fallbacks=0,frameClock=0;
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  function smooth(a,b,x){let t=clamp((x-a)/(b-a));return t*t*(3-2*t);}
  const canvas=(w,h=w)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c;};
- function touch(map,key,value,cap){if(map.has(key))map.delete(key);map.set(key,value);while(map.size>cap)map.delete(map.keys().next().value);return value;}
+ function release(value){const c=value?.canvas||value?.c;if(c){c.width=1;c.height=1;}}
+ function touch(map,key,value,cap){if(map.has(key))map.delete(key);map.set(key,value);while(map.size>cap){let k=map.keys().next().value;release(map.get(k));map.delete(k);}return value;}
  function beginFrame(clock){frameClock=clock;budget=MOBILE?2:4;}
  function cell(source,im,cols,index,pivot,srcSize=S){
   let key=source+':'+index,hit=cells.get(key);
@@ -183,6 +184,6 @@ const ArtMotion=(()=>{
   return touch(frames,key,result,LIMIT);
  }
  function stats(){return {frames:frames.size,cells:cells.size,built,hits,fallbacks,cap:LIMIT,frameClock};}
- function clear(){frames.clear();cells.clear();budget=Infinity;}
+ function clear(){for(let v of frames.values())release(v);for(let v of cells.values())release(v);frames.clear();cells.clear();budget=Infinity;}
  return {beginFrame,frame,stats,clear};
 })();

@@ -1,12 +1,19 @@
-# Ashen Depths — v5.0: Roads of Emberreach
+# Ashen Depths — v5.0.1: Roads of Emberreach
 
 An original solo top-down action roguelite and open-world fantasy RPG for static GitHub Pages. No runtime dependencies, server, accounts, or external asset requests. All game art, maps, names, quests and characters are original.
 
 ## Install or upgrade
 1. Export a backup from the game's settings before replacing files.
-2. Extract the full release for a new repository, or the update-only ZIP over **v4.5**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v4.5 assets. Every file is at the root (no subfolders). The test-*.cjs files and build_*.py art generator scripts are optional for hosting.
-3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.0 footer confirm the new version. The service worker refreshes its cache.
+2. Extract the full release for a new repository, or the update-only ZIP over **v5.0**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v5.0 assets. Every file is at the root (no subfolders). The test-*.cjs files and build_*.py art generator scripts are optional for hosting.
+3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.0.1 footer confirms the new version. The service worker refreshes its cache.
 4. Keep the same site URL and browser to preserve local progress. Existing equipment and profile progress are retained. A suspended dungeon retains its existing floor. Earlier surface saves relocate to the last known settlement on the remade continent. Returning from a suspended world-linked dungeon brings you to the relocated entrance. Equipment, inventory, currency, discovered settlements, quest progress and other persistent realm systems are retained. Dropped surface loot is moved to the relocation point or entrance; active enemies respawn. Surface exploration fog is recomputed around previously discovered settlements (the old terrain no longer exists). Back up regularly.
+
+## v5.0.1 — Mobile rendering hotfix
+
+- Fixed a reproduced canvas-clearing bug: variable-length location/distance/quest labels changed the mobile HUD height, triggering canvas resizing outside the render frame. The mobile header now has stable rows and a full-width, two-line quest/objective display; the viewport uses the stable small viewport height on supported mobile browsers. Resize events are queued to the rendering loop, and a resize repaints synchronously even while paused.
+- Reduced graphics memory pressure: mobile overworld terrain cache now recycles at most 12 chunk canvases (previously 30); animation caches are tighter and release evicted canvas backing stores. Renderer context recovery clears these caches before repainting.
+- Optimized recurring world saves by reusing the immutable collision bitmap encoding and avoiding large intermediate exploration arrays on modern browsers. No save schema changes, world redesign or balance changes.
+- Verified that the old resize callback clears the actual Canvas backing store; the new regression test verifies 12 repeated viewport changes, 90 moving frames, 36 streamed terrain chunks, simulated context recovery and world save round-trip. These are automated Canvas tests, not a direct Safari/iPhone test.
 
 ## v5.0 — Roads of Emberreach
 
