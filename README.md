@@ -1,5 +1,5 @@
-# v7.6 Living Heroes
-Four new heroes now use the existing distance-driven mesh animation instead of static bobbing. Procedural articulation only; dedicated painted gait frames and live visual verification remain outstanding. See PROJECT_REQUIREMENTS.md.
+## v7.8 Shared Gait
+Grounded underground heroes use the existing distance-driven motion engine, with stronger stride and lift for static source poses. Dark Elf south retains painted frames. Cerebral Devourer uses spectral hover. Original heroes have separate contact/passing artwork; the other new directions still lack those paintings. Visual validation is outstanding. Requires v7.7.
 
 # v7.5 Painted Heroes
 Four independent directional paintings per underground class; south/east/north/west. Existing movement bob, no new attack frames. Update over v7.4.

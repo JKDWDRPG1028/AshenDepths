@@ -6,3 +6,5 @@
 - Preserve collision/art agreement, structural depth layering, mobile performance and existing saves.
 - Deliver update-only ZIP against the previous release; version cache and rebuild bundled HTML. Report untested items explicitly.
 - Current limitation: new heroes use procedural mesh articulation, not separately painted contact/passing frames; robes and overlapping side-view legs may need dedicated paintings.
+
+- Cerebral Devourer is an explicit exception to grounded gait: intentional levitation using spectral animation, with four directional views.

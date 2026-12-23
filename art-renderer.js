@@ -85,14 +85,18 @@ const Art=(()=>{
      const d=Number(dir)||0,f=d===2?2:d===3?3:d===1?1:0;
      const mode=pose?.mode??(Number(frame)===3?'attack':Number(frame)>0?'walk':'idle');
      const phase=pose?.phase??(mode==='walk'?anim*2.6:mode==='attack'?.45:anim/2.05);
+     // Reuse the original grounded gait clock; spectral heroes deliberately hover.
+     const spectral=id==='psion',q=((phase%1)+1)%1,step=Math.floor(q*8)%8;
+     const gaitStage=mode==='walk'&&!spectral?[0,0,1,2,2,2,3,0][step]:-1;
+     let source=name,atlas=im,cols=4,index=f,actualPhase=phase;
      if(id==='darkelf'&&d===0&&mode==='walk'){
       const gait='hero-darkelf-walk-south';if(!sources[gait])sources[gait]=[gait+'.webp',192,8];const sheet=ensureImage(gait);
-      if(loaded(gait)){const step=Math.floor(((phase%1+1)%1)*8);context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.drawImage(sheet,step*192,0,192,192,x,y,w,h);context.restore();return true;}
+      if(loaded(gait)){source=gait;atlas=sheet;cols=8;index=step;}
      }
-     const drawn=typeof ArtMotion!=='undefined'?ArtMotion.frame(name,im,4,f,96,{mode,phase,form:'human',style:id==='psion'?'cast':id==='darkelf'?'thrust':'heavy',dir:d,weaponSide:d===3?-1:1,priority:true,attackPhase:pose?.attackPhase}):null;
-     context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.translate(x+w/2,y+h*.85);
+     const drawn=typeof ArtMotion!=='undefined'?ArtMotion.frame(source,atlas,cols,index,96,{mode,phase:actualPhase,form:spectral?'float':'human',style:spectral?'cast':id==='darkelf'?'thrust':'heavy',dir:d,weaponSide:d===3?-1:1,priority:true,attackPhase:pose?.attackPhase,gaitStage,gaitFrame:step,staticGait:source===name&&!spectral}):null;
+     context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.translate(x+w/2,y+h*.85-(spectral?h*.065+Math.sin(anim*3.6)*h*.018:0));
      if(drawn)context.drawImage(drawn.canvas,-w*(96+drawn.pad)/192,-h*(.85+drawn.pad/192),w*drawn.span/192,h*drawn.span/192);
-     else context.drawImage(im,f*192,0,192,192,-w/2,-h*.85,w,h);
+     else context.drawImage(atlas,index*192,0,192,192,-w/2,-h*.85,w,h);
      context.restore();return true;
     }
    }

@@ -76,7 +76,7 @@ const ArtMotion=(()=>{
    // These deformations handle the intervening weight transfer; do not
    // swing both feet in lockstep or stretch the entire character.
    const gait=cmd.gaitStage??-1,step=cmd.gaitFrame??-1,half=step%4;
-   if(gait>=0){
+   if(gait>=0&&!cmd.staticGait){
     const stageSide=gait===0||gait===1?1:-1;
     const supportSide=sideView?1:stageSide;
     const support=Math.max(0,side*supportSide),swing=Math.max(0,-side*supportSide);
@@ -103,9 +103,9 @@ const ArtMotion=(()=>{
     // Creatures without separately painted stride phases still articulate
     // their actual fore/hind or left/right legs. A stance foot travels
     // backwards relative to root movement and only the swing foot lifts.
-    const stride=wave,lift=Math.max(0,side*stride),length=H*(form==='beast'||form==='dragon'?.155:.15);
+    const stride=wave,lift=Math.max(0,side*stride),length=H*(cmd.staticGait?.23:form==='beast'||form==='dragon'?.155:.15);
     dx+=side*stride*length*leg*(sideView?1:.40);
-    dy-=lift*H*(form==='beast'?.13:.15)*leg;
+    dy-=lift*H*(cmd.staticGait?.23:form==='beast'?.13:.15)*leg;
     if(front)dy+=side*stride*H*.055*leg*sign;
     dx+=H*.023*stride*(1-leg)-side*outer*upper*H*.052*stride;
     dy-=H*.026*(1-leg)*(1-Math.cos(theta*2));
@@ -171,7 +171,7 @@ const ArtMotion=(()=>{
   return c;
  }
  function frame(source,im,cols,index,pivot,cmd){
-  const q=quantize(cmd.mode,cmd.phase),atk=Number.isFinite(cmd.attackPhase)?Math.min(3,Math.floor(clamp(cmd.attackPhase)*4)):-1;cmd={...cmd,attackPhase:atk<0?null:(atk+.5)/4};const base=[source,index,cmd.mode,cmd.form,cmd.style,cmd.dir,cmd.weaponSide,cmd.keyPose?1:0,cmd.gaitStage??-1,atk].join(':')+':',key=base+q.i,hit=frames.get(key);
+  const q=quantize(cmd.mode,cmd.phase),atk=Number.isFinite(cmd.attackPhase)?Math.min(3,Math.floor(clamp(cmd.attackPhase)*4)):-1;cmd={...cmd,attackPhase:atk<0?null:(atk+.5)/4};const base=[source,index,cmd.mode,cmd.form,cmd.style,cmd.dir,cmd.weaponSide,cmd.keyPose?1:0,cmd.gaitStage??-1,cmd.staticGait?1:0,atk].join(':')+':',key=base+q.i,hit=frames.get(key);
   if(hit){hits++;return touch(frames,key,hit,LIMIT);}
   // Limit synchronous cache misses during a crowded frame. The main hero and
   // explicit verification calls always have priority. Return nearest already
