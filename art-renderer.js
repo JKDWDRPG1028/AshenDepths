@@ -1,19 +1,19 @@
 'use strict';
 // Original sprite renderer. Every atlas is bundled locally; no external requests.
 const Art=(()=>{
- const sources={sprites:['art-characters.png',48,16],tiles:['art-tiles.png',32,16],props:['art-props.png',48,8],heroes:['dark-heroes.webp',192,6],bestiary:['dark-bestiary.webp',192,10],heroesEast:['dark-heroes-east.webp',192,6],heroesNorth:['dark-heroes-north.webp',192,6],bestiaryEast:['dark-bestiary-east.webp',192,10],bestiaryNorth:['dark-bestiary-north.webp',192,10],actionSouth:['dark-actions-south.webp',192,6],actionEast:['dark-actions-east.webp',192,6],actionNorth:['dark-actions-north.webp',192,6],gaitSouth:['dark-gait-south.webp',144,6],gaitEast:['dark-gait-east.webp',144,6],gaitNorth:['dark-gait-north.webp',144,6]};
+ const sources={wraithPoses:['wraith-poses.webp',192,3],newBeasts:['new-bestiary.webp',192,6],sprites:['art-characters.png',48,16],tiles:['art-tiles.png',32,16],props:['art-props.png',48,8],heroes:['dark-heroes.webp',192,6],bestiary:['dark-bestiary.webp',192,10],heroesEast:['dark-heroes-east.webp',192,6],heroesNorth:['dark-heroes-north.webp',192,6],bestiaryEast:['dark-bestiary-east.webp',192,10],bestiaryNorth:['dark-bestiary-north.webp',192,10],actionSouth:['dark-actions-south.webp',192,6],actionEast:['dark-actions-east.webp',192,6],actionNorth:['dark-actions-north.webp',192,6],gaitSouth:['dark-gait-south.webp',144,6],gaitEast:['dark-gait-east.webp',144,6],gaitNorth:['dark-gait-north.webp',144,6]};
  const images={};function ensureImage(key){if(!images[key]&&sources[key]&&typeof Image!=='undefined'){let i=new Image();i.src=(typeof ASHEN_EMBEDDED_ART!=="undefined"&&ASHEN_EMBEDDED_ART[sources[key][0]])||sources[key][0];images[key]=i;}return images[key];}
  // Legacy pixel sprites are retained as a fallback, but normally never decoded.
  for(let key of Object.keys(sources))if(key!=='sprites')ensureImage(key);
  const state={map:null,biome:-1,background:null,light:null,torches:[],motion:new Map(),passive:new Map(),allies:new WeakMap(),faceAction:null,sparks:[],remnants:[],lastTime:0,lastRun:null,minimapTime:-1};
  const loaded=k=>!!(images[k]?.complete&&images[k].naturalWidth>0);
- function ready(){return ['tiles','props','heroes','bestiary'].every(loaded);}
+ function ready(){return ['tiles','props','heroes','bestiary','wraithPoses','newBeasts'].every(loaded);}
  function directionalReady(){return ['heroesEast','heroesNorth','bestiaryEast','bestiaryNorth'].every(loaded);}
  function animationReady(){return typeof ArtMotion!=='undefined'&&['actionSouth','actionEast','actionNorth','gaitSouth','gaitEast','gaitNorth'].every(loaded);}
  // Painted actors: actual front, east profile and north back-view paintings, mirrored profile for west.
  // Feet remain anchored at the combat position, independently of the sprite dimensions.
  const spritePivots={"heroes":[92,79,86,93,85,94,98,80,83,83,55,78,96,89,84,92,86,88],"bestiary":[110,82,89,80,93,103,86,80,82,80,80,87,79,87,87,82,79,82,82,82,87,82,87,122,90,114,79,79,93,114,103,80,80,80,87,87,82,80,80,122,80,82,90,80,90,104,80,79,87,79,82,97,85,104,81,95,93,87,90,97,85,104,81,95,93,87,90,91,96,95,79,91,79,109,73,85,85,85,74,94],"heroesEast":[76,92,84,88,95,76,82,83,79,83,57,65,84,88,79,93,86,81],"bestiaryEast":[95,86,58,78,63,98,89,80,86,80,66,86,77,86,86,78,77,78,78,78,69,78,69,94,83,81,77,77,63,81,98,80,80,66,86,86,78,87,87,94,87,78,83,80,83,95,66,77,86,77,78,71,98,82,71,91,99,84,77,71,98,82,71,91,99,84,77,91,94,91,88,93,84,110,74,92,92,92,76,79],"heroesNorth":[87,99,95,94,95,89,83,97,92,100,109,108,83,91,101,95,97,87],"bestiaryNorth":[95,91,89,102,98,92,97,98,91,98,97,93,99,93,93,96,99,96,96,96,91,96,91,97,97,95,99,99,98,95,92,98,98,97,93,93,96,88,88,97,88,96,97,98,97,96,97,99,93,99,96,93,95,86,96,97,94,88,95,93,95,86,96,97,94,88,95,95,94,95,97,95,100,108,111,96,96,96,97,95]};
- const CELL=192,enemyIds=Object.keys(D.enemies),enemyCount=enemyIds.length;
+ const CELL=192,enemyIds=Object.keys(D.enemies).filter(id=>!NEW_ENEMY_IDS.includes(id)),enemyCount=enemyIds.length;
  const actionPivots={"actionSouth":[104,94,98,109,93,87,92,88,103,88,101,93,95,91,83,73,87,91,100,105,103,47,84,83,121,96,96,90,97,95,99,100,92,92,87,99],"actionEast":[108,102,104,93,103,82,97,81,97,81,96,94,100,93,92,68,91,74,94,85,86,62,82,62,104,61,94,89,98,93,93,80,100,69,95,81],"actionNorth":[98,87,90,90,97,36,93,71,86,45,94,86,88,86,95,74,92,74,98,101,116,106,102,94,85,76,88,90,95,94,98,84,95,96,95,95]};
  const gaitPivots={"gaitSouth":[111,105,106,104,103,102,105,105,100,101,107,105,102,94,96,90,94,95,102,92,101,96,99,85,95,99,96,91,103,98,99,91,100,100,103,96],"gaitEast":[108,107,100,95,100,104,92,100,91,103,102,107,97,92,94,88,92,88,93,86,94,84,91,80,91,97,95,88,95,89,90,94,98,98,98,95],"gaitNorth":[95,94,92,95,93,92,95,96,96,92,92,89,89,86,97,96,90,88,95,97,100,93,103,102,94,92,92,94,99,95,95,97,101,106,89,91]};
  const gaitContactPivots={"actionSouth":[104,94,93,95,101,102,97,86,89,95,97,85,116,92,94,98,90,90],"actionEast":[107,101,100,98,96,97,97,92,90,93,81,83,98,94,93,91,98,98],"actionNorth":[93,93,96,96,91,90,87,97,92,99,112,103,86,91,97,98,98,91]};
@@ -61,9 +61,26 @@ const Art=(()=>{
   else context.drawImage(im,(idx%cols)*srcCell,Math.floor(idx/cols)*srcCell,srcCell,srcCell,-w*pivot/CELL,-h*.85,w,h);
   context.restore();return true;
  }
+ // New painting sets are independent of legacy atlas numbering. Spectral forms hover
+ // with live cloth movement rather than using the humanoid leg deformation.
+ function extension(context,id,dir,frame,x,y,w,h,pose=null,hero=false){
+  const source=hero?'wraithPoses':'newBeasts',im=images[source];if(!loaded(source))return false;
+  dir=Number(dir)||0;frame=Number(frame)||0;w=w??CELL;h=h??w;
+  const face=dir===2?2:dir===1||dir===3?1:0,mode=pose?.mode||(frame===3?'attack':frame===1||frame===2?'walk':'idle'),phase=pose?.phase??(mode==='attack'?.45:anim*.55);
+  const active=mode==='attack'||pose?.attackPhase!=null,ap=pose?.attackPhase??phase,idx=hero?face+((active&&ap>=.10&&ap<.92)?(pose?.cast?6:3):0):face*12+NEW_ENEMY_IDS.indexOf(id);
+  const form=hero?'float':({veilbanshee:'float',marshleech:'slime',quartzspider:'beast',frostboar:'beast',carrioncrawler:'beast',gargoyle:'wing'})[id]||'human';
+  const actualMode=hero&&active?'attack':mode,actualPhase=hero&&active?ap:phase;
+  const pivot=96,cols=sources[source][2],drawn=typeof ArtMotion!=='undefined'?ArtMotion.frame(source,im,cols,idx,pivot,{mode:actualMode,phase:actualPhase,form,style:'heavy',dir:face===2?2:face,weaponSide:1,keyPose:hero&&active,priority:!!pose?.priority}):null;
+  context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.translate(x+w/2,y+h*.85-(hero?2+Math.sin(anim*3.6)*1.8:0));context.scale(dir===3?-1:1,1);
+  if(drawn)context.drawImage(drawn.canvas,-w*(pivot+drawn.pad)/CELL,-h*(.85+drawn.pad/CELL),w*drawn.span/CELL,h*drawn.span/CELL);
+  else context.drawImage(im,idx%cols*CELL,Math.floor(idx/cols)*CELL,CELL,CELL,-w*.5,-h*.85,w,h);
+  context.restore();return true;
+ }
  function blit(context,type,key,x,y,w,h,pose=null){
   if(type==='sprites'){
    const [kind,id,dir,frame]=key.split('/');
+   if(kind==='hero'&&id==='wraith'&&extension(context,id,dir,frame,x,y,w,h,pose,true))return true;
+   if(kind==='enemy'&&NEW_ENEMY_IDS.includes(id)&&extension(context,id,dir,frame,x,y,w,h,pose))return true;
    if(kind==='hero'&&painted(context,'heroes',D.classes.findIndex(c=>c.id===id),dir,frame,x,y,w,h,pose))return true;
    let i=kind==='enemy'?enemyIds.indexOf(id):kind==='boss'?enemyCount+Number(id):kind==='worldboss'?enemyCount+8+Number(id):kind==='rare'?enemyCount+16+Number(id):kind==='pet'?(id==='fox'?enemyCount+27:id==='raven'?enemyCount+28:enemyIds.indexOf(({wolf:'wolf',golem:'golem',wisp:'wisp'})[id])):-1;
    if(painted(context,'bestiary',i,dir,frame,x,y,w,h,pose))return true;
@@ -112,14 +129,14 @@ const Art=(()=>{
  // Cardinal facing is relative to the world (screen Y increases south).
  // Hysteresis near diagonals prevents rapid east/north flips from tiny joystick changes.
  function direction(a,previous=null){const x=Math.cos(a),y=Math.sin(a),candidate=Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?0:2);if(previous!==null&&previous!==candidate&&Math.abs(Math.abs(x)-Math.abs(y))<.14){if((previous===0&&y>0)||(previous===1&&x>0)||(previous===2&&y<0)||(previous===3&&x<0))return previous;}return candidate;}
- function faceAction(a,time=.20,attack=true){state.faceAction={dir:direction(a),start:anim,until:anim+time,duration:time,attack};}
+ function faceAction(a,time=.20,attack=true,cast=false){state.faceAction={dir:direction(a),start:anim,until:anim+time,duration:time,attack,cast};}
  function motion(e,player){
   const key=player?'player':e.id,prev=state.motion.get(key),dx=prev?e.x-prev.x:0,dy=prev?e.y-prev.y:0,m=Math.hypot(dx,dy);
   if(paused&&prev)return {dir:prev.dir,frame:prev.frame,pose:prev.pose};
-  let walk=(prev?.walk||0)+m,dir=prev?.dir??(player?direction(e.dir||0):e.dir===-1?3:1),attack=false,phase=0,attackTotal=prev?.attackTotal||0,visualStart=prev?.visualStart??-100;
+  let walk=(prev?.walk||0)+m,dir=prev?.dir??(player?direction(e.dir||0):e.dir===-1?3:1),attack=false,cast=false,phase=0,attackTotal=prev?.attackTotal||0,visualStart=prev?.visualStart??-100;
   if(player){
    let action=state.faceAction&&state.faceAction.until>anim?state.faceAction:null,input=typeof movementAngle==='function'?movementAngle():null;
-   if(action){dir=action.dir;attack=action.attack;phase=Math.max(0,Math.min(1,(anim-action.start)/action.duration));}
+   if(action){dir=action.dir;attack=action.attack;cast=action.cast;phase=Math.max(0,Math.min(1,(anim-action.start)/action.duration));}
    else if(e.attack>run.stats.rate*.63){attack=true;dir=direction(e.dir,dir);phase=clamp(1-e.attack/run.stats.rate,0,1);}
    else if(input!==null)dir=direction(input,dir);
    else if(m>.03)dir=direction(Math.atan2(dy,dx),dir);
@@ -142,7 +159,7 @@ const Art=(()=>{
   const mode=moving?'walk':attack?'attack':'idle';
   const frame=mode==='attack'?3:mode==='walk'?1+Math.floor(walk/(cycle/2))%2:0;
   phase=mode==='walk'?walk/cycle:mode==='attack'?attackPhase:anim/2.05+(player?0:(e.x+e.y)*.003);
-  const pose={mode,phase,priority:player,attackPhase:mode==='walk'&&attack?attackPhase:null};
+  const pose={mode,phase,cast,priority:player,attackPhase:mode==='walk'&&attack?attackPhase:null};
   state.motion.set(key,{x:e.x,y:e.y,walk,dir,frame,pose,attackTotal,remaining:Math.max(e.telegraph||0,e.swing||0),atk:e.atk||0,visualStart});return {dir,frame,pose};
  }
  function passiveFacing(key,x,y,targetX=null,targetY=null){
@@ -172,13 +189,18 @@ const Art=(()=>{
  }
  function sprite(e,player){
   let {dir,frame,pose}=motion(e,player),size=actorSize(e,player),region=e.worldBiome??run.biome,
-    key=(player?'hero/'+run.hero:e.worldBoss?'worldboss/'+region:e.rare?'rare/'+region:e.kind==='boss'?'boss/'+region:'enemy/'+e.type)+'/'+dir+'/'+frame;
+    key=(player?'hero/'+run.hero:e.worldBoss?'worldboss/'+region:e.rare?'rare/'+region:e.kind==='boss'&&!e.minorGuardian?'boss/'+region:'enemy/'+e.type)+'/'+dir+'/'+frame;
   const mounted=player&&typeof Realm!=='undefined'&&Realm.mounted();shadow(e,mounted?66:player?39:size);if(!player&&(e.worldBoss||e.rare)){ctx.strokeStyle=e.worldBoss?'#ef9b6c9a':'#92eed39a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+6,size*.38,size*.17,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}
+  if(!player&&e.minorGuardian){ctx.strokeStyle='#e6b76bb0';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(e.x,e.y+5,size*.34,size*.15,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}
   if(!player&&e.elite){ctx.strokeStyle='#d7af6eaa';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(e.x,e.y+5,size*.30,size*.15,0,0,Math.PI*2);ctx.stroke();}
   if(player&&e.invul>0)ctx.globalAlpha=.78+.18*Math.sin(anim*45);
   if(!player&&e.flash>0)ctx.globalAlpha=.68;
   if(mounted){if(!mountActor(e,dir,frame,pose)){RealmVisual.mount(ctx,e,dir);blit(ctx,'sprites',key,e.x-size/2,e.y-size*.85-9,size,size,pose);}}else if(!blit(ctx,'sprites',key,e.x-size/2,e.y-size*.85,size,size,pose)&&e.specialId)RealmVisual.creature(ctx,e,dir,frame,size);
   ctx.globalAlpha=1;
+  if(player&&run.hero==='wraith'&&!mounted){
+   // Low-cost drifting soul embers remain visible during hover, independent of the walk cycle.
+   ctx.save();let count=2+(e.souls||0);for(let i=0;i<count;i++){let t=anim*2.2+i*2.39996,a=t*.75,rr=11+(i%3)*3,yy=e.y-8-(t%1)*17;ctx.globalAlpha=.28+.30*Math.sin(t)**2;ctx.fillStyle='#a1fff0';ctx.beginPath();ctx.arc(e.x+Math.cos(a)*rr,yy+Math.sin(a)*3,i<2?1.2:1.6,0,Math.PI*2);ctx.fill();}ctx.restore();
+  }
   if(player&&e.guard>0){ctx.strokeStyle='#f2d08fa8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+3,21,13,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}
   if(!player&&e.stun>0){for(let i=0;i<3;i++){let a=anim*4+i*2.1;rect(ctx,e.x+Math.cos(a)*8,e.y-size*.69+Math.sin(a)*3,2,2,'#f4d998');}}
  }

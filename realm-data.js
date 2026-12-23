@@ -49,7 +49,8 @@ const RD={
   warden:{name:'Pack Bond',desc:'Basic attacks on marked prey are stronger; every fourth hit summons a hunting spirit.',type:'pack',set:'Wild Hunt Harness',style:'hunt',talent:'Alpha Instinct',stat:'pet',value:1.5},
   oracle:{name:'Fateweaver',desc:'Every fourth bolt marks a foe and restores energy. Weaker direct damage but potent support.',type:'fate',set:'Twilight Prophecy',style:'orb',talent:'Sight Beyond',stat:'skillCD',value:.03},
   cleric:{name:'Faith of the Lantern',desc:'Each landed bolt builds one Faith (maximum 6). Healing rites consume Faith for stronger restoration; holy ground rewards positional play.',type:'faith',set:'Vestments of the Verdant Flame',style:'holy',talent:'Absolution',stat:'energy',value:8},
-  paladin:{name:'Seal of Judgment',desc:'Every third landed strike marks its target; strikes against marked foes deal increased damage. Shield vows set up a crushing Judgment.',type:'judgment',set:'Aegis of the Golden Covenant',style:'sword',talent:'Shield of the Just',stat:'armor',value:2}
+  paladin:{name:'Seal of Judgment',desc:'Every third landed strike marks its target; strikes against marked foes deal increased damage. Shield vows set up a crushing Judgment.',type:'judgment',set:'Aegis of the Golden Covenant',style:'sword',talent:'Shield of the Just',stat:'armor',value:2},
+  wraith:{name:'Soul Hunger',desc:'Landed scythe strikes harvest up to 5 souls. Requiem spends them for greater damage and hit-dependent healing. Hovering does not bypass terrain.',type:'spectral',set:'Regalia of the Hollow Crown',style:'spectral',talent:'Veil Conduit',stat:'skillPower',value:.05}
  },
  chain:[
   {id:'whisper',name:'I · The Unlit Crown',town:'lantern',text:'Inspect the Broken Crown and uncover the Forgotten Orchard Shrine.',kind:'discovery',need:['landmark-0','secret-0'],reward:130},
@@ -92,7 +93,7 @@ const SIGNATURES={
  cleric:['Consecration','signature',28,11,'Create sacred ground for 6 seconds. It pulses holy damage to enemies and restores health while you remain in the circle.'],
  paladin:['Hammer of Judgment','signature',26,9,'Smite foes in a wide cone. Marked enemies take additional damage and stagger.']
 };
-for(let c of D.classes)c.r=SIGNATURES[c.id];
+for(let c of D.classes)if(SIGNATURES[c.id])c.r=SIGNATURES[c.id];
 
 // Double the original geographic coordinates without copying terrain tiles.
 for(const r of RD.regions)for(const key of ['site','secretXY','bossXY','rareXY'])r[key]=r[key].map(n=>n*2);

@@ -1,8 +1,8 @@
 'use strict';
 // Small, layered original Canvas effects. No extra textures, downloads or simulation changes.
 const SpellFX=(()=>{
- const palette={arrow:['#b49b6c','#f8e6b2','#fff5d7'],steel:['#8babb6','#dbe7df','#fff9d4'],fire:['#a84124','#ffa13f','#fff0a2'],ice:['#3d85c4','#96deff','#effeff'],storm:['#708aca','#e4e9a1','#ffffed'],holy:['#ae833c','#f8d877','#fffbe4'],poison:['#47643a','#97cc68','#e3ffc2'],nature:['#507445','#badc81','#f0ffd5'],void:['#68509d','#b98aeb','#f0d4ff'],blood:['#883238','#e77372','#ffc9a5'],rune:['#3d8d91','#94eadb','#efffff'],arcane:['#63569e','#c3a5f0','#fff0ff']};
- const classKind={vanguard:'steel',ranger:'arrow',cutpurse:'void',pyromancer:'fire',monk:'steel',templar:'holy',berserker:'blood',necromancer:'poison',frost:'ice',druid:'nature',lancer:'steel',gunsmith:'rune',duelist:'steel',storm:'storm',warden:'nature',oracle:'arcane',cleric:'holy',paladin:'holy'};
+ const palette={spectral:['#245f64','#7ee5de','#e7fff7'],arrow:['#b49b6c','#f8e6b2','#fff5d7'],steel:['#8babb6','#dbe7df','#fff9d4'],fire:['#a84124','#ffa13f','#fff0a2'],ice:['#3d85c4','#96deff','#effeff'],storm:['#708aca','#e4e9a1','#ffffed'],holy:['#ae833c','#f8d877','#fffbe4'],poison:['#47643a','#97cc68','#e3ffc2'],nature:['#507445','#badc81','#f0ffd5'],void:['#68509d','#b98aeb','#f0d4ff'],blood:['#883238','#e77372','#ffc9a5'],rune:['#3d8d91','#94eadb','#efffff'],arcane:['#63569e','#c3a5f0','#fff0ff']};
+ const classKind={wraith:'spectral',vanguard:'steel',ranger:'arrow',cutpurse:'void',pyromancer:'fire',monk:'steel',templar:'holy',berserker:'blood',necromancer:'poison',frost:'ice',druid:'nature',lancer:'steel',gunsmith:'rune',duelist:'steel',storm:'storm',warden:'nature',oracle:'arcane',cleric:'holy',paladin:'holy'};
  const kind=(id,skill)=>skill==='poison'?'poison':skill==='chain'?'storm':skill==='orb'&&id==='pyromancer'?'fire':classKind[id]||'arcane';
  const enemyKind=b=>['fire','poison','ice','void','blood','rune','nature','storm'][b%8]||'fire';
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),tau=Math.PI*2;
@@ -33,12 +33,12 @@ const SpellFX=(()=>{
   else if(f.type==='ring'||f.type==='cast-glyph'||f.type==='impact'){
    let rr=f.type==='cast-glyph'?r*(.78+.22*a):r*(.20+.80*a);glow(ctx,0,0,Math.min(95,rr+10),mid,.15);
    if(f.type!=='impact'){ctx.globalAlpha=p*.34;arc(ctx,0,0,rr+4,0,tau,dark,5);ctx.globalAlpha=p*.82;arc(ctx,0,0,rr,0,tau,mid,2.2);arc(ctx,0,0,Math.max(1,rr-5),t*.8,t*.8+4.8,light,.8);
-    let n=f.type==='cast-glyph'?6:12;for(let i=0;i<n;i++){let an=i*tau/n+t*.45,co=Math.cos(an),si=Math.sin(an);line(ctx,[[co*(rr-5),si*(rr-5)],[co*(rr+2),si*(rr+2)]],light,.9);if(f.visual==='holy'||f.visual==='arcane'||f.visual==='rune'){let x=co*(rr+6),y=si*(rr+6);spark(ctx,x,y,2.3,mid);}if(f.visual==='ice'){line(ctx,[[co*(rr-8),si*(rr-8)],[co*(rr+8),si*(rr+8)]],light,1.5);}}
+    let n=f.type==='cast-glyph'?6:12;for(let i=0;i<n;i++){let an=i*tau/n+t*.45,co=Math.cos(an),si=Math.sin(an);line(ctx,[[co*(rr-5),si*(rr-5)],[co*(rr+2),si*(rr+2)]],light,.9);if(f.visual==='holy'||f.visual==='arcane'||f.visual==='rune'||f.visual==='spectral'){let x=co*(rr+6),y=si*(rr+6);spark(ctx,x,y,2.3,mid);}if(f.visual==='ice'){line(ctx,[[co*(rr-8),si*(rr-8)],[co*(rr+8),si*(rr+8)]],light,1.5);}}
    }
    ctx.globalAlpha=p*.85;for(let i=0;i<(f.type==='impact'?9:12);i++){let an=i*2.39996+(f.a||0),rrr=rr*(.68+.32*Math.sin(i*5.3)**2),x=Math.cos(an)*rrr,y=Math.sin(an)*rrr;
     if(f.visual==='storm')zig(ctx,0,0,x,y,i%3?mid:light,1.05,t+i);
     else if(f.visual==='ice')poly(ctx,[[x,y],[x-3,y+4],[x+2,y+2]],light);
-    else if(f.visual==='holy'||f.visual==='arcane')spark(ctx,x,y,1.6+p*1.8,i%2?mid:light);
+    else if(f.visual==='holy'||f.visual==='arcane'||f.visual==='spectral')spark(ctx,x,y,1.6+p*1.8,i%2?mid:light);
     else{line(ctx,[[x*.78,y*.78],[x,y]],i%2?mid:light,1+p);dot(ctx,x,y,.7+p,mid);}}
   }ctx.restore();}
  function chest(ctx,o,t=0){ctx.save();ctx.translate(o.x,o.y);const pulse=.8+.2*Math.sin(t*3);ctx.globalAlpha=.7;ctx.fillStyle='#08090d';ctx.beginPath();ctx.ellipse(0,9,21,8,0,0,tau);ctx.fill();ctx.globalAlpha=1;

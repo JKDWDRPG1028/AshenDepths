@@ -153,10 +153,10 @@ const Realm=(()=>{
  function onKill(e){if(!run)return;let b=e.worldBiome??run.biome,a=P();
   if(run.mode==='world'){
    if(e.eventId&&!e.child&&run.eventProgress?.[e.eventId])run.eventProgress[e.eventId].kills++;
-   if(e.worldBoss||e.rare){a.nodes[e.specialId]=now()+(e.worldBoss?900000:720000);let tab=e.worldBoss?'bosses':'rares';a[tab][e.specialId]=(a[tab][e.specialId]||0)+1;faction(b,e.worldBoss?110:32);material(e.worldBoss?'sigil':'star',e.worldBoss?2:1);run.gold+=e.worldBoss?80+b*28:25+b*10;notify(e.name+' defeated · reputation and relic materials');
+   if(e.worldBoss||e.rare){a.nodes[e.specialId]=now()+(e.worldBoss?900000:720000);let tab=e.worldBoss?'bosses':'rares';a[tab][e.specialId]=(a[tab][e.specialId]||0)+1;faction(b,e.worldBoss?110:32);material(e.worldBoss?'sigil':'star',e.worldBoss?2:1);run.gold+=Math.floor((e.worldBoss?80+b*28:25+b*10)*.5);notify(e.name+' defeated · reputation and relic materials');
     if(e.worldBoss&&b>=3&&a.rep[factionOf(b).id]>=300&&Math.random()<.12){let slot=pick(RD.setSlots.filter(s=>!ownsSet(run.hero,s)));if(slot)giveSet(run.hero,slot,23+b*3);}
    }
-  } else if(e.kind==='boss'){faction(b,20+b*3);if(run.floor>=20&&Math.random()<.08){let slot=pick(RD.setSlots.filter(s=>!ownsSet(run.hero,s)));if(slot)giveSet(run.hero,slot,depthFor());}}
+  } else if(e.kind==='boss'){faction(b,e.minorGuardian?6:20+b*3);if(!e.minorGuardian&&run.floor>=20&&Math.random()<.08){let slot=pick(RD.setSlots.filter(s=>!ownsSet(run.hero,s)));if(slot)giveSet(run.hero,slot,depthFor());}}
   if(run.hero==='necromancer'&&run.allies.length<4&&Math.random()<.30)run.allies.push({x:e.x,y:e.y,life:9,atk:0,color:'#a4bca7',damage:run.stats.dmg*.36});
  }
  function talentNodes(id){let t=RD.classTraits[id];return [
@@ -187,6 +187,7 @@ const Realm=(()=>{
    case 'riposte':if(p.riposte){d*=1+.6*m;p.riposte=false;}break;
    case 'arc':if(n%3===0){let z=r.enemies.find(z=>z!==e&&z.hp>0&&dist(z,e)<100&&lineClear(e,z));if(z){damageEnemy(z,d*.65*m,false);r.fx.push({type:'beam',x:e.x,y:e.y,x2:z.x,y2:z.y,life:.2,max:.2,color:'#f4e99b'});}}break;
    case 'pack':if(e.mark>0)d*=1+.24*m;if(n%4===0){e.mark=Math.max(e.mark,2);if(r.allies.length<3)r.allies.push({x:p.x,y:p.y,life:5,atk:0,color:'#cab18e',damage:d*.32*m});}break;
+   case 'spectral':p.souls=Math.min(5,(p.souls||0)+1);if(p.souls===5)d*=1+.08*m;break;
    case 'faith':p.faith=Math.min(6,(p.faith||0)+1);break;
    case 'judgment':if(e.mark>0)d*=1+.17*m;if(n%3===0)e.mark=Math.max(e.mark,4);break;
    case 'fate':if(n%4===0){e.mark=Math.max(e.mark,2*m);p.energy=Math.min(s.energy,p.energy+5);}break;
@@ -220,7 +221,7 @@ const Realm=(()=>{
  function chainReady(q){let a=P(),w=profile.world,k=q.need;if(q.kind==='discovery')return w.landmarks.includes(k[0])&&a.secrets.includes(k[1]);if(q.kind==='boss')return !!a.bosses[k[0]]&&a.rep[q.rep[0]]>=q.rep[1];if(q.kind==='craft')return has('ore',k[0])&&has('alloy',k[1])&&level('smithing')>=k[2];if(q.kind==='siteboss')return a.secrets.includes(k[0])&&!!a.bosses[k[1]];if(q.kind==='dual')return !!w.bosses['region-'+k[0]]&&!!a.bosses[k[1]];if(q.kind==='reputation')return a.secrets.includes(k[0])&&a.rep[k[1]]>=k[2];if(q.kind==='final')return a.secrets.includes(k[0])&&!!a.bosses[k[1]]&&profile.stats.deepest>=k[2];return false;}
  function chainAction(){let a=P(),q=RD.chain[a.chain],t=town();if(!q||t?.id!==q.town)return;if(!a.chainActive){a.chainActive=true;save();ledger('story');return;}if(!chainReady(q))return;
   if(a.chain===7){if(run.pack.length>=48){notify('Free pack space before claiming the final reward.');return;}let slot=RD.setSlots.find(s=>!ownsSet(run.hero,s));if(slot)giveSet(run.hero,slot,35);}
-  if(q.kind==='craft'){material('ore',-12);material('alloy',-4);}a.chain++;a.chainActive=false;profile.gold+=q.reward;material('sigil',2);faction(t.biome,85);let unlocked=gainMastery(run.hero,140+a.chain*100);recalc();save();if(unlocked)showAscension(run.hero);else ledger('story');
+  if(q.kind==='craft'){material('ore',-12);material('alloy',-4);}a.chain++;a.chainActive=false;profile.gold+=q.reward;material('sigil',2);faction(t.biome,85);let unlocked=gainMastery(run.hero,140+a.chain*100);recalc();save();if(unlocked)showAscension(run.hero,true);else ledger('story');
  }
  function craft(kind){if(run&&!town())return;let a=P(),lvl=level('smithing'),id=run?.hero||selected;
   if(kind==='alloy'){if(!has('ore',3)||!pay(12))return;material('ore',-3);material('alloy',1);profession('smithing',35);}

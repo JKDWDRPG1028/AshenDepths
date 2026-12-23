@@ -8,7 +8,7 @@ const context=vm.createContext({console,document,window,localStorage:{getItem:k=
 for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,f),'utf8'),context,{filename:f});
 function test(code){return vm.runInContext(code,context)}
 function expect(code,label){assert(test(code),label);console.log('PASS',label);}
-expect('D.classes.length===18 && D.biomes.length===8','Content counts');
+expect('D.classes.length===19 && D.biomes.length===8','Content counts');
 expect('D.classes.every(c=>Object.values(buildStats(c.id,{})).every(Number.isFinite))','All class stats finite');
 expect('D.buildings.every(b=>b[4] in buildStats("vanguard",{}))','All building modifiers target valid stats');
 test('startRun("monk",0,1)');
@@ -48,7 +48,7 @@ expect('profile.version===1 && profile.stats.extracts===1','Save round trip');
 test('for(let n=0;n<100;n++){let m=makeMap(),start=m.rooms[0],seen=new Set(),q=[start.cy*W+start.cx];while(q.length){let i=q.pop();if(seen.has(i)||!m.map[i])continue;seen.add(i);q.push(i+1,i-1,i+W,i-W);}if(m.rooms.some(r=>!seen.has(r.cy*W+r.cx)))throw Error("Disconnected map");}');
 console.log('PASS 100 connected procedural maps');
 test('for(let c of D.classes){startRun(c.id,0,1);let e=run.enemies[0];run.player.x=e.x-20;run.player.y=e.y;useSkill("q");while(run.levelChoices)takeTalent(0);useSkill("r");while(run.levelChoices)takeTalent(0);draw();update(.016);finishRun(false);}');
-console.log('PASS both skills for all 18 classes (36 skills)');
+console.log('PASS both skills for all 19 classes (38 skills)');
 test('hero("monk").xp=1000;selected="monk";let before=buildStats("monk",hero("monk").gear).dmg;buyPerk(0);hideModal();if(buildStats("monk",hero("monk").gear).dmg<=before)throw Error("Perk not applied");');
 console.log('PASS Permanent mastery path');
 test('startRun("cleric",0,2);let cler=run.enemies[0];run.player.x=cler.x-16;run.player.y=cler.y;for(let i=0;i<6;i++)Realm.basic(cler,4);if(run.player.faith!==6)throw Error("Faith missing");run.player.hp=run.stats.hp*.35;useSkill("q");if(run.player.faith!==0||run.player.hp<run.stats.hp*.60)throw Error("Merciful Light failed");while(run.levelChoices)takeTalent(0);run.player.energy=100;useSkill("r");if(!run.sanctum||run.sanctum.life!==6)throw Error("Consecration missing");while(run.levelChoices)takeTalent(0);finishRun(true);');

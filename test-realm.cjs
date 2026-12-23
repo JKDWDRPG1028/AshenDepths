@@ -21,7 +21,7 @@ check('Art.ready()&&RealmVisual.ready()','All original sprite/terrain/creature a
 check('(()=>{for(let d=1;d<=12;d++)for(let diff=1;diff<=4;diff++)for(let src of ["normal","boss","treasure"])if(rarityWeights(d,99,src,diff).slice(3).some(Boolean))return false;return true;})()','No Epic-or-higher random loot at depths 1–12, even max luck/boss/treasure');
 check('(()=>{let w=rarityWeights(13,0,"normal",2);return w[3]/w.reduce((a,b)=>a+b,0)<.003&&w.slice(4).every(n=>n===0);})()','Epic unlock odds below 0.3%, Legendary still gated');
 check('(()=>{let w=rarityWeights(180,0,"normal",2);return w.every((x,i)=>x>0&&(!i||x<w[i-1]));})()','All fourteen rarity weights remain descending at deep endgame');
-check('new Set(D.classes.map(c=>c.trait)).size===18&&new Set(D.classes.map(c=>c.r[0])).size===18&&D.classes.every(c=>c.r[1]==="signature")','Eighteen unique class mechanics and signature abilities');
+check('new Set(D.classes.map(c=>c.trait)).size===19&&new Set(D.classes.map(c=>c.r[0])).size===19&&D.classes.every(c=>c.r[1]==="signature"||c.id==="wraith"&&c.r[1]==="wraith-requiem")','Nineteen unique class mechanics and signature abilities');
 t('profile.world.lastTown="lantern";startRun("monk",0,2,true);draw()');
 check('Realm.resources.length>=270&&Realm.specials.length===16&&Realm.sites.length===16&&Realm.routes.length===8','270+ profession nodes, 8 rare lairs, 8 world bosses, 8 secrets, 8 events, 8 merchant routes');
 check('World.build().objects.every(o=>run.map[Math.floor(o.y/T)*WW+Math.floor(o.x/T)]===1)','All interactive locations stand on traversable ground');

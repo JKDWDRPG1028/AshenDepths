@@ -22,6 +22,7 @@ const D={
  {id:'oracle',name:'Veil Oracle',role:'Support caster',glyph:'◉',color:'#b4a1e5',hp:92,dmg:15,armor:2,speed:128,range:265,rate:.58,weapon:'Astral Orb',desc:'A keeper of healing rites and celestial curses.',q:['Veil Mend','heal',16,5,'Heal and repel close enemies.'],r:['Omen','mark',22,8,'Curse nearby targets to take greater damage.']},
  {id:'cleric',name:'Cleric',role:'Ranged healer / consecration',glyph:'✦',color:'#8cd7c7',hp:94,dmg:13,armor:3,speed:125,range:245,rate:.59,weapon:'Censer of Light',desc:'A lantern priest who builds Faith through successful ranged attacks, then spends it on recovery and holy ground.',q:['Merciful Light','cleric-mend',24,7,'Restore 16% health, cleanse nearby threats with holy light; spend accumulated Faith for additional healing.'],r:['Consecration','signature',28,11,'Create a six-second sacred circle that pulses damage and restores health while you stand inside.']},
  {id:'paladin',name:'Paladin',role:'Armored melee / judgment',glyph:'✚',color:'#eacf86',hp:136,dmg:17,armor:8,speed:111,range:58,rate:.64,weapon:'Judgment Blade & Shield',desc:'A slow holy knight who marks enemies with Judgment. Guard first, then deliver a powerful shield-backed execution.',q:['Shield of Vows','paladin-vow',20,7,'Raise a short ward and mark enemies in a frontal cone.'],r:['Hammer of Judgment','signature',26,9,'Deliver a sweeping holy strike; marked enemies take extra damage and are briefly stunned.']}
+ ,{id:'wraith',name:'Wraith',role:'Spectral reaper / soul magic',glyph:'☽',color:'#7ee5de',hp:102,dmg:16,armor:2,speed:145,range:72,rate:.49,weapon:'Soulreaper Scythe',desc:'A crowned spirit of the fallen kingdom. Hover above the ground, harvest souls with sweeping scythe strikes and unleash them in a spectral requiem.',q:['Grave Passage','wraith-phase',18,5,'Glide forward through danger with a brief ethereal ward and strike at your destination.'],r:['Soul Requiem','wraith-requiem',26,9,'Spend up to 5 harvested souls to blast and chill enemies. Restore health only when the blast hits.']}
  ],
  biomes:[
  {name:'The Candlecrypt',desc:'Forgotten burial passages',floor:'#343536',wall:'#4a5051',edge:'#70716c',accent:'#c2a068',monsters:['rat','husk','bone','archer','warden'],boss:'The Sepulcher Knight'},
@@ -72,7 +73,8 @@ D.paths={
  warden:[['Pack Instinct','dmg',.52],['Beast Bond','pet',.4],['Wild Fury','skillCD',.007]],
  oracle:[['Astral Wisdom','dmg',.5],['Veil Mending','regen',.055],['Fateweaving','skillPower',.024]],
  cleric:[['Scripture of Mercy','energy',1.25],['Pilgrim’s Resolve','hp',1.8],['Sanctuary Rite','skillPower',.022]],
- paladin:[['Judgment Edge','dmg',.56],['Oathbound Plate','armor',.28],['Sacred Discipline','skillCD',.008]]
+ paladin:[['Judgment Edge','dmg',.56],['Oathbound Plate','armor',.28],['Sacred Discipline','skillCD',.008]],
+ wraith:[['Soulblade','dmg',.58],['Veil Drift','speed',.5],['Requiem Mastery','skillPower',.023]]
 };
 // Additional regional enemy families with distinct combat behaviors.
 Object.assign(D.enemies,{
@@ -102,4 +104,25 @@ D.difficulties=[
  {name:'Veteran',hp:1.58,dmg:1.48,speed:1.12,gold:1.25,luck:.10,desc:'Recommended · stronger enemies, better rewards.'},
  {name:'Nightmare',hp:1.85,dmg:1.72,speed:1.16,gold:1.55,luck:.22,desc:'Brutal combat and rarer finds.'},
  {name:'Abyssal',hp:2.30,dmg:2.05,speed:1.22,gold:1.85,luck:.35,desc:'Endgame challenge for established heroes.'}
+];
+
+// New original bestiary (appended; legacy actor indices stay stable).
+const NEW_ENEMY_IDS=['gaoler','mycocorpse','marshleech','forgebound','quartzspider','veilbanshee','frostboar','thornent','gargoyle','ashcultist','carrioncrawler','voidknight'];
+Object.assign(D.enemies,{
+ gaoler:['Chain Gaoler','charge',72,14,52,'#9b9a90'],mycocorpse:['Sporebound Corpse','healer',58,11,49,'#bd9d5b'],
+ marshleech:['Blackwater Leech','melee',64,14,68,'#758d82'],forgebound:['Furnace Automaton','tank',143,26,40,'#cb8f54'],
+ quartzspider:['Amethyst Widow','splitter',76,18,73,'#b29aca'],veilbanshee:['Veil Banshee','ranged',66,17,62,'#d1e6df'],
+ frostboar:['Rime Tusk','charge',106,23,84,'#b5dfec'],thornent:['Bramble Ancient','tank',149,24,38,'#889752'],
+ gargoyle:['Winged Gargoyle','ambush',98,22,92,'#9b9a97'],ashcultist:['Ash Hierophant','healer',88,18,54,'#ba8fde'],
+ carrioncrawler:['Crimson Carrion Crawler','bomber',100,27,76,'#c16e56'],voidknight:['Voidblade Knight','charge',152,29,66,'#8e92cf']
+});
+[['gaoler','gargoyle'],['mycocorpse','marshleech','carrioncrawler'],['forgebound','gaoler'],['quartzspider','veilbanshee','ashcultist'],['frostboar','veilbanshee'],['thornent','mycocorpse','quartzspider'],['gargoyle','ashcultist','carrioncrawler'],['voidknight','veilbanshee','quartzspider']].forEach((a,i)=>D.biomes[i].monsters.push(...a));
+const FLOOR_GUARDIANS=['Crypt Gatekeeper','Mirebound Warden','Ashen Forgekeeper','Astral Custodian','Rimebound Sentinel','Thorn Cathedral Keeper','Obsidian Dreadguard','Starless Watchman'];
+// Four different lesser guardian bodies per region, with the original major
+// boss retaining its own design and encounter on every fifth floor.
+const GUARDIAN_FORMS=[
+ ['gaoler','warden','mourn','gargoyle'],['marshleech','bog','mycocorpse','carrioncrawler'],
+ ['forgebound','hammer','sentinel','golem'],['quartzspider','veilbanshee','prism','watcher'],
+ ['frostboar','ice','wraith','crystal'],['thornent','beetle','root','bramble'],
+ ['gargoyle','ashcultist','hound','carrioncrawler'],['voidknight','null','hollow','rift']
 ];

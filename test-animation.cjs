@@ -5,7 +5,7 @@ class Image extends NativeImage{set src(file){super.src=fs.readFileSync(path.joi
 const sandbox=vm.createContext({Image,document:{createElement:()=>createCanvas(1,1)},anim:0,console,Math,Date,Number,Array,Set,Object,String,JSON,Error});
 for(let file of ['data.js','art-atlas.js','art-motion.js','art-renderer.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
 const t=s=>vm.runInContext(s,sandbox),canvas=createCanvas(256,256),ctx=canvas.getContext('2d');sandbox.out=ctx;
-function draw(actor,dir,mode,phase,attackPhase=null){ctx.clearRect(0,0,256,256);assert(t('Art.blit(out,"sprites",'+JSON.stringify(actor+'/'+dir+'/0')+',32,32,192,192,'+JSON.stringify({mode,phase,priority:true,attackPhase})+')'));return Buffer.from(ctx.getImageData(0,0,256,256).data);}
+function draw(actor,dir,mode,phase,attackPhase=null,cast=false){ctx.clearRect(0,0,256,256);assert(t('Art.blit(out,"sprites",'+JSON.stringify(actor+'/'+dir+'/0')+',32,32,192,192,'+JSON.stringify({mode,phase,priority:true,attackPhase,cast})+')'));return Buffer.from(ctx.getImageData(0,0,256,256).data);}
 const hash=a=>crypto.createHash('sha256').update(a).digest('hex');
 function diff(a,b,y0,y1){let n=0;for(let y=y0;y<y1;y++)for(let x=0;x<256;x++){let i=(y*256+x)*4;if(Math.abs(a[i+3]-b[i+3])+Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>40)n++;}return n;}
 (async()=>{await Promise.all(loaded.map(i=>i.decode()));assert(t('Art.animationReady()'));let classes=t('D.classes.map(c=>c.id)'),count=0;
@@ -13,6 +13,7 @@ for(let cls of classes)for(let dir=0;dir<4;dir++){
  let id='hero/'+cls,rest=draw(id,dir,'idle',.05),breath=draw(id,dir,'idle',.25),strideA=draw(id,dir,'walk',.25),strideB=draw(id,dir,'walk',.75),strike=draw(id,dir,'attack',.42),recovery=draw(id,dir,'attack',.97);
  assert(hash(rest)!==hash(breath),id+' idle frozen '+dir);assert(diff(strideA,strideB,132,224)>40,id+' legs frozen '+dir);assert(diff(strike,recovery,35,145)>80,id+' upper body frozen '+dir);assert(diff(strike,rest,35,145)>80,id+' no gesture '+dir);
  for(let pixels of [rest,breath,strideA,strideB,strike,recovery]){let n=0;for(let i=3;i<pixels.length;i+=4)n+=pixels[i]>100;assert(n>500,id+' blank pose '+dir);}
+ if(cls==="wraith"){assert(hash(strideA)!==hash(strideB),"Wraith hovering movement frozen");assert(hash(strike)!==hash(draw(id,dir,'attack',.42,null,true)),"Wraith cast and scythe pose identical");count++;continue;}
  // Ensure real contact and passing artwork differ at the feet, not merely by a screen translation.
  let contactA=draw(id,dir,'walk',0),contactB=draw(id,dir,'walk',.5),passing=draw(id,dir,'walk',.25);
  assert(diff(contactA,passing,147,224)>50,id+' missing passing foot '+dir);
@@ -26,6 +27,8 @@ console.log('PASS '+count+' class/direction combinations: visible idle, separate
 for(let id of ['enemy/wolf','enemy/slime','enemy/wisp','enemy/bone','rare/3','boss/7','pet/raven','pet/fox']){
  for(let mode of ['idle','walk','attack'])assert(hash(draw(id,1,mode,.23))!==hash(draw(id,1,mode,.67)),id+' frozen '+mode);
 }
+for(let id of t('NEW_ENEMY_IDS'))for(let dir of [0,1,2]){let actor='enemy/'+id;for(let mode of ['idle','walk','attack'])assert(hash(draw(actor,dir,mode,.21))!==hash(draw(actor,dir,mode,.68)),actor+' frozen '+mode);}
+console.log('PASS all twelve additional enemy types in three painted directions with animated idle, movement and attacks');
 console.log('PASS creature locomotion, attacks and idle: quadrupeds, humanoids, hovering and winged creatures');
 let st=t('ArtMotion.stats()');assert(st.frames<=st.cap&&st.cells<=60&&st.built>300);console.log('PASS bounded animation cache',st);
 if(process.env.PREVIEW){

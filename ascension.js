@@ -187,6 +187,12 @@ const Ascension=(()=>{
   P('Oath of the Shield',1,'cast','heal',.035,7,'q'),P('Judgment’s Reward',1,'kill','energy',7,5,'marked'),M('Justicar’s Hammer',1,'r',.13),
   R('Divine Aegis',2,'guarded',.13),P('Smite of Conviction',2,'hit','strike',.48,4,'marked',{every:4}),
   P('Radiant Verdict',3,'cast','burst',.58,8,'r',{radius:90,visual:'holy'}),B('Knight of the Dawn',4,S('',0,'trait',.14),R('',0,'guarded',.14)),P('Crown of Judgment',5,'cast','buffDmg',.21,12,'r',{duration:5})
+ ],
+ wraith:[
+  M('Scythe of the Veil',0,'basic',.075),S('Phantom Celerity',0,'speed',.065),M('Soulrend',0,'r',.10),S('Hollow Crown',0,'energy',9),
+  P('Gravewalker',1,'cast','ward',.85,8,'q'),P('Spectral Hunger',1,'kill','energy',5,5),M('Grave Passage Mastery',1,'q',.13),
+  R('Ethereal Form',2,'near',.10),P('Soul Echo',2,'hit','strike',.42,5,'basic',{every:4}),
+  P('Dirge of the Departed',3,'cast','burst',.65,9,'r',{radius:85,visual:'spectral'}),B('Regent of the Veil',4,S('',0,'trait',.16),S('',0,'skill',.08)),P('Deathless Monarch',5,'lethal','lastStand',1,150)
  ]
  };
  function register(p,owner=null,i=0){
@@ -200,7 +206,7 @@ const Ascension=(()=>{
   const card=Object.freeze({id,owner,name:p.name,rarity:p.r,text,effects});catalog.push(card);byId.set(id,card);
  }
  universal.forEach((p,i)=>register(p,null,i));for(let [id,list] of Object.entries(C))list.forEach((p,i)=>register(p,id,i));
- if(universal.length!==84||Object.keys(C).length!==18||Object.values(C).some(c=>c.length!==12)||catalog.length!==300)throw Error('Invalid Ascension catalog size '+universal.length+'/'+catalog.length);
+ if(universal.length!==84||Object.keys(C).length!==19||Object.values(C).some(c=>c.length!==12)||catalog.length!==312)throw Error('Invalid Ascension catalog size '+universal.length+'/'+catalog.length);
  const eligible=(id,level)=>catalog.filter(p=>(!p.owner||p.owner===id)&&tiers[p.rarity].min<=level);
  const fresh=(prestige=0)=>({prestige,seed:Math.floor(Math.random()*4294967296)>>>0,drafts:[]});
  function restore(id,raw,level=1){
@@ -247,7 +253,7 @@ const Ascension=(()=>{
  function effects(id){const h=hero(id),key=h.ascension?.drafts.map(x=>x.choice||'').join('|')||'',hit=ownedCache.get(h);if(hit?.key===key)return hit.effects;const list=owned(id).flatMap(p=>p.effects.map((e,i)=>({...e,key:p.id+':'+i})));ownedCache.set(h,{key,effects:list});return list;}
  function prestige(id){
   if(run||getSavedRun()||mastery(id)<100||pending(id).length)return false;
-  const h=hero(id);h.ascension=fresh((h.ascension?.prestige||0)+1);h.xp=0;h.perks=[0,0,0];if(profile.realm?.talents)delete profile.realm.talents[id];save();return true;
+  const h=hero(id);h.ascension=fresh((h.ascension?.prestige||0)+1);h.xp=0;h.perks=[0,0,0];delete h.masteryReceipt;if(profile.realm?.talents)delete profile.realm.talents[id];save();return true;
  }
  const statCap={damage:.32,health:.36,armor:.44,speed:.18,rate:.22,crit:.12,critPower:.38,leech:.045,energy:30,regen:1.3,energyRegen:3,skill:.30,skillCD:.18,skillCost:.24,dodgeCD:.24,dodgeCost:.28,flask:.12,pet:.34,summonPower:.36,summonLife:.48,range:.25,trait:.30,guard:.35,view:2,healPower:.28,healPenalty:.25};
  function applyStats(id,s){

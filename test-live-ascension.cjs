@@ -1,0 +1,67 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const elements={},storage=new Map(),noop=()=>{};
+const ctx2d=new Proxy({measureText:s=>({width:s.length*7}),createRadialGradient:()=>({addColorStop:noop})},{get:(t,k)=>t[k]||noop});
+function el(id){return elements[id]??= {id,hidden:id==='game'||id==='modal',style:{},classList:{toggle:noop,add:noop,remove:noop},dataset:{},textContent:'',innerHTML:'',querySelector:()=>el(id+'child'),getContext:()=>ctx2d,getBoundingClientRect:()=>({width:800,height:500,left:0,top:0}),addEventListener:noop,hasPointerCapture:()=>false,setPointerCapture:noop,click:noop};}
+const document={body:el('body'),getElementById:el,querySelectorAll:()=>[],addEventListener:noop,createElement:()=>el('created')};
+const window={addEventListener:noop};
+const context=vm.createContext({console,document,window,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:noop,confirm:()=>true,Math,Date,Number,Array,Set,Object,String,JSON,Error,Blob,URL,setTimeout,navigator:{},location:{protocol:'file:',hostname:''}});
+for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,f),'utf8'),context,{filename:f});
+function test(code){return vm.runInContext(code,context)}
+function expect(code,label){assert(test(code),label);console.log('PASS',label);}
+
+// Helpers use actual game actions, not a separate Ascension simulation.
+const t=test;
+const reset=()=>t('run=null;localStorage.removeItem(SKEY);localStorage.removeItem(RKEY);profile=defaultProfile();paused=false;hideModal(true,true)');
+const kill=(kind='normal')=>t(`(()=>{let e=makeEnemy(D.biomes[run.biome].monsters[0],{x:run.player.x+15,y:run.player.y},${kind==='boss'});e.hp=1;e.mod='';if(${kind==='worldboss'}){e.kind='boss';e.worldBoss=true;e.specialId='test-world-boss';}run.enemies=[e];damageEnemy(e,10000,false);return e.hp<=0;})()`);
+reset();
+t('hero("monk").xp=1592;startRun("monk",0,2);run.xp=xpNeed()-1;run.player.hp=70;run.player.invul=0');
+assert(kill());
+expect('hero("monk").xp===1600&&mastery("monk")===5&&run.kills===1&&paused&&ascensionAutomatic&&$("modalBody").innerHTML.includes("Mastery 5 — Choose one")&&run.levelChoices===1&&$("masteryText").textContent.startsWith("Mastery 5")','dungeon kill earns mastery and opens automatic Ascension before simultaneous temporary talent');
+t('let hpAtChoice=run.player.hp,timeAtChoice=run.time;hurt(10000);update(.05)');
+expect('run&&run.player.hp===hpAtChoice&&run.time===timeAtChoice','enemy damage and simulation frozen while Ascension is visible');
+t('let firstOffer=Ascension.pending("monk")[0].offers.slice();takeAscension("monk",firstOffer[0])');
+expect('Ascension.owned("monk").length===1&&paused&&modalLocked&&$("modalBody").innerHTML.includes("Choose a talent")&&run.levelChoices===1','Ascension choice applies immediately and queued temporary choice is shown');
+t('takeTalent(0)');
+expect('!paused&&$("modal").hidden&&run.levelChoices===0','combat resumes only after all required choices are resolved');
+t('finishRun(true)');
+expect('hero("monk").xp===1612&&profile.stats.extracts===1','extraction adds only original floor reward, no double combat XP');
+reset();
+t('hero("cleric").xp=1592;startRun("cleric",0,2,true);let camp=World.camps[0];run.player.x=(camp.x+.5)*T;run.player.y=(camp.y+.5)*T;run.enemies=[]');
+expect('!World.safeAt(run.player.x,run.player.y)','overworld combat fixture outside safe settlement');
+assert(kill());
+expect('run.mode==="world"&&mastery("cleric")===5&&paused&&$("modalBody").innerHTML.includes("Paths of Ascension")','overworld milestone pauses and opens immediately');
+t('let deferred=Ascension.pending("cleric")[0].offers.slice();hideModal();');
+expect('!paused&&Ascension.pending("cleric").length===1','choose later resumes without discarding draft');
+assert(kill());
+expect('!paused&&hero("cleric").xp===1608&&JSON.stringify(Ascension.pending("cleric")[0].offers)===JSON.stringify(deferred)','ordinary further kills do not reopen deferred choice or reroll');
+t('save();let worldSave=localStorage.getItem(RKEY),worldProfile=localStorage.getItem(SKEY);run=null;profile=loadProfile(JSON.parse(worldProfile));resumeRun()');
+expect('paused&&Ascension.pending("cleric").length===1&&JSON.stringify(Ascension.pending("cleric")[0].offers)===JSON.stringify(deferred)&&hero("cleric").xp===1608','resume restores deferred choice with same offers and no duplicate XP');
+t('takeAscension("cleric",deferred[0]);hero("cleric").xp=8092;');
+assert(kill());
+expect('mastery("cleric")===10&&paused&&Ascension.pending("cleric")[0].level===10&&Ascension.pending("cleric")[0].offers.every(k=>!deferred.includes(k))','next milestone triggers fresh nonrepeating offers');
+t('takeAscension("cleric",Ascension.pending("cleric")[0].offers[0]);finishRun(false)');
+expect('hero("cleric").xp===8112&&profile.stats.deaths===1&&Ascension.owned("cleric").length===2','death retains earned permanent choices and pays only final floor bonus');
+reset();
+t('hero("paladin").xp=1532;startRun("paladin",0,2);run.floor=5');
+assert(kill('boss'));
+expect('run.bosses===1&&hero("paladin").xp===1600&&paused&&Ascension.pending("paladin")[0].level===5','guardian gives original 8 kill + 60 boss mastery at defeat');
+t('hideModal();if(run.levelChoices)takeTalent(0);finishRun(true)');
+expect('hero("paladin").xp===1660','guardian bonus cannot pay twice');
+reset();
+t('hero("vanguard").xp=1584;startRun("vanguard",0,2);run.kills=2;delete run.masteryRunId;delete hero("vanguard").masteryReceipt;save();run=null;resumeRun()');
+expect('hero("vanguard").xp===1600&&paused&&Ascension.pending("vanguard").length===1','legacy suspended run migrates uncredited kills at resume');
+t('let receipt=JSON.stringify(hero("vanguard").masteryReceipt),older=decodeRun(JSON.parse(localStorage.getItem(RKEY)));older.kills=1;localStorage.setItem(RKEY,encodeRun(older));profile=loadProfile(JSON.parse(localStorage.getItem(SKEY)));run=null;resumeRun()');
+expect('hero("vanguard").xp===1600&&JSON.stringify(hero("vanguard").masteryReceipt)===receipt','stale run snapshot cannot pay kills again after profile is saved');
+t('hideModal();run.kills=2;creditCombatMastery(run)');
+expect('hero("vanguard").xp===1600','replayed credited kill count still cannot grant XP');
+t('run.kills=3;creditCombatMastery(run)');
+expect('hero("vanguard").xp===1608','new combat beyond high-water mark grants only new XP');
+reset();
+t('hero("monk").xp=1588;startRun("monk",0,2);finishRun(true)');
+expect('run===null&&hero("monk").xp===1600&&ascensionAutomatic&&$("modalBody").innerHTML.includes("Mastery 5 — Choose one")','final floor bonus crossing milestone also directly opens Ascension');
+t('takeAscension("monk",Ascension.pending("monk")[0].offers[0])');
+expect('$("modalBody").innerHTML.includes("SAFE RETURN")&&$("modalBody").innerHTML.includes("Gold banked")&&!ascensionAutomatic','return summary remains accessible after automatic choice');
+reset();
+t('hero("monk").xp=1560;startRun("monk",0,2,true);let q=World.quests.find(q=>q.town==="hearth"&&q.kind!=="delivery"&&(!q.destination||q.destination==="hearth"));profile.world.quests[q.id]={status:"active",progress:q.goal};World.claim(q.id)');
+expect('hero("monk").xp===1600&&paused&&ascensionAutomatic&&$("modalBody").innerHTML.includes("Mastery 5 — Choose one")','quest turn-in opens automatic choice while in world');
+console.log('ALL LIVE ASCENSION TESTS PASSED');

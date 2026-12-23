@@ -136,3 +136,13 @@
 #artStatus{position:absolute;right:10px;top:105px;z-index:3;padding:3px 5px;background:#151a21db;color:#f0d9aa;font:9px system-ui,sans-serif;line-height:12px;border:1px solid #aa93605f;border-radius:3px;pointer-events:none;white-space:nowrap}
 #artStatus[data-state=error]{color:#ffc1ab;background:#492e2aeb}
 @media(max-width:730px){#artStatus{top:83px;font-size:8px}}
+
+/* Permanent mastery is separate from expedition-level XP. Absolute HUD layout remains unchanged. */
+.mastery-bar i{background:linear-gradient(#ad96db,#67469b)}.mastery-bar span{color:#f6e6ff}
+
+/* v5.3: clearly visible, touch-friendly pause affordance below the minimap. */
+#pauseBtn,#quickPause{background:linear-gradient(145deg,#322b23,#171a21);border:1px solid #ddc28b;color:#ffe4ae;font-weight:800;box-shadow:0 2px 8px #000a;text-shadow:0 1px 2px #000;white-space:nowrap}
+#quickPause{position:absolute;right:10px;top:128px;z-index:7;padding:7px 11px;min-height:40px;min-width:76px;border-radius:8px;font-size:13px;pointer-events:auto;touch-action:manipulation}
+@media(max-width:730px){#quickPause{top:105px;right:9px;min-height:42px;font-size:12px}body.game-active #pauseBtn{min-height:29px;padding:4px 6px;color:#ffe4ae}}
+#resetPhrase{display:block;width:100%;padding:12px;margin:12px 0;border:1px solid #a2785b;background:#101217;color:#fde2bb;border-radius:6px;user-select:text;-webkit-user-select:text}
+.reset-warning,#resetError{color:#f1aa97}
