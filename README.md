@@ -1,3 +1,12 @@
+## 7.2 Deepways
+64 persistent caverns, 80 x 48 tiles each, 15 chambers and 27 tunnel segments per cavern. Existing character art unchanged. Back up saves; old positions may relocate.
+
 # Ashen Depths — The World Below (integrated development build 1)
 This is based on v6 Alpha 3, not the standalone v7 prototype. Original combat, inventory, progression, professions, talents, ascension, UI and save keys remain. Surface geography is replaced by 64 isolated cavern instances (32 outposts, 32 hostile caverns), 63 normal links and 8 secret links. Four new classes reuse existing sprite and specialization templates. Cavern images are six recolors of one painting; collision and artwork alignment require live testing. Legacy quests and story text are not fully adapted; some objectives may not work. Old active surface runs relocate to an underground outpost; backup saves before use. Town portal is in the atlas. Use a separate GitHub Pages repository for testing. Original dungeon expeditions remain available.
 Tests: node test-foundation.cjs and node test-underground.cjs. No real browser or iPhone test performed.
+
+## 7.1 Winding Delves
+All 64 underground areas, including Hearthguard Below, use distinct deterministic winding layouts. The same path and chamber geometry generates both collision and the WebP backgrounds. Layouts are seeded by instance index, not rerolled on every visit, to preserve navigation. Existing class art is unchanged. Some tunnel ends are dead ends; only labeled gates (or discovered secrets) lead to another instance. Back up saves before upgrading. Browser gameplay has not been tested. Deploy all files at the repository root; the delve WebP files are required.
+
+## 7.3 Organic caverns
+Replaces the regular grid with scattered chambers, curved variable-width passages, irregular outlines and eight layout/palette profiles. Water, chasms and biome-specific props are not implemented. Artwork is rendered at quarter scale and enlarged by the game. Existing classes and RPG systems unchanged. Back up saves before upgrading.
