@@ -213,8 +213,8 @@ const Ascension=(()=>{
   text=text.replace(/undefined\./g,'active-skill and Ascension healing.');
   const card=Object.freeze({id,owner,name:p.name,rarity:p.r,text,effects});catalog.push(card);byId.set(id,card);
  }
- universal.forEach((p,i)=>register(p,null,i));for(let [id,list] of Object.entries(C))list.forEach((p,i)=>register(p,id,i));
- if(universal.length!==92||Object.keys(C).length!==19||Object.values(C).some(c=>c.length!==12)||catalog.length!==320)throw Error('Invalid Ascension catalog size '+universal.length+'/'+catalog.length);
+ for(let [id,base] of Object.entries({darkelf:'cutpurse',tinkerer:'gunsmith',deepdwarf:'vanguard',psion:'oracle'}))C[id]=C[base];universal.forEach((p,i)=>register(p,null,i));for(let [id,list] of Object.entries(C))list.forEach((p,i)=>register(p,id,i));
+ if(universal.length!==92||Object.keys(C).length!==23||Object.values(C).some(c=>c.length!==12)||catalog.length!==368)throw Error('Invalid Ascension catalog size '+universal.length+'/'+catalog.length);
  const eligible=(id,level)=>catalog.filter(p=>(!p.owner||p.owner===id)&&tiers[p.rarity].min<=level);
  const fresh=(prestige=0)=>({prestige,seed:Math.floor(Math.random()*4294967296)>>>0,drafts:[]});
  function restore(id,raw,level=1){

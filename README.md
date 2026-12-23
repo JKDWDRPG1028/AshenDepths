@@ -1,3 +1,3 @@
-Ashen Depths v7 expanded prototype
-
-Extract all files into a separate GitHub Pages repository. Open index.html via the published site. New save namespace; no import from v6. 48 linked instances, six depth bands, six safe outposts, six discoverable shortcut links. Artwork uses six color treatments of one original map; collision layout is shared. Combat and equipment remain simplified. No live browser or phone testing performed.
+# Ashen Depths — The World Below (integrated development build 1)
+This is based on v6 Alpha 3, not the standalone v7 prototype. Original combat, inventory, progression, professions, talents, ascension, UI and save keys remain. Surface geography is replaced by 64 isolated cavern instances (32 outposts, 32 hostile caverns), 63 normal links and 8 secret links. Four new classes reuse existing sprite and specialization templates. Cavern images are six recolors of one painting; collision and artwork alignment require live testing. Legacy quests and story text are not fully adapted; some objectives may not work. Old active surface runs relocate to an underground outpost; backup saves before use. Town portal is in the atlas. Use a separate GitHub Pages repository for testing. Original dungeon expeditions remain available.
+Tests: node test-foundation.cjs and node test-underground.cjs. No real browser or iPhone test performed.

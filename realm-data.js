@@ -68,6 +68,10 @@ const RD={
 const scarcity=[[90,1],[9,1],[.85,5],[.10,13],[.022,23],[.006,34],[.0019,46],[.0012,58],[.00075,72],[.00045,88],[.00027,105],[.00016,125],[.00009,150],[.00005,180]];
 D.rarities.forEach((r,i)=>{r[3]=scarcity[i][0];r[4]=scarcity[i][1];});
 D.difficulties.forEach((d,i)=>Object.assign(d,{hp:[1.48,1.95,2.47,3.15][i],dmg:[1.38,1.72,2.16,2.72][i],speed:[1.12,1.18,1.25,1.31][i],luck:[0,.06,.12,.20][i]}));
+RD.classTraits["darkelf"]={...RD.classTraits["cutpurse"],set:"Dark Elf Bladesman Regalia"};
+RD.classTraits["tinkerer"]={...RD.classTraits["gunsmith"],set:"Gnome Tinkerer Regalia"};
+RD.classTraits["deepdwarf"]={...RD.classTraits["vanguard"],set:"Deep Dwarf Miner Regalia"};
+RD.classTraits["psion"]={...RD.classTraits["oracle"],set:"Cerebral Devourer Regalia"};
 for(const c of D.classes){let t=RD.classTraits[c.id];c.trait=t.name;c.traitDesc=t.desc;}
 // Separate talent points from the existing three mastery paths; unlock by mastery level.
 function freshRealm(){return {rep:{lantern:0,forge:0,veil:0,wild:0},prof:{mining:0,herbalism:0,fishing:0,smithing:0},materials:{ore:0,herbs:0,fish:0,alloy:0,sigil:0,star:0},mounts:[],mount:'',nodes:{},secrets:[],bosses:{},rares:{},events:{},chain:0,chainActive:false,talents:{},cartStock:{},setsFound:[],schema:1};}

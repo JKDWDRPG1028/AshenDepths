@@ -126,3 +126,8 @@ const GUARDIAN_FORMS=[
  ['frostboar','ice','wraith','crystal'],['thornent','beetle','root','bramble'],
  ['gargoyle','ashcultist','hound','carrioncrawler'],['voidknight','null','hollow','rift']
 ];
+
+D.classes.push({...D.classes.find(c=>c.id==="cutpurse"),id:"darkelf",name:"Dark Elf Bladesman",desc:"Underground specialist: Dark Elf Bladesman",q:["Shadow Volley","fan",16,5,"Underground combat technique."],r:["Night Step","blink",24,9,"Signature cavern ability."]});
+D.classes.push({...D.classes.find(c=>c.id==="gunsmith"),id:"tinkerer",name:"Gnome Tinkerer",desc:"Underground specialist: Gnome Tinkerer",q:["Clockwork Mine","mine",16,5,"Underground combat technique."],r:["Arc Burst","chain",24,9,"Signature cavern ability."]});
+D.classes.push({...D.classes.find(c=>c.id==="vanguard"),id:"deepdwarf",name:"Deep Dwarf Miner",desc:"Underground specialist: Deep Dwarf Miner",q:["Stonebreaker","slam",16,5,"Underground combat technique."],r:["Granite Guard","guard",24,9,"Signature cavern ability."]});
+D.classes.push({...D.classes.find(c=>c.id==="oracle"),id:"psion",name:"Cerebral Devourer",desc:"Underground specialist: Cerebral Devourer",q:["Mind Lance","pierce",16,5,"Underground combat technique."],r:["Psychic Ring","nova",24,9,"Signature cavern ability."]});for(let [id,base] of Object.entries({darkelf:'cutpurse',tinkerer:'gunsmith',deepdwarf:'vanguard',psion:'oracle'}))D.paths[id]=D.paths[base].map(x=>x.slice());

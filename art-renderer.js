@@ -78,7 +78,7 @@ const Art=(()=>{
  }
  function blit(context,type,key,x,y,w,h,pose=null){
   if(type==='sprites'){
-   const [kind,id,dir,frame]=key.split('/');
+   let [kind,id,dir,frame]=key.split('/');if(kind==='hero'&&({darkelf:'cutpurse',tinkerer:'gunsmith',deepdwarf:'vanguard',psion:'oracle'})[id]){id=({darkelf:'cutpurse',tinkerer:'gunsmith',deepdwarf:'vanguard',psion:'oracle'})[id];key=[kind,id,dir,frame].join('/');}
    if(kind==='hero'&&id==='wraith'&&extension(context,id,dir,frame,x,y,w,h,pose,true))return true;
    if(kind==='enemy'&&NEW_ENEMY_IDS.includes(id)&&extension(context,id,dir,frame,x,y,w,h,pose))return true;
    if(kind==='hero'&&painted(context,'heroes',D.classes.findIndex(c=>c.id===id),dir,frame,x,y,w,h,pose))return true;
