@@ -78,7 +78,20 @@ const Art=(()=>{
  }
  function blit(context,type,key,x,y,w,h,pose=null){
   if(type==='sprites'){
-   let [kind,id,dir,frame]=key.split('/');if(kind==='hero'&&['darkelf','tinkerer','deepdwarf','psion'].includes(id)){let name='hero-'+id;if(!sources[name])sources[name]=[name+'.webp',192,4];let im=ensureImage(name);if(im?.complete&&im.naturalWidth){let d=Number(dir)||0,f=d===2?2:d===3?3:d===1?1:0;context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.translate(x+w/2,y+h*.85);let bob=pose?.mode==='walk'?Math.sin(anim*12)*1.2:0;context.drawImage(im,f*192,0,192,192,-w/2,-h*.85+bob,w,h);context.restore();return true;}}
+   let [kind,id,dir,frame]=key.split('/');
+   if(kind==='hero'&&['darkelf','tinkerer','deepdwarf','psion'].includes(id)){
+    const name='hero-'+id;if(!sources[name])sources[name]=[name+'.webp',192,4];const im=ensureImage(name);
+    if(im?.complete&&im.naturalWidth){
+     const d=Number(dir)||0,f=d===2?2:d===3?3:d===1?1:0;
+     const mode=pose?.mode??(Number(frame)===3?'attack':Number(frame)>0?'walk':'idle');
+     const phase=pose?.phase??(mode==='walk'?anim*2.6:mode==='attack'?.45:anim/2.05);
+     const drawn=typeof ArtMotion!=='undefined'?ArtMotion.frame(name,im,4,f,96,{mode,phase,form:'human',style:id==='psion'?'cast':id==='darkelf'?'thrust':'heavy',dir:d,weaponSide:d===3?-1:1,priority:true,attackPhase:pose?.attackPhase}):null;
+     context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.translate(x+w/2,y+h*.85);
+     if(drawn)context.drawImage(drawn.canvas,-w*(96+drawn.pad)/192,-h*(.85+drawn.pad/192),w*drawn.span/192,h*drawn.span/192);
+     else context.drawImage(im,f*192,0,192,192,-w/2,-h*.85,w,h);
+     context.restore();return true;
+    }
+   }
    if(kind==='hero'&&id==='wraith'&&extension(context,id,dir,frame,x,y,w,h,pose,true))return true;
    if(kind==='enemy'&&NEW_ENEMY_IDS.includes(id)&&extension(context,id,dir,frame,x,y,w,h,pose))return true;
    if(kind==='hero'&&painted(context,'heroes',D.classes.findIndex(c=>c.id===id),dir,frame,x,y,w,h,pose))return true;

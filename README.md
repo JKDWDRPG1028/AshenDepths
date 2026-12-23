@@ -1,3 +1,6 @@
+# v7.6 Living Heroes
+Four new heroes now use the existing distance-driven mesh animation instead of static bobbing. Procedural articulation only; dedicated painted gait frames and live visual verification remain outstanding. See PROJECT_REQUIREMENTS.md.
+
 # v7.5 Painted Heroes
 Four independent directional paintings per underground class; south/east/north/west. Existing movement bob, no new attack frames. Update over v7.4.
 

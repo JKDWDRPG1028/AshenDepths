@@ -1,0 +1,8 @@
+# Ashen Depths — permanent regression checklist
+- Preserve all 23 classes, original RPG mechanics, talent trees, ascension, equipment, crafting, professions and dungeon expeditions.
+- Preserve 64 underground caverns, four connected starting exits, hidden passages, traps, outposts and exact portal return.
+- Use consistent realistic painted dark fantasy art; unique portraits and four independent directions for the four underground classes.
+- All grounded heroes must visibly articulate their legs while walking, with distance-driven gait, stable ground anchor and correct facing. No whole-sprite bobbing as a substitute. Idle and attack must remain distinct. Test every class in all four directions; inspect live gameplay before claiming visual verification.
+- Preserve collision/art agreement, structural depth layering, mobile performance and existing saves.
+- Deliver update-only ZIP against the previous release; version cache and rebuild bundled HTML. Report untested items explicitly.
+- Current limitation: new heroes use procedural mesh articulation, not separately painted contact/passing frames; robes and overlapping side-view legs may need dedicated paintings.
