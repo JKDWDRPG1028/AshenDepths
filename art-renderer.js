@@ -259,7 +259,7 @@ const Art=(()=>{
   for(let a of r.allies)if(on(a.x,a.y)){let {dir,frame,pose}=passiveFacing(a,a.x,a.y,p.x,p.y);ctx.globalAlpha=.77;blit(ctx,'sprites','enemy/wisp/'+dir+'/'+frame,a.x-14,a.y-24,28,28,pose);ctx.globalAlpha=1;}
   if(overworld){
    let oi=0,actors=[...entities.map(a=>({...a,depth:a.e.y})),...surfaceActors].sort((a,b)=>a.depth-b.depth);
-   function drawLandscape(d){if(d.paintedPatch){World.drawScenery(ctx,d);return;}let depth=RealmVisual.depthY(d),overhang=d.building?Math.max(d.size,158):d.size;let hiddenBy=Math.abs(d.x-p.x)<overhang*.46&&p.y<depth&&p.y>depth-overhang*1.14;ctx.globalAlpha=hiddenBy?.58:1;World.drawScenery(ctx,d);ctx.globalAlpha=1;}
+   function drawLandscape(d){if(d.paintedPatch){let [l,t,r,b]=d.bounds;let obscures=entities.some(({e,player})=>{let size=actorSize(e,player);return e.y<d.depth&&e.y>=t&&e.y-size*.85<b&&e.x+size*.3>l&&e.x-size*.3<r;});ctx.save();ctx.globalAlpha=obscures?.38:1;World.drawScenery(ctx,d);ctx.restore();return;}let depth=RealmVisual.depthY(d),overhang=d.building?Math.max(d.size,158):d.size;let hiddenBy=Math.abs(d.x-p.x)<overhang*.46&&p.y<depth&&p.y>depth-overhang*1.14;ctx.globalAlpha=hiddenBy?.58:1;World.drawScenery(ctx,d);ctx.globalAlpha=1;}
    for(let a of actors){while(oi<landscape.length&&RealmVisual.depthY(landscape[oi])<=a.depth)drawLandscape(landscape[oi++]);if(a.o)World.drawObject(ctx,a.o,blit);else sprite(a.e,a.player);}
    while(oi<landscape.length)drawLandscape(landscape[oi++]);
   }else for(let {e,player} of entities)sprite(e,player);

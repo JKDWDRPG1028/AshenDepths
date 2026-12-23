@@ -1,12 +1,23 @@
-# Ashen Depths — v5.5.0: The Painted Vale
+# v5.7.0 — World Streaming
+
+Painted illustrations decode near the viewport and release distant image references and feather canvases. Artwork remains embedded for offline compatibility; global collision and map data remain continuous. No new painted geography in this release.
+
+# Ashen Depths — v5.6.0: The Connected Realm
 
 An original solo top-down action roguelite and open-world fantasy RPG for static GitHub Pages. No runtime dependencies, server, accounts, or external asset requests. All game art, maps, names, quests and characters are original.
 
 ## Install or upgrade
 1. Export a backup from the game's settings before replacing files.
 2. Extract the full release for a new repository, or the two-file update-only ZIP over **v5.0.1, v5.1, v5.1.1 or v5.2**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain all existing assets. Every file is at the root (no subfolders). The test-*.cjs files, build-landscape-materials.cjs and build_*.py art generator scripts are optional for hosting.
-3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.5.0 footer or in-game art status confirms the new version. The service worker refreshes its cache.
+3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.6.0 footer or in-game art status confirms the new version. The service worker refreshes its cache.
 4. Keep the same site URL and browser to preserve local progress. Existing equipment and profile progress are retained. A suspended dungeon retains its existing map, position and rewards; an ordinary legacy floor gains its missing guardian on resume. Earlier surface saves relocate to the last known settlement on the remade continent. Returning from a suspended world-linked dungeon brings you to the relocated entrance. Equipment, inventory, currency, discovered settlements, quest progress and other persistent realm systems are retained. Dropped surface loot is moved to the relocation point or entrance; active enemies respawn. Surface exploration fog is recomputed around previously discovered settlements (the old terrain no longer exists). Back up regularly.
+
+## v5.6.0 — The Connected Realm (foundation)
+
+- Stable logical zone identifiers for painted districts and 32×32-tile wilderness sectors; crossing boundaries updates the active zone without teleporting or altering global coordinates. Existing terrain chunk streaming remains in place. This is not yet a separate-map loader.
+- Living camp groups suspend together outside the active radius and restore when approached, retaining health and surviving members across travel, saves and dungeon visits. Other roaming enemies retain their existing respawn behavior.
+- Painted occluders become translucent when overlapping a character behind them; normal depth ordering remains intact. Physical-device visual testing is pending.
+- Existing save keys, world geometry and art retained. No new painted wilderness in this release.
 
 ## v5.5.0 — The Painted Vale
 
@@ -177,3 +188,12 @@ Eighteen classes including Monkey-Fist Monk, Cleric and Paladin, 100 mastery lev
 
 ## Validation
 Run Node.js: `node test-smoke.cjs`, `node test-render-input.cjs`, `node test-world.cjs`, and `node test-realm.cjs`. Also run node test-animation.cjs for checks of 72 class-direction combinations, idle breathing, gait, attacks, creature motion and bounded caches. Rendering tests require `@napi-rs/canvas` installed in the test environment (not needed to play). They validate 100 procedural floors, all 36 class skills, new Cleric and Paladin combat mechanics, actual canvas rendering, input, reachable world objectives, rarity gates, compact saves, migration from original-sized v3 surface/dungeon saves, and expansion systems. Automated testing is not a full playthrough or a substitute for testing performance on the target phone/browser. The graphics are original lightweight 2D painted sprite artwork and texture-mesh animation, not AAA 3D. No multiplayer, cloud save synchronization, or explorable building interiors. Long-session difficulty and economy may need further tuning from playtesting. 
+
+## v5.8.0 — The Wildlands
+Adds Old Granary Wildlands, a 32×32-tile painted wilderness around the existing Old Granary camp (81,382). Original generated illustration and matching paths, clearings, ruined walls, tree occlusion, four exits and hostile-zone identity. Artwork is embedded and uses v5.7 streaming. Global terrain and save coordinates remain unchanged in format; this is not yet a separately loaded collision-map instance. Artwork is a procedural first pass, not final hand-painted art. Device rendering requires playtesting. Rebuild illustration with `python build-wildlands.py` (Pillow); layout is included in painted-realm.js. Run `node test-wildlands.cjs` for navigation checks.
+
+## v5.9.0 — Living Wilderness preview
+Three contiguous 32×32 painted wilderness sections, using existing detailed scenery and material atlases. Shared east-west exits and continuous camera. Global world data remains unchanged in architecture; independent instances and 256×256 region remain future work.
+
+## v5.9.1
+Exterior road connectors and river crossing repair; no map expansion. Mobile visual verification pending.
