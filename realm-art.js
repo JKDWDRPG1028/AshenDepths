@@ -1,8 +1,9 @@
 'use strict';
 // Cached atlas rendering and atmosphere. All original art bundled with the game.
 const RealmVisual=(()=>{
- const imgs={},files={tiles:'realm-terrain.png',props:'realm-landscape.png',creatures:'realm-creatures.png',buildings:'landscape-buildings.webp',details:'landscape-details.webp',dungeon:'landscape-dungeon.webp'};function ensure(k){if(!imgs[k]&&files[k]&&typeof Image!=='undefined'){let i=new Image();i.src=files[k];imgs[k]=i;}return imgs[k];}ensure('tiles');ensure('props');ensure('buildings');ensure('details');ensure('dungeon');
- function ready(){return ['tiles','props','buildings','details','dungeon'].every(k=>imgs[k]?.complete&&imgs[k].naturalWidth>0);}
+ const imgs={},files={tiles:'realm-terrain.png',props:'realm-landscape.png',creatures:'realm-creatures.png',buildings:'landscape-buildings.webp',details:'landscape-details.webp',dungeon:'landscape-dungeon.webp'};function ensure(k){if(!imgs[k]&&files[k]&&typeof Image!=='undefined'){let i=new Image();i.src=(typeof ASHEN_EMBEDDED_ART!=="undefined"&&ASHEN_EMBEDDED_ART[files[k]])||files[k];imgs[k]=i;}return imgs[k];}ensure('tiles');ensure('props');ensure('buildings');ensure('details');ensure('dungeon');
+ function ready(){return ['tiles','buildings','details','dungeon'].every(k=>imgs[k]?.complete&&imgs[k].naturalWidth>0);}
+ function illustratedStatus(){let required=['tiles','buildings','details','dungeon'];return ready()?'ready':required.some(k=>imgs[k]?.complete&&!imgs[k].naturalWidth)?'error':'loading';}
  function draw(c,type,key,x,y,w,h=w){let im=ensure(type),idx=REALM_ART[type][key];if(!im||!im.complete||!im.naturalWidth||idx===undefined)return false;let cell=type==='tiles'?32:128,cols=type==='tiles'?16:8;c.drawImage(im,idx%cols*cell,Math.floor(idx/cols)*cell,cell,cell,Math.round(x),Math.round(y),Math.round(w),Math.round(h));return true;}
  function tile(c,b,k,v,x,y,w){return draw(c,'tiles',b+'/'+k+'/'+(v%4),x,y,w);}
  // Source coordinates describe tightly packed original art. No game-state geometry is changed.
@@ -159,5 +160,5 @@ const RealmVisual=(()=>{
   for(let y=3;y<WH-3;y+=10)for(let x=3;x<WW-3;x+=10){let k=g.terrain[y*WW+x],xx=x*sc,yy=y*sc;if(k===3){c.strokeStyle='#d1c7b276';c.beginPath();c.moveTo(xx-4,yy+2);c.lineTo(xx,yy-4);c.lineTo(xx+4,yy+2);c.stroke();}else if(k===12){c.fillStyle='#263f3055';c.beginPath();c.moveTo(xx,yy-3);c.lineTo(xx+3,yy+3);c.lineTo(xx-3,yy+3);c.closePath();c.fill();}}
   c.fillStyle='#1d2025dd';c.fillRect(8,8,66,27);c.fillStyle='#eed5a0';c.font='bold 9px system-ui';c.textAlign='center';c.fillText('EMBERREACH',41,19);c.font='8px system-ui';c.fillText('N ↑',41,30);c.restore();
  }
- return {ready,tile,edge,surfaceTile,drawChunk,prop,painted,scenery,shadowScenery,depthY,creature,object,mount,atmosphere,dungeonDetails,dungeonProp,dungeonObject,atlasBitmap,cartography,mapOrnament};
+ return {ready,illustratedStatus,tile,edge,surfaceTile,drawChunk,prop,painted,scenery,shadowScenery,depthY,creature,object,mount,atmosphere,dungeonDetails,dungeonProp,dungeonObject,atlasBitmap,cartography,mapOrnament};
 })();

@@ -1,12 +1,21 @@
-# Ashen Depths — v5.1: The Painted Realm
+# Ashen Depths — v5.1.1: The Painted Realm
 
 An original solo top-down action roguelite and open-world fantasy RPG for static GitHub Pages. No runtime dependencies, server, accounts, or external asset requests. All game art, maps, names, quests and characters are original.
 
 ## Install or upgrade
 1. Export a backup from the game's settings before replacing files.
-2. Extract the full release for a new repository, or the update-only ZIP over **v5.0.1**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v5.0.1 assets. Every file is at the root (no subfolders). The test-*.cjs files, build-landscape-materials.cjs and build_*.py art generator scripts are optional for hosting.
-3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.1 footer confirms the new version. The service worker refreshes its cache.
+2. Extract the full release for a new repository, or the two-file update-only ZIP over **v5.0.1 or v5.1**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain all existing assets. Every file is at the root (no subfolders). The test-*.cjs files, build-landscape-materials.cjs and build_*.py art generator scripts are optional for hosting.
+3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.1.1 footer or in-game art status confirms the new version. The service worker refreshes its cache.
 4. Keep the same site URL and browser to preserve local progress. Existing equipment and profile progress are retained. A suspended dungeon retains its existing floor. Earlier surface saves relocate to the last known settlement on the remade continent. Returning from a suspended world-linked dungeon brings you to the relocated entrance. Equipment, inventory, currency, discovered settlements, quest progress and other persistent realm systems are retained. Dropped surface loot is moved to the relocation point or entrance; active enemies respawn. Surface exploration fog is recomputed around previously discovered settlements (the old terrain no longer exists). Back up regularly.
+
+## v5.1.1 — Reliable art delivery
+
+- A fresh session at the deployed GitHub Pages URL displayed the new v5.1 scenery, while a phone screenshot still displayed older surroundings. Stale or mixed cached runtime files are therefore the likely explanation; the phone cache could not be inspected directly.
+- index.html is now a standalone shell with all JavaScript, CSS and five new environment atlases (terrain, dungeon tile art, illustrated buildings, details and dungeon props) embedded. Existing character/monster artwork is still loaded from the unchanged original image files. **For an existing v5.0.1/v5.1 installation, only replace index.html and sw.js, and retain all existing files.** No asset directories, extra downloads or new separate images required.
+- Version-specific service worker verifies the new shell, uses fresh navigation requests, retains verified shell for offline play, and removes only this game's obsolete cache entries without touching localStorage. The new gameplay badge shows v5.1.1 and Art ready, Loading art, or Art load error. Settings contains Reload latest artwork (keep save).
+- Export a save backup before updating. After Pages deploys, close and reopen the game or visit the same website with ?v=5.1.1 appended. Do not clear Safari website data: this can delete saved heroes and items. Installed home-screen apps may maintain separate storage from Safari.
+- Source maintenance: edit the individual JS/CSS and artwork files in this full release, then run node build-bundle.cjs before deployment to regenerate the combined index.html. Update the version marker and service worker together for future releases.
+- Automated tests: native Canvas render using the embedded shell with the v5.0.1 asset directory, Lantern Keep and dungeon rendering, save round-trip, mobile flicker regression, smoke suite and mocked service-worker upgrade/offline behavior. A physical iPhone/Safari test of the new build and actual GitHub deployment of v5.1.1 are still pending.
 
 ## v5.1 — The Painted Realm
 

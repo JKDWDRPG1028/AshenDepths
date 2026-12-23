@@ -2,7 +2,7 @@
 // Original sprite renderer. Every atlas is bundled locally; no external requests.
 const Art=(()=>{
  const sources={sprites:['art-characters.png',48,16],tiles:['art-tiles.png',32,16],props:['art-props.png',48,8],heroes:['dark-heroes.webp',192,6],bestiary:['dark-bestiary.webp',192,10],heroesEast:['dark-heroes-east.webp',192,6],heroesNorth:['dark-heroes-north.webp',192,6],bestiaryEast:['dark-bestiary-east.webp',192,10],bestiaryNorth:['dark-bestiary-north.webp',192,10],actionSouth:['dark-actions-south.webp',192,6],actionEast:['dark-actions-east.webp',192,6],actionNorth:['dark-actions-north.webp',192,6],gaitSouth:['dark-gait-south.webp',144,6],gaitEast:['dark-gait-east.webp',144,6],gaitNorth:['dark-gait-north.webp',144,6]};
- const images={};function ensureImage(key){if(!images[key]&&sources[key]&&typeof Image!=='undefined'){let i=new Image();i.src=sources[key][0];images[key]=i;}return images[key];}
+ const images={};function ensureImage(key){if(!images[key]&&sources[key]&&typeof Image!=='undefined'){let i=new Image();i.src=(typeof ASHEN_EMBEDDED_ART!=="undefined"&&ASHEN_EMBEDDED_ART[sources[key][0]])||sources[key][0];images[key]=i;}return images[key];}
  // Legacy pixel sprites are retained as a fallback, but normally never decoded.
  for(let key of Object.keys(sources))if(key!=='sprites')ensureImage(key);
  const state={map:null,biome:-1,background:null,light:null,torches:[],motion:new Map(),passive:new Map(),allies:new WeakMap(),faceAction:null,sparks:[],remnants:[],lastTime:0,lastRun:null,minimapTime:-1};
