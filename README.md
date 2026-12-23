@@ -1,3 +1,6 @@
+# v7.5 Painted Heroes
+Four independent directional paintings per underground class; south/east/north/west. Existing movement bob, no new attack frames. Update over v7.4.
+
 ## 7.2 Deepways
 64 persistent caverns, 80 x 48 tiles each, 15 chambers and 27 tunnel segments per cavern. Existing character art unchanged. Back up saves; old positions may relocate.
 
