@@ -5,7 +5,7 @@ function el(id){return elements[id]??= {id,hidden:id==='game'||id==='modal',styl
 const document={body:el('body'),getElementById:el,querySelectorAll:()=>[],addEventListener:noop,createElement:()=>el('created')};
 const window={addEventListener:noop};
 const context=vm.createContext({console,document,window,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:noop,confirm:()=>true,Math,Date,Number,Array,Set,Object,String,JSON,Error,Blob,URL,setTimeout,navigator:{},location:{protocol:'file:',hostname:''}});
-for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,f),'utf8'),context,{filename:f});
+for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','painted-realm.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,f),'utf8'),context,{filename:f});
 function test(code){return vm.runInContext(code,context)}
 function expect(code,label){assert(test(code),label);console.log('PASS',label);}
 expect('D.classes.length===19&&Object.keys(D.enemies).length===63&&NEW_ENEMY_IDS.every(id=>D.biomes.some(b=>b.monsters.includes(id)))','19 classes, 63 enemies, all 12 new enemies in region pools');
@@ -23,7 +23,7 @@ expect('run.floor===1&&!run.bossDead','Stairs are blocked even with enough kills
 test('let lesser=run.enemies.find(e=>e.minorGuardian);let prevUnlock=profile.unlocked,prevMastery=hero("wraith").xp;damageEnemy(lesser,1e7,false);while(run.levelChoices)takeTalent(0)');
 expect('run.bossDead&&run.minorGuardians===1&&profile.unlocked===prevUnlock&&hero("wraith").xp===prevMastery+28','Minor guardian yields 8 kill + 20 bonus XP without premature region unlock');
 test('run.floor=2;generateFloor();run.enemies=run.enemies.filter(e=>e.kind!=="boss");delete run.guardianRules;run.bossFloor=false;run.bossDead=true;save();run=null;resumeRun()');
-expect('run.enemies.filter(e=>e.kind==="boss").length===1&&!run.bossDead&&run.guardianRules===2','Old suspended dungeon gains one guardian without regenerating floor');
+expect('run.enemies.filter(e=>e.kind==="boss").length===1&&!run.bossDead&&run.guardianRules===3','Old suspended dungeon gains one guardian without regenerating floor');
 test('save();run=null;resumeRun()');
 expect('run.enemies.filter(e=>e.kind==="boss").length===1','Resuming again does not duplicate guardian');
 test('run.floor=1;run.stats.gold=0;run.difficulty=1;let victim=makeEnemy("rat",{x:run.player.x,y:run.player.y});victim.hp=1;run.enemies=[victim];run.objects=[];damageEnemy(victim,100,false)');

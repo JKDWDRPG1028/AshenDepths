@@ -13,7 +13,7 @@ const loaded=[];class Image extends NativeImage{set src(v){super.src=fs.readFile
 const document={body:el('body'),getElementById:el,querySelectorAll:(selector)=>selector==='[data-action]'?actionButtons.map(([a,id])=>{const b=el(id);b.dataset.action=a;return b;}):[],addEventListener:noop,createElement:t=>t==='canvas'?createCanvas(1,1):el('created')};
 const window={addEventListener:(k,f)=>{eventMap['window:'+k]=f},getSelection:()=>({removeAllRanges:noop})};
 const context=vm.createContext({console,document,window,Image,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:noop,confirm:()=>true,Math,Date,Number,Array,Set,Object,String,JSON,Error,Blob,URL,setTimeout,navigator:{},location:{protocol:'file:',hostname:''}});
-for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
+for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','painted-realm.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
 const t=s=>vm.runInContext(s,context);
 (async()=>{await Promise.all(loaded.map(i=>i.decode()));
 assert(t('Art.ready()'),'Atlas failed to load');
@@ -32,11 +32,11 @@ t('World.accept("lantern-hunt");hideModal();World.accept("lantern-survey");hideM
 check('profile.world.quests["lantern-hunt"].status==="active"','Accept local quest');
 t('let l=World.landmarks[0];run.player.x=(l.x+.5)*T;run.player.y=(l.y+.5)*T;World.interact();hideModal()');
 check('profile.world.landmarks.includes("landmark-0")&&profile.world.quests["lantern-survey"].progress===1','Inspect landmark and update survey quest');
-t('let c=World.camps[0];run.player.x=(c.x+.5)*T;run.player.y=(c.y+.5)*T;cam.x=run.player.x;cam.y=run.player.y;World.tick(.3);update(.016);draw()');
-check('run.enemies.some(e=>e.camp==="camp-0-0")&&run.enemies.length<=32','Local camp streaming');
+t('let c=World.questTargets(World.quests.find(q=>q.id==="lantern-hunt"))[0];run.player.x=(c.x+.5)*T;run.player.y=(c.y+.5)*T;cam.x=run.player.x;cam.y=run.player.y;World.tick(.3);update(.016);draw()');
+check('run.enemies.some(e=>e.camp===c.id)&&run.enemies.length<=32','Local camp streaming');
 fs.writeFileSync('/tmp/ashen-world-wilderness.png',elements.world.toBuffer('image/png'));
-t('for(let j=0;j<4;j++){let es=run.enemies.filter(e=>e.camp==="camp-0-0"&&e.hp>0);for(let e of es){damageEnemy(e,e.hp*10,false);}}while(run.levelChoices)takeTalent(0);');
-check('profile.world.camps["camp-0-0"]>0&&profile.world.quests["lantern-hunt"].progress>0','Camp clear and hunt progress');
+t('for(let j=0;j<4;j++){let es=run.enemies.filter(e=>e.camp===c.id&&e.hp>0);for(let e of es){damageEnemy(e,e.hp*10,false);}}while(run.levelChoices)takeTalent(0);');
+check('profile.world.camps[c.id]>0&&profile.world.quests["lantern-hunt"].progress>0','Camp clear and hunt progress');
 t('let home=World.towns[0];run.player.x=(home.x+.5)*T;run.player.y=(home.y+.5)*T;World.claim("lantern-survey");hideModal()');
 check('profile.world.quests["lantern-survey"].status==="claimed"','Turn in completed quest');
 t('profile.gold=500;World.shopModal("lantern");let p=run.shopStock.lantern.items[0];World.buy("lantern",p.id);hideModal()');

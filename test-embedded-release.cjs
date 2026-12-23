@@ -15,7 +15,7 @@ const window={devicePixelRatio:2,addEventListener:(k,f)=>{eventMap['window:'+k]=
 const context=vm.createContext({matchMedia:()=>({matches:true}),console,document,window,Image,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:noop,confirm:()=>true,Math,Date,Number,Array,Set,Object,String,JSON,Error,Blob,URL,setTimeout,navigator:{},location:{protocol:'file:',hostname:''}});
 // Boot the complete index.html code while every other on-disk file is from v5.0.1.
 const bundle=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
-assert(bundle.includes('data-ashen-build="5.3.0"')&&!/<script src=/.test(bundle));
+assert(bundle.includes('data-ashen-build="5.5.0"')&&!/<script src=/.test(bundle));
 for(const m of bundle.matchAll(/<script data-source="([^"]+)">([\s\S]*?)<\/script>/g)){
  vm.runInContext(m[2],context,{filename:m[1]});
 }
@@ -24,8 +24,8 @@ const t=s=>vm.runInContext(s,context);
 
 (async()=>{
  await Promise.all(loaded.map(i=>i.decode()));
- assert(t('Art.ready()&&RealmVisual.ready()&&RealmVisual.illustratedStatus()==="ready"'),'Embedded atlas failed');
- assert(!requested.some(n=>/^(landscape-.*\.webp|realm-terrain.png|art-tiles.png)$/.test(n)),'Still requested external new art');
+ assert(t('Art.ready()&&PaintedRealm.ready()&&RealmVisual.ready()&&RealmVisual.illustratedStatus()==="ready"'),'Embedded atlas failed');
+ assert(!requested.some(n=>/^(landscape-.*\.webp|embereach-.*\.webp|painted-.*\.webp|realm-terrain.png|art-tiles.png)$/.test(n)),'Still requested external new art');
  // Seed a genuinely old release save through the same supported encode/decode path.
  t('profile.world.lastTown="lantern";startRun("monk",0,2,true);run.gold=119;run.embers=3;run.player.hp=97;paused=true;draw();save()');
  let prior=t('JSON.stringify({hero:run.hero,x:run.player.x,y:run.player.y,gold:run.gold,embers:run.embers,hp:run.player.hp})');

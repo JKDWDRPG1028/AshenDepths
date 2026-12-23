@@ -15,7 +15,7 @@ const window={devicePixelRatio:3,addEventListener:(k,f)=>{eventMap['window:'+k]=
 let observerCallback;class ResizeObserver{constructor(cb){observerCallback=cb;}observe(){}}
 const matchMedia=()=>({matches:true});
 const context=vm.createContext({console,document,window,Image,ResizeObserver,matchMedia,TextDecoder,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:noop,confirm:()=>true,Math,Date,Number,Array,Set,Object,String,JSON,Error,Blob,URL,setTimeout,navigator:{},location:{protocol:'file:',hostname:''}});
-for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
+for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','painted-realm.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
 const t=s=>vm.runInContext(s,context);
 
 (async()=>{await Promise.all(loaded.map(i=>i.decode()));

@@ -13,7 +13,7 @@ const loaded=[];class Image extends NativeImage{set src(v){super.src=fs.readFile
 const document={body:el('body'),getElementById:el,querySelectorAll:(selector)=>selector==='[data-action]'?actionButtons.map(([a,id])=>{const b=el(id);b.dataset.action=a;return b;}):[],addEventListener:noop,createElement:t=>t==='canvas'?createCanvas(1,1):el('created')};
 const window={addEventListener:(k,f)=>{eventMap['window:'+k]=f},getSelection:()=>({removeAllRanges:noop})};
 const context=vm.createContext({console,document,window,Image,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:noop,confirm:()=>true,Math,Date,Number,Array,Set,Object,String,JSON,Error,Blob,URL,setTimeout,navigator:{},location:{protocol:'file:',hostname:''}});
-for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
+for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','painted-realm.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
 const t=s=>vm.runInContext(s,context);
 (async()=>{await Promise.all(loaded.map(i=>i.decode()));
 function check(code,label){assert(t(code),label);console.log('PASS',label);}
@@ -41,7 +41,7 @@ t('run.player.x=(World.towns[0].x+.5)*T;run.player.y=(World.towns[0].y+.5)*T;pro
 check('profile.realm.materials.alloy===1&&profile.realm.materials.ore===9&&profile.realm.prof.smithing===35','Blacksmithing consumes ore/gold and gains alloy and skill XP');
 t('Realm.buyMount("courser");hideModal();Realm.toggleMount()');
 check('Realm.mounted()&&Realm.getMount().id==="courser"&&profile.realm.mounts.includes("courser")','Reputation-gated mount purchase/activation');
-for(const [key,d] of [["w",2],["d",1],["s",0],["a",3]]){t('cam.x=run.player.x;cam.y=run.player.y;keys={'+key+':true};draw()');check('Art.currentFacing()==='+d,'Mounted facing '+key);fs.writeFileSync('/tmp/ashen-mounted-'+d+'.png',elements.world.toBuffer('image/png'));}t('keys={};');
+t("Art.reset()");for(const [key,d] of [["w",2],["d",1],["s",0],["a",3]]){t('cam.x=run.player.x;cam.y=run.player.y;keys={'+key+':true};draw()');check('Art.currentFacing()==='+d,'Mounted facing '+key);fs.writeFileSync('/tmp/ashen-mounted-'+d+'.png',elements.world.toBuffer('image/png'));}t('keys={};');
 t('visit("node-0-0");run.player.x+=20;run.player.attack=0;attack()');
 check('!run.mounted','Attack dismounts player');
 t('let cart=run.objects.find(o=>o.id==="cart-0");let cx=cart.x,cy=cart.y;run.time+=8;Realm.tick(.3)');

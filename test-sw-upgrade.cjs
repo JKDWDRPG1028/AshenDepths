@@ -13,7 +13,7 @@ async function fire(name){let p;handlers[name]({waitUntil:x=>p=x});return await 
 async function navigate(u){let p;handlers.fetch({request:{url:u,mode:'navigate',method:'GET'},respondWith:x=>p=x});return await(await p).text()}
 (async()=>{
  let old=await caches.open('ashen-depths-v5.0.1');await old.put(scope+'index.html',new Response('old'));await old.put(scope+'world.js',new Response('old'));await old.put(oldRoot+'index.html',new Response('unrelated'));
- await fire('install');assert(skipped);assert(network.some(r=>r.url.endsWith('index.html?v=5.3.0')&&r.cache==='reload'));
+ await fire('install');assert(skipped);assert(network.some(r=>r.url.endsWith('index.html?v=5.5.0')&&r.cache==='reload'));
  await fire('activate');assert(claimed);assert(!await old.match(scope+'index.html'));assert(!await old.match(scope+'world.js'));assert(await old.match(oldRoot+'index.html'));
  assert.equal(await navigate(scope+'?fresh=1'),shell);assert(network.at(-1).cache==='no-store');
  stale=true;assert.equal(await navigate(scope+'?fresh=2'),shell,'Old CDN response should not overwrite current shell');

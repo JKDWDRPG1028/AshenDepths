@@ -110,7 +110,7 @@ const Art=(()=>{
   const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:r.map[y*W+x],bi=r.biome;
   let x0=Math.max(0,cx*16-2),y0=Math.max(0,cy*16-2),x1=Math.min(W,(cx+1)*16+2),y1=Math.min(H,(cy+1)*16+2);
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let px=x*T,py=y*T,h=hash2(x,y,bi),floor=at(x,y);
-   if(floor)blit(b,'tiles','floor/'+bi+'/'+(h%12),px,py,T,T);
+   if(floor){if(!RealmVisual.dungeonMaterial(b,bi,x,y,px,py,T))blit(b,'tiles','floor/'+bi+'/'+(h%12),px,py,T,T);}
    else if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)||at(x-1,y-1)||at(x+1,y+1)||at(x-1,y+1)||at(x+1,y-1))blit(b,'tiles',(at(x,y+1)?'front/':'wall/')+bi+'/'+(h%4),px,py,T,T);
   }
   for(let y=Math.max(1,y0);y<Math.min(H-1,y1);y++)for(let x=Math.max(1,x0);x<Math.min(W-1,x1);x++)if(at(x,y)){
@@ -210,7 +210,7 @@ const Art=(()=>{
   if(run.mode!=='world'&&typeof RealmVisual!=='undefined'&&RealmVisual.dungeonObject(ctx,o))return;
   let name=o.type;
   if(['chest','treasury','crate','shrine','fountain'].includes(name)&&o.used)name+='-used';
-  if(name==='stairs'&&run.bossDead&&run.floorKills>=run.needed)name='stairs-open';
+  if(name==='stairs'&&floorReady())name='stairs-open';
   if(name==='trap'&&o.trigger>0)name='trap-hot';
   let size=['gold','flask','ember','loot'].includes(o.type)?32:o.type==='merchant'?46:44;
   if(o.type==='loot'){let c=D.rarities[o.item.rarity][1];ctx.globalAlpha=.5;radial(ctx,o.x,o.y,14+Math.sin(anim*5)*2,c,'#0000');ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(o.x,o.y-6);ctx.lineTo(o.x,o.y-20-2*Math.sin(anim*3));ctx.stroke();if(o.item.rarity>1)rect(ctx,o.x-1,o.y-21,3,3,c);if(o.item.rarity>=3){ctx.globalAlpha=.36;radial(ctx,o.x,o.y-18,26,c,'#0000');ctx.globalAlpha=1;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(o.x,o.y-5);ctx.lineTo(o.x,o.y-34);ctx.stroke();ctx.lineWidth=1;}}
@@ -238,7 +238,7 @@ const Art=(()=>{
   for(let t of state.torches)if(visible(t.x,t.y)&&t.x>ox-80&&t.x<ox+view.w+80&&t.y>oy-80&&t.y<oy+view.h+80){ctx.globalAlpha=bright?.12:.27;radial(ctx,t.x-ox,t.y-oy,82,D.biomes[r.biome].accent,'#0000');ctx.globalAlpha=1;}
  }
  function draw(r){
-  prepare(r);if(typeof ArtMotion!=='undefined')ArtMotion.beginFrame(anim);const p=r.player,ox=Math.round(cam.x-view.w/2),oy=Math.round(cam.y-view.h/2);ctx.imageSmoothingEnabled=false;
+  prepare(r);if(typeof ArtMotion!=='undefined')ArtMotion.beginFrame(anim);const p=r.player,{x:ox,y:oy}=viewOrigin();ctx.imageSmoothingEnabled=false;
   ctx.fillStyle='#090b11';ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(-ox,-oy);const overworld=r.mode==='world'&&typeof World!=='undefined';if(overworld)World.ground(ctx,ox,oy,view.w,view.h);else dungeonGround(r,ox,oy);
   const on=(x,y,pad=55)=>x>ox-pad&&x<ox+view.w+pad&&y>oy-pad&&y<oy+view.h+pad;
   // scenery, interactive objects, then depth-sorted mobile characters.
@@ -259,7 +259,7 @@ const Art=(()=>{
   for(let a of r.allies)if(on(a.x,a.y)){let {dir,frame,pose}=passiveFacing(a,a.x,a.y,p.x,p.y);ctx.globalAlpha=.77;blit(ctx,'sprites','enemy/wisp/'+dir+'/'+frame,a.x-14,a.y-24,28,28,pose);ctx.globalAlpha=1;}
   if(overworld){
    let oi=0,actors=[...entities.map(a=>({...a,depth:a.e.y})),...surfaceActors].sort((a,b)=>a.depth-b.depth);
-   function drawLandscape(d){let depth=RealmVisual.depthY(d),overhang=d.building?Math.max(d.size,158):d.size;let hiddenBy=Math.abs(d.x-p.x)<overhang*.46&&p.y<depth&&p.y>depth-overhang*1.14;ctx.globalAlpha=hiddenBy?.58:1;World.drawScenery(ctx,d);ctx.globalAlpha=1;}
+   function drawLandscape(d){if(d.paintedPatch){World.drawScenery(ctx,d);return;}let depth=RealmVisual.depthY(d),overhang=d.building?Math.max(d.size,158):d.size;let hiddenBy=Math.abs(d.x-p.x)<overhang*.46&&p.y<depth&&p.y>depth-overhang*1.14;ctx.globalAlpha=hiddenBy?.58:1;World.drawScenery(ctx,d);ctx.globalAlpha=1;}
    for(let a of actors){while(oi<landscape.length&&RealmVisual.depthY(landscape[oi])<=a.depth)drawLandscape(landscape[oi++]);if(a.o)World.drawObject(ctx,a.o,blit);else sprite(a.e,a.player);}
    while(oi<landscape.length)drawLandscape(landscape[oi++]);
   }else for(let {e,player} of entities)sprite(e,player);
@@ -270,10 +270,10 @@ const Art=(()=>{
   // Hide undiscovered tiles after lighting so distant torches never reveal rooms.
   ctx.save();ctx.translate(-ox,-oy);let x0=Math.max(0,Math.floor(ox/T)-1),x1=Math.min(W-1,Math.ceil((ox+view.w)/T)),y0=Math.max(0,Math.floor(oy/T)-1),y1=Math.min(H-1,Math.ceil((oy+view.h)/T));
   if(!overworld)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let d=Math.hypot((x+.5)*T-p.x,(y+.5)*T-p.y);if(!r.seen[y*W+x])rect(ctx,x*T,y*T,T,T,'#090b11');else{if(d>235)rect(ctx,x*T,y*T,T,T,'#080b1245');const seen=(a,b)=>a>=0&&b>=0&&a<W&&b<H&&r.seen[b*W+a];const px=x*T,py=y*T;for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])if(!seen(x+dx,y+dy)){let g=ctx.createLinearGradient(px+(dx>0?T:0),py+(dy>0?T:0),px+(dx>0?T-11:dx<0?11:0),py+(dy>0?T-11:dy<0?11:0));g.addColorStop(0,'#090b11');g.addColorStop(1,'#090b1100');ctx.fillStyle=g;ctx.fillRect(px+(dx>0?T-11:0),py+(dy>0?T-11:0),dx?11:T,dy?11:T);}}}
-  for(let {e,player} of entities)if(!player&&(e.alert||e.kind==='boss'||e.elite)){let w=e.kind==='boss'?65:e.elite?32:23,y=e.y-actorSize(e,false)*.84-4;rect(ctx,e.x-w/2-1,y-1,w+2,6,'#0c0e14');rect(ctx,e.x-w/2,y,w,4,'#352b2f');rect(ctx,e.x-w/2,y,w*clamp(e.hp/e.maxhp,0,1),4,e.elite?'#e1af62':'#c45f63');if(e.kind==='boss'||e.elite){ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillStyle='#f2d5a5';ctx.fillText(e.name,e.x,y-5);}}
+  for(let {e,player} of entities)if(!player&&(e.alert||e.kind==='boss'||e.elite)){let w=e.kind==='boss'?65:e.elite?32:23,y=e.y-actorSize(e,false)*.84-4;rect(ctx,e.x-w/2-1,y-1,w+2,6,'#0c0e14');rect(ctx,e.x-w/2,y,w,4,'#352b2f');rect(ctx,e.x-w/2,y,w*clamp(e.hp/e.maxhp,0,1),4,e.elite?'#e1af62':'#c45f63');if(e.kind==='boss'||e.elite){ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillStyle='#f2d5a5';ctx.fillText((e.objectiveElite?'✦ ':'')+e.name,e.x,y-5);}}
   for(let f of r.fx)if(f.type==='text'&&visible(f.x,f.y)){ctx.globalAlpha=clamp(f.life/f.max,0,1);ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.lineWidth=3;let y=f.y-(1-f.life/f.max)*19;ctx.strokeStyle='#151018';ctx.strokeText(f.text,f.x,y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,y);}ctx.globalAlpha=1;ctx.lineWidth=1;
-  let near=r.objects.filter(o=>!o.used&&(['stairs','exit','chest','crate','shrine','merchant','treasury','relic-chest','fountain','loot'].includes(o.type)||overworld&&o.type.startsWith('world-'))&&dist(o,p)<47).sort((a,b)=>dist(a,p)-dist(b,p))[0];
-  if(near){let labels={stairs:'Descend',exit:'Return to keep',chest:'Open chest',crate:'Open supply crate',shrine:'Use shrine',merchant:'Trade',treasury:'Open treasury','relic-chest':'Open Astral Reliquary',fountain:'Drink',loot:'Collect'};let label=(typeof matchMedia!=='undefined'&&matchMedia('(pointer: coarse)').matches?'✦ ':'[E] ')+(overworld&&World.promptLabel(near)||labels[near.type]);ctx.font='bold 11px system-ui';ctx.textAlign='center';let w=ctx.measureText(label).width+14;let x=near.x-w/2,y=near.y-35;rect(ctx,x,y,w,18,'#13171cec');rect(ctx,x,y,w,1,'#ad9266');ctx.fillStyle='#f0d6a4';ctx.fillText(label,near.x,y+12);}
+  let near=r.objects.filter(o=>!o.used&&(['stairs','exit','chest','crate','shrine','merchant','treasury','relic-chest','fountain','loot','seal'].includes(o.type)||overworld&&o.type.startsWith('world-'))&&dist(o,p)<47).sort((a,b)=>dist(a,p)-dist(b,p))[0];
+  if(near){let labels={stairs:'Descend',exit:'Return to keep',chest:'Open chest',crate:'Open supply crate',shrine:'Use shrine',merchant:'Trade',treasury:'Open treasury','relic-chest':'Open Astral Reliquary',fountain:'Drink',loot:'Collect',seal:'Cleanse seal'};let label=(typeof matchMedia!=='undefined'&&matchMedia('(pointer: coarse)').matches?'✦ ':'[E] ')+(overworld&&World.promptLabel(near)||labels[near.type]);ctx.font='bold 11px system-ui';ctx.textAlign='center';let w=ctx.measureText(label).width+14;let x=near.x-w/2,y=near.y-35;rect(ctx,x,y,w,18,'#13171cec');rect(ctx,x,y,w,1,'#ad9266');ctx.fillStyle='#f0d6a4';ctx.fillText(label,near.x,y+12);}
   ctx.restore();if(!paused){const count=overworld?22:12;ctx.globalAlpha=overworld?.52:.38;for(let i=0;i<count;i++){let x=(hash2(i,61)*.37+anim*(overworld?4:2))%Math.max(1,view.w),y=(hash2(i,87)*.51+anim*(overworld?6:1.4))%Math.max(1,view.h);if(overworld&&r.biome===4){rect(ctx,x,y,2,2,'#eaf4f6');}else if(overworld){rect(ctx,x,y,1,2,r.biome===2?'#e6ae77':'#bcd1a0');}else if(visible(x+ox,y+oy)&&dist({x:x+ox,y:y+oy},p)<210)rect(ctx,x,y,1,1,'#c9ad83');}ctx.globalAlpha=1;}if(state.minimapTime<0||anim-state.minimapTime>=.12){drawMinimap();state.minimapTime=anim;}
  }
  return {ready,directionalReady,animationReady,draw,hit,reset,blit,direction,currentFacing,currentAnimation,actorSize,passiveFacing,faceAction};

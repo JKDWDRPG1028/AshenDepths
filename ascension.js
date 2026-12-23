@@ -75,7 +75,15 @@ const Ascension=(()=>{
  P('Rite of the Lantern',3,'kill','summon',7,14,'elite'),
  P('Blood Magic',4,'cast','bloodEmpower',.15,7,'highHp',{duration:4}), // description refined below
  P('Oath of Renewal',4,'flask','reduceBoth',2,30),
- P('Sovereign Will',5,'cast','buffDmg',.18,14,'always',{duration:5})
+ P('Sovereign Will',5,'cast','buffDmg',.18,14,'always',{duration:5}),
+ P('Unbroken Flow',2,'hit','buffRate',.10,5,'basic',{every:5,duration:3}),
+ P('Soulbound',3,'kill','summon',6,18,'always',{chance:.22,visual:'spectral'}),
+ P('Divine Retribution',2,'hit','burst',.42,5,'afterDodge',{radius:70,targets:3,visual:'holy'}),
+ B('Blood Pact',3,M('',0,'lowHp',.20),{e:{type:'stat',stat:'healPenalty',v:.12},text:'Active healing is 12% weaker.'}),
+ P('Stormfire Convergence',3,'hit','chain',.55,5,'chilled',{radius:110,visual:'fire'}),
+ P('Venom Frost',2,'hit','chill',1.5,4,'poisoned'),
+ P('Crown of Frost',4,'crit','burst',.65,8,'chilled',{radius:94,targets:4,visual:'frost'}),
+ P('Rite of Passage',2,'dodge','ward',.8,6)
  ];
  // Class-bound passive suites have 12 original choices each. Different
  // class mechanics, conditions, skills and triggers create distinct builds.
@@ -206,7 +214,7 @@ const Ascension=(()=>{
   const card=Object.freeze({id,owner,name:p.name,rarity:p.r,text,effects});catalog.push(card);byId.set(id,card);
  }
  universal.forEach((p,i)=>register(p,null,i));for(let [id,list] of Object.entries(C))list.forEach((p,i)=>register(p,id,i));
- if(universal.length!==84||Object.keys(C).length!==19||Object.values(C).some(c=>c.length!==12)||catalog.length!==312)throw Error('Invalid Ascension catalog size '+universal.length+'/'+catalog.length);
+ if(universal.length!==92||Object.keys(C).length!==19||Object.values(C).some(c=>c.length!==12)||catalog.length!==320)throw Error('Invalid Ascension catalog size '+universal.length+'/'+catalog.length);
  const eligible=(id,level)=>catalog.filter(p=>(!p.owner||p.owner===id)&&tiers[p.rarity].min<=level);
  const fresh=(prestige=0)=>({prestige,seed:Math.floor(Math.random()*4294967296)>>>0,drafts:[]});
  function restore(id,raw,level=1){
@@ -311,7 +319,7 @@ const Ascension=(()=>{
    case 'strike':if(!target)return false;damageEnemy(target,dmg,false,false,'asc-proc');visual(r,target.x,target.y,22,col,kind);break;
    case 'burst':case 'chain':{let origin=e||me,radius=p.radius||60,list=r.enemies.filter(z=>z.hp>0&&(p.act!=='chain'||z!==e)&&dist(origin,z)<radius&&lineClear(origin,z)).sort((a,b)=>dist(origin,a)-dist(origin,b)).slice(0,p.act==='chain'?1:p.targets||3);if(!list.length)return false;for(let z of list){damageEnemy(z,dmg,false,false,'asc-proc');if(p.act==='chain'&&r.fx.length<180)r.fx.push({type:'beam',x:origin.x,y:origin.y,x2:z.x,y2:z.y,color:col,visual:kind,life:.28,max:.28});}if(p.act==='burst')visual(r,origin.x,origin.y,radius,col,kind);break;}
    case 'reduceQ':me.q=Math.max(0,me.q-v);break;case 'reduceR':me.r=Math.max(0,me.r-v);break;case 'reduceBoth':me.q=Math.max(0,me.q-v);me.r=Math.max(0,me.r-v);break;case 'reduceDodge':me.dodge=Math.max(0,me.dodge-v);break;
-   case 'summon':if(r.allies.length>=3)return false;r.allies.push({x:me.x,y:me.y,life:v*(1+(s.ascSummonLife||0)),atk:0,damage:s.dmg*.35*(1+(s.ascSummonPower||0)),color:col,ascModified:true});visual(r,me.x,me.y,38,col,kind);break;
+   case 'summon':if(r.allies.length>=3)return false;summon({x:me.x,y:me.y,life:v*(1+(s.ascSummonLife||0)),atk:0,damage:s.dmg*.35*(1+(s.ascSummonPower||0)),color:col,ascModified:true});visual(r,me.x,me.y,38,col,kind);break;
    case 'bloodEmpower':if(me.hp<=s.hp*.8)return false;me.hp=Math.max(1,me.hp-s.hp*.04);addBuff(r,'damage',v,life);break;
    case 'faith':me.faith=Math.min(6,(me.faith||0)+v);break;
    case 'lastStand':me.hp=1;me.invul=Math.max(me.invul,.55);visual(r,me.x,me.y,68,'#ffe4ab','holy');notify('Ascension · survived a lethal strike');break;

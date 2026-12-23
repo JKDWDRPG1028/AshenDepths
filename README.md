@@ -1,12 +1,30 @@
-# Ashen Depths — v5.3.0: The Hollow Crown
+# Ashen Depths — v5.5.0: The Painted Vale
 
 An original solo top-down action roguelite and open-world fantasy RPG for static GitHub Pages. No runtime dependencies, server, accounts, or external asset requests. All game art, maps, names, quests and characters are original.
 
 ## Install or upgrade
 1. Export a backup from the game's settings before replacing files.
 2. Extract the full release for a new repository, or the two-file update-only ZIP over **v5.0.1, v5.1, v5.1.1 or v5.2**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain all existing assets. Every file is at the root (no subfolders). The test-*.cjs files, build-landscape-materials.cjs and build_*.py art generator scripts are optional for hosting.
-3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.3.0 footer or in-game art status confirms the new version. The service worker refreshes its cache.
+3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.5.0 footer or in-game art status confirms the new version. The service worker refreshes its cache.
 4. Keep the same site URL and browser to preserve local progress. Existing equipment and profile progress are retained. A suspended dungeon retains its existing map, position and rewards; an ordinary legacy floor gains its missing guardian on resume. Earlier surface saves relocate to the last known settlement on the remade continent. Returning from a suspended world-linked dungeon brings you to the relocated entrance. Equipment, inventory, currency, discovered settlements, quest progress and other persistent realm systems are retained. Dropped surface loot is moved to the relocation point or entrance; active enemies respawn. Surface exploration fog is recomputed around previously discovered settlements (the old terrain no longer exists). Back up regularly.
+
+## v5.5.0 — The Painted Vale
+
+- Two original continuous illustrated gameplay districts: Hearthguard Refuge (starting settlement) and Lantern Keep (nearby capital). These are complete environmental paintings, not replacement tile sprites.
+- Dedicated sub-tile navigation for the painted road, stone and wooden bridges, building footprints, yards, waterfalls, and terrain boundaries; depth-sorted roof and canopy masks allow actors to pass behind scenery.
+- Simulated waterfall flow and river glints, and a new Scenic camera zoom in Pause → Settings. Existing heroes, sprites, loot, quests, vendors, professions, dungeon systems, save keys and the larger world remain intact.
+- Existing saved coordinates are preserved wherever valid; if a remodeled obstacle now occupies a saved location, the hero or ground loot is relocated to nearby traversable land.
+- The two painted districts transition into the older wilderness with a feathered edge; other towns and dungeons retain the v5.4 graphics. This is the first stage of the painted-world conversion.
+- For an existing deployment replace only index.html and sw.js from the flat update ZIP. Both paintings are embedded; no subfolders or extra downloads needed.
+
+## v5.4.0 — The Living Realm
+
+- Original richly textured 3/4-view town, nature, and environment illustrations; seamless terrain, mossy rocks, shore details, region-specific buildings, and updated dungeon surfaces. Existing character and enemy sprites are unchanged.
+- Four rotating floor objectives with mandatory guardians; meaningful extraction credit, local quest hunts, road ambushes, boss final phases, and tighter gold rewards.
+- Protected recovery overflow, persistent temporary drafts, saved combat entities, bounded safe summoning, continuous projectile collision, and daily baseline fixes.
+- Inventory locks, slot filtering and sorting; Monk Flow, Frost shatter, tiered set effects, eight additional permanent Ascension passives.
+- Update only index.html and sw.js from the flat update archive. The newer scenery and materials are embedded. Keep all previous files and character save data.
+- The environment overhaul is original artwork, not a reproduction of any external reference.
 
 ## v5.3.0 — The Hollow Crown
 

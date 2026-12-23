@@ -5,7 +5,7 @@ function el(id){return elements[id]??= {id,hidden:id==='game'||id==='modal',styl
 const document={body:el('body'),getElementById:el,querySelectorAll:()=>[],addEventListener:noop,createElement:()=>el('created')};
 const window={addEventListener:noop};
 const context=vm.createContext({console,document,window,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:noop,confirm:()=>true,Math,Date,Number,Array,Set,Object,String,JSON,Error,Blob,URL,setTimeout,navigator:{},location:{protocol:'file:',hostname:''}});
-for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,f),'utf8'),context,{filename:f});
+for(let f of ['data.js','art-atlas.js','world-atlas.js','realm-data.js','ascension.js','spell-fx.js','game.js','art-motion.js','art-renderer.js','painted-realm.js','world.js','realm-atlas.js','realm-art.js','realm.js','ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,f),'utf8'),context,{filename:f});
 function test(code){return vm.runInContext(code,context)}
 function expect(code,label){assert(test(code),label);console.log('PASS',label);}
 
@@ -23,7 +23,7 @@ t('let firstOffer=Ascension.pending("monk")[0].offers.slice();takeAscension("mon
 expect('Ascension.owned("monk").length===1&&paused&&modalLocked&&$("modalBody").innerHTML.includes("Choose a talent")&&run.levelChoices===1','Ascension choice applies immediately and queued temporary choice is shown');
 t('takeTalent(0)');
 expect('!paused&&$("modal").hidden&&run.levelChoices===0','combat resumes only after all required choices are resolved');
-t('finishRun(true)');
+t('run.earnedObjective=true;finishRun(true)');
 expect('hero("monk").xp===1612&&profile.stats.extracts===1','extraction adds only original floor reward, no double combat XP');
 reset();
 t('hero("cleric").xp=1592;startRun("cleric",0,2,true);let camp=World.camps[0];run.player.x=(camp.x+.5)*T;run.player.y=(camp.y+.5)*T;run.enemies=[]');
@@ -40,7 +40,7 @@ t('takeAscension("cleric",deferred[0]);hero("cleric").xp=8092;');
 assert(kill());
 expect('mastery("cleric")===10&&paused&&Ascension.pending("cleric")[0].level===10&&Ascension.pending("cleric")[0].offers.every(k=>!deferred.includes(k))','next milestone triggers fresh nonrepeating offers');
 t('takeAscension("cleric",Ascension.pending("cleric")[0].offers[0]);finishRun(false)');
-expect('hero("cleric").xp===8112&&profile.stats.deaths===1&&Ascension.owned("cleric").length===2','death retains earned permanent choices and pays only final floor bonus');
+expect('hero("cleric").xp===8100&&profile.stats.deaths===1&&Ascension.owned("cleric").length===2','death retains earned permanent choices without an unqualified floor bonus');
 reset();
 t('hero("paladin").xp=1532;startRun("paladin",0,2);run.floor=5');
 assert(kill('boss'));
@@ -57,7 +57,7 @@ expect('hero("vanguard").xp===1600','replayed credited kill count still cannot g
 t('run.kills=3;creditCombatMastery(run)');
 expect('hero("vanguard").xp===1608','new combat beyond high-water mark grants only new XP');
 reset();
-t('hero("monk").xp=1588;startRun("monk",0,2);finishRun(true)');
+t('hero("monk").xp=1588;startRun("monk",0,2);run.earnedObjective=true;finishRun(true)');
 expect('run===null&&hero("monk").xp===1600&&ascensionAutomatic&&$("modalBody").innerHTML.includes("Mastery 5 — Choose one")','final floor bonus crossing milestone also directly opens Ascension');
 t('takeAscension("monk",Ascension.pending("monk")[0].offers[0])');
 expect('$("modalBody").innerHTML.includes("SAFE RETURN")&&$("modalBody").innerHTML.includes("Gold banked")&&!ascensionAutomatic','return summary remains accessible after automatic choice');

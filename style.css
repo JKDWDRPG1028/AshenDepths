@@ -146,3 +146,16 @@
 @media(max-width:730px){#quickPause{top:105px;right:9px;min-height:42px;font-size:12px}body.game-active #pauseBtn{min-height:29px;padding:4px 6px;color:#ffe4ae}}
 #resetPhrase{display:block;width:100%;padding:12px;margin:12px 0;border:1px solid #a2785b;background:#101217;color:#fde2bb;border-radius:6px;user-select:text;-webkit-user-select:text}
 .reset-warning,#resetError{color:#f1aa97}
+
+
+/* v5.4 readable cards and high-contrast touch controls */
+.class{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:left;gap:8px;min-width:0}
+.class>span:nth-child(2){display:flex;flex-direction:column;min-width:0;gap:3px;overflow-wrap:anywhere}
+.class>span:nth-child(2)>b,.class>span:nth-child(2)>small{display:block;white-space:normal;line-height:1.15}
+.class .level{align-self:start;font-size:11px}
+#game button[data-action],#pauseBtn,#mapBtn,#mountBtn{border-color:#c8b089;color:#f6efe2;background:#151b23ee;text-shadow:0 1px 3px #000}
+#pauseBtn{font-weight:800;border-width:2px;background:#312a21;color:#ffdfa4}
+.hero-art{image-rendering:auto}
+@media(max-width:600px){.class{grid-template-columns:42px minmax(0,1fr) auto;gap:5px}.class .sprite-portrait{--size:42px}.class>span:nth-child(2)>b{font-size:12px}.class>span:nth-child(2)>small{font-size:10px}}
+
+.hero-art{background:linear-gradient(90deg,#151b23fa 1%,#141b23e8 26%,#141b2390 54%,#141b2310 85%),url("embereach-banner.webp") right center/cover no-repeat;image-rendering:auto}
