@@ -1,12 +1,20 @@
-# Ashen Depths — v5.0.1: Roads of Emberreach
+# Ashen Depths — v5.1: The Painted Realm
 
 An original solo top-down action roguelite and open-world fantasy RPG for static GitHub Pages. No runtime dependencies, server, accounts, or external asset requests. All game art, maps, names, quests and characters are original.
 
 ## Install or upgrade
 1. Export a backup from the game's settings before replacing files.
-2. Extract the full release for a new repository, or the update-only ZIP over **v5.0**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v5.0 assets. Every file is at the root (no subfolders). The test-*.cjs files and build_*.py art generator scripts are optional for hosting.
-3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.0.1 footer confirms the new version. The service worker refreshes its cache.
+2. Extract the full release for a new repository, or the update-only ZIP over **v5.0.1**. Upload the extracted contents to the repository's published root, not the ZIP or a containing folder. Replace matching files, retain unchanged v5.0.1 assets. Every file is at the root (no subfolders). The test-*.cjs files, build-landscape-materials.cjs and build_*.py art generator scripts are optional for hosting.
+3. Wait for GitHub Pages to finish deploying. Reload the page; the v5.1 footer confirms the new version. The service worker refreshes its cache.
 4. Keep the same site URL and browser to preserve local progress. Existing equipment and profile progress are retained. A suspended dungeon retains its existing floor. Earlier surface saves relocate to the last known settlement on the remade continent. Returning from a suspended world-linked dungeon brings you to the relocated entrance. Equipment, inventory, currency, discovered settlements, quest progress and other persistent realm systems are retained. Dropped surface loot is moved to the relocation point or entrance; active enemies respawn. Surface exploration fog is recomputed around previously discovered settlements (the old terrain no longer exists). Back up regularly.
+
+## v5.1 — The Painted Realm
+
+- Original environment art inspired by the supplied medieval village reference: steep slate roofs, timber-framed buildings, masonry, sheltered storefronts, gardens, tree canopies, furniture, fences, wells and crates. Eighteen building illustrations, twenty landscape props and twelve dungeon furnishing illustrations are packed into three transparent WebP atlases. Regional variants give the settlements distinct silhouettes.
+- New 480-piece terrain atlas (eight regions, fifteen surfaces, four variations) with shaded grass, stone paving, timber, snow, water and uneven trail edges. The 160-piece dungeon tile atlas uses broad stone floor slabs, raised masonry walls, cutaway faces and regional palettes. Crypts, libraries, armories, altars, cisterns and other room types receive new decorative furnishings.
+- Improved depth sorting, directional shadows and foreground transparency when the hero walks behind scenery. Brighter surface colors and more readable dungeon materials retain the existing lighting settings. Decorative scenery does not change collision or quest routes.
+- All hero, NPC, creature and enemy sprite sheets, direction paintings and animation code remain intact. No changes to class mechanics, loot, difficulty, travel, existing collision, controls or save schema. The prior mobile canvas-resize fix remains; dungeon chunk caching is now bounded as well. The new art is original and does not copy the reference image or any game's assets.
+- Mobile device performance and exact visual experience still require playtesting on a physical phone.
 
 ## v5.0.1 — Mobile rendering hotfix
 

@@ -263,7 +263,7 @@ const World=(()=>{
     [-5,-3,'hall'],[0,-3,'inn'],[5,-3,'house'],[-5,3,'market'],[4,3,'bank']
    ]:layouts[t.id]||[[-4,-3,'house'],[0,-3,'hall'],[4,-3,b===2||b===6?'forge':'inn'],[-4,3,'market'],[4,3,'bank']];
    // All towns have an open central square and walkable entrances. Cities have outer walls and four real gates.
-   for(let [dx,dy,type] of urban){let x=t.x+dx,y=t.y+dy;buildings.push({x:px(x),y:px(y),tx:x,ty:y,size:type==='tower'?112:120,type,variant:b,town:t.id});
+   for(let [dx,dy,type] of urban){let x=t.x+dx,y=t.y+dy;buildings.push({x:px(x),y:px(y),tx:x,ty:y,size:type==='hall'||type==='forge'?174:type==='tower'?120:150,type,variant:b,town:t.id});
     let footprint=type==='hall'||type==='forge'?2:1;for(let by=y-1;by<=y+1;by++)for(let bx=x-footprint;bx<=x+footprint;bx++)put(bx,by,t.id==='reed'||t.id==='reedwharf'?5:t.kind==='city'?4:1,false);
    }
    if(city){
@@ -299,22 +299,40 @@ const World=(()=>{
    [181,78,6,'Lastlight Gate','Slagcross E · Lastlight W · danger 22 ahead']
   ];
   for(let [x,y,b,name,detail] of signPlan){let best=null;for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){let a=x+dx,z=y+dy,j=idx(a,z);if(inside(a,z)&&roadMask[j]&&map[j]&&(!best||Math.hypot(dx,dy)<best.d))best={x:a,y:z,d:Math.hypot(dx,dy)};}if(best)objects.push({id:'sign-'+b,type:'world-sign',name,detail,x:px(best.x),y:px(best.y),biome:b});}
-  const avoid=new Uint8Array(WW*WH);for(let o of objects){let tx=Math.floor(o.x/T),ty=Math.floor(o.y/T);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(inside(tx+dx,ty+dy)&&dx*dx+dy*dy<6)avoid[idx(tx+dx,ty+dy)]=1;}
+  const avoid=new Uint8Array(WW*WH);for(let o of [...objects,...npcs]){let tx=Math.floor(o.x/T),ty=Math.floor(o.y/T);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(inside(tx+dx,ty+dy)&&dx*dx+dy*dy<6)avoid[idx(tx+dx,ty+dy)]=1;}
   for(let y=2;y<WH-2;y++)for(let x=2;x<WW-2;x++){
    let i=idx(x,y),v=terrain[i],b=biome[i],roll=h(x,y,b),kindName=null,sz=64;
    if([0,8,9,11,12,13].includes(v)&&!urbanMask[i]&&!avoid[i]){
     let woods=(Math.sin(x*.21)+Math.cos(y*.18)+Math.sin((x+y)*.1))*.035+(v===12?.20:v===7?-.12:v===13?-.05:-.035);
-    if(roll>.91-woods){kindName=b===2||b===6?(roll>.97?'tree':'rock'):'tree';sz=b===4?128:b===5?140:b===3?120:104;}
-    else if(roll>.86-woods){kindName=v===8?'reeds':'bush';sz=72;}
-    else if(roll>.83-woods){kindName=b===4||b===7||b===3?'crystal':'rock';sz=76;}
-    else if(roll>.77-woods){kindName=v===7?'grain':'flower';sz=51;}
-   }else if(v===7&&roll>.94){kindName='grain';sz=49;}else if(v===0&&urbanMask[i]&&roll>.44){kindName=roll>.75?'tree':'flower';sz=roll>.75?90:56;
+    if(roll>.96-woods*.67){kindName=b===2||b===6?(roll>.97?'tree':'rock'):'tree';sz=b===4?128:b===5?140:b===3?120:104;}
+    else if(roll>.90-woods*.65){kindName=v===8?'reeds':'bush';sz=72;}
+    else if(roll>.86-woods*.62){kindName=b===4||b===7||b===3?'crystal':'rock';sz=76;}
+    else if(roll>.81-woods*.65){kindName=v===7?'grain':'flower';sz=51;}
+   }else if(v===7&&roll>.94){kindName='grain';sz=49;}else if(v===0&&urbanMask[i]&&roll>.83){kindName=roll>.968?'tree':'flower';sz=roll>.968?104:48;
    }else if(v===3&&roll>.87){kindName=b===4||b===7?'crystal':'rock';sz=106;}
    if(kindName){scenery.push({x:px(x),y:px(y),tx:x,ty:y,name:b+'/'+kindName+'/'+Math.floor(h(x,y,8)*3),size:sz});}
   }
-  // Decorative garden borders, courtyard plants and roadside markers.
-  for(let t of towns)for(let [dx,dy] of [[-6,-1],[6,-1],[-6,2],[6,2],[-2,-4],[2,-4],[-1,4],[1,4]]){
-   let x=t.x+dx,y=t.y+dy; if(map[idx(x,y)])scenery.push({x:px(x),y:px(y),tx:x,ty:y,name:t.biome+'/bush/'+Math.floor(h(x,y,33)*3),size:64});
+  // Deliberate gardens and exterior furnishings; these are visually grouped, not scattered across roads.
+  // Cosmetic only: do not alter collision or quest routes in existing saves.
+  const occupiedDecor=new Set(scenery.map(o=>o.tx+','+o.ty));
+  function townDecor(t,x,y,name,size,allowPaving=false){
+   if(!inside(x,y)||!map[idx(x,y)]||roadMask[idx(x,y)]||avoid[idx(x,y)]||occupiedDecor.has(x+','+y))return false;
+   let k=terrain[idx(x,y)];if(!allowPaving&&![0,6,7,8,9,11,12,13].includes(k))return false;
+   if(buildings.some(b=>b.town===t.id&&Math.abs(b.tx-x)<=1&&Math.abs(b.ty-y)<=1))return false;
+   scenery.push({x:px(x),y:px(y),tx:x,ty:y,name:t.biome+'/'+name+'/0',size});occupiedDecor.add(x+','+y);return true;
+  }
+  for(let t of towns){
+   const candidates=buildings.filter(b=>b.town===t.id);
+   for(let o of candidates){
+    let dx=o.tx-t.x,dy=o.ty-t.y;
+    for(let sign of [-1,1]){
+     const bx=o.tx+sign*(o.type==='hall'||o.type==='forge'?3:2),by=o.ty+1;
+     let kind=o.type==='forge'?'logs':o.type==='inn'?'table':o.type==='market'?'crate':o.type==='tower'?'lantern':'garden';
+     if(!townDecor(t,bx,by,kind,kind==='table'?70:kind==='logs'?62:52,true))townDecor(t,bx,o.ty-1,kind,kind==='table'?65:52,true);
+    }
+    if(o.type==='house'&&Math.abs(dx)>2&&Math.abs(dy)>2){let a=o.tx+(dx>0?2:-2),b=o.ty+2;townDecor(t,a,b,'fence',71);}
+   }
+   for(let [dx,dy,k,size] of [[-6,-1,'shrub',46],[6,-1,'shrub',46],[-4,3,'well',78],[4,3,'table',70],[-2,-4,'lantern',50],[2,-4,'lantern',50],[-1,4,'garden',54],[1,4,'garden',54]])townDecor(t,t.x+dx,t.y+dy,k==='shrub'?'bush':k,size,true);
   }
   // Audit connected ground, making only isolated objectives reachable with short local trails.
   function flood(){const reached=new Uint8Array(WW*WH),q=new Int32Array(WW*WH);let start=idx(towns[0].x,towns[0].y),head=0,tail=1;q[0]=start;reached[start]=1;while(head<tail){let i=q[head++],x=i%WW,y=Math.floor(i/WW);for(let j of [x?i-1:-1,x<WW-1?i+1:-1,y?i-WW:-1,y<WH-1?i+WW:-1])if(j>=0&&map[j]&&!reached[j]){reached[j]=1;q[tail++]=j;}}return reached;}
@@ -341,32 +359,22 @@ const World=(()=>{
   else{c=document.createElement('canvas');c.width=c.height=16*T;}
   let cc=c.getContext('2d');cc.setTransform(1,0,0,1,0,0);cc.globalAlpha=1;cc.globalCompositeOperation='source-over';cc.imageSmoothingEnabled=false;cc.fillStyle='#151e27';cc.fillRect(0,0,16*T,16*T);
   for(let yy=0;yy<16;yy++)for(let xx=0;xx<16;xx++){let x=cx*16+xx,y=cy*16+yy;if(x>=WW||y>=WH||x<0||y<0){cc.fillStyle='#151e27';cc.fillRect(xx*T,yy*T,T,T);continue;}
-   let i=y*WW+x,b=g.biome[i],k=g.kind[g.terrain[i]],v=Math.floor(h(x,y,b+2)*8);if(!RealmVisual.tile(cc,b,k,v,xx*T,yy*T,T)&&!blit(cc,'tiles',b+'/'+k+'/'+v,xx*T,yy*T,T)){cc.fillStyle=Realm.tileColor(b,g.terrain[i]);cc.fillRect(xx*T,yy*T,T,T);}
-   for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){let nx=x+dx,ny=y+dy;if(nx<0||nx>=WW||ny<0||ny>=WH)continue;let ni=ny*WW+nx,nk=g.terrain[ni],nb=g.biome[ni];if(nk===g.terrain[i]&&nb===b||[1,4,5].includes(g.terrain[i])||[2,3,5,10].includes(nk)||[2,3,10].includes(g.terrain[i]))continue;RealmVisual.edge(cc,nb,g.kind[nk],v,xx*T,yy*T,T,dx,dy,h(x,y,39));}
-      // Shorelines, road edges and field borders; cache these once per chunk.
-   if(g.terrain[i]===1||g.terrain[i]===4){
-    let bx=xx*T,by=yy*T,adj=[[-1,0],[1,0],[0,-1],[0,1]];
-    for(let [dx,dy] of adj){let nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=WW||ny>=WH||g.terrain[ny*WW+nx]!==0)continue;
-     // Irregular grassy verge over hard tile edges.
-     cc.fillStyle=Realm.tileColor(b,0);for(let k=0;k<T;k+=2){let l=1+Math.floor(h(x*32+k,y*32+k,dx+dy+87)*6);if(dx)cc.fillRect(bx+(dx<0?0:T-l),by+k,l,2);else cc.fillRect(bx+k,by+(dy<0?0:T-l),2,l);}
-    }
-   }
-   if(g.terrain[i]===2||g.terrain[i]===10){cc.fillStyle=g.terrain[i]===10?'#ffca7e44':'#b8e0d144';if(x>0&&g.terrain[i-1]!==2)cc.fillRect(xx*T,yy*T,2,T);if(x<WW-1&&g.terrain[i+1]!==2)cc.fillRect(xx*T+30,yy*T,2,T);if(y>0&&g.terrain[i-WW]!==2)cc.fillRect(xx*T,yy*T,T,2);}
+   let i=y*WW+x,b=g.biome[i],k=g.kind[g.terrain[i]],v=Math.floor(h(x,y,b+2)*8);if(!RealmVisual.surfaceTile(cc,g,x,y,xx*T,yy*T,T)&&!blit(cc,'tiles',b+'/'+k+'/'+v,xx*T,yy*T,T)){cc.fillStyle=Realm.tileColor(b,g.terrain[i]);cc.fillRect(xx*T,yy*T,T,T);}
   }
   cache.set(key,{canvas:c,stamp:++stamp});return c;
  }
  function releaseGraphics(){for(let {canvas:c} of cache.values()){c.width=1;c.height=1;}cache.clear();}
  function graphicsStats(){return {chunks:cache.size,limit:mobileGraphics?12:30};}
  function ground(c,ox,oy,w,hg){
-  const size=16*T;for(let cy=Math.floor(oy/size);cy<=Math.floor((oy+hg)/size);cy++)for(let cx=Math.floor(ox/size);cx<=Math.floor((ox+w)/size);cx++)if(cx>=0&&cy>=0&&cx*16<WW&&cy*16<WH)c.drawImage(chunk(cx,cy),cx*size,cy*size);
+  const size=16*T;for(let cy=Math.floor(oy/size);cy<=Math.floor((oy+hg)/size);cy++)for(let cx=Math.floor(ox/size);cx<=Math.floor((ox+w)/size);cx++)if(cx>=0&&cy>=0&&cx*16<WW&&cy*16<WH)RealmVisual.drawChunk(c,chunk(cx,cy),cx*size,cy*size,size);
  }
- function scenery(ox,oy,w,hg){let g=build(),on=o=>o.x>ox-100&&o.x<ox+w+100&&o.y>oy-100&&o.y<oy+hg+100,found=[];for(let cy=Math.floor((oy-100)/(16*T));cy<=Math.floor((oy+hg+100)/(16*T));cy++)for(let cx=Math.floor((ox-100)/(16*T));cx<=Math.floor((ox+w+100)/(16*T));cx++)for(let o of g.sceneCells.get(cx+','+cy)||[])if(on(o))found.push(o);return found.sort((a,b)=>a.y-b.y);}
+ function scenery(ox,oy,w,hg){let g=build(),pad=190,on=o=>o.x>ox-pad&&o.x<ox+w+pad&&o.y>oy-pad&&o.y<oy+hg+pad,found=[];for(let cy=Math.floor((oy-pad)/(16*T));cy<=Math.floor((oy+hg+pad)/(16*T));cy++)for(let cx=Math.floor((ox-pad)/(16*T));cx<=Math.floor((ox+w+pad)/(16*T));cx++)for(let o of g.sceneCells.get(cx+','+cy)||[])if(on(o))found.push(o);return found.sort((a,b)=>RealmVisual.depthY(a)-RealmVisual.depthY(b));}
  function drawScenery(c,o){let key=o.building?o.type+'/'+o.variant:o.name,sz=o.size;if(!RealmVisual.scenery(c,o)&&!blit(c,'props',key,o.x-sz/2,o.y-sz*.79,sz)){c.fillStyle='#394c40';c.fillRect(o.x-8,o.y-18,16,20);}}
  function drawObject(c,o,artBlit){
   if(RealmVisual.object(c,o,artBlit))return true;
   if(o.type==='world-sign'){RealmVisual.prop(c,o.biome,'banner',0,o.x,o.y,58);if(dist(o,run.player)<130){c.font='bold 10px system-ui';c.textAlign='center';c.fillStyle='#ffe1ae';c.fillText(o.name,o.x,o.y-34);}return true;}
   if(o.type==='world-npc'){let cl={quest:'vanguard',inn:'monk',shop:'ranger',bank:'oracle'}[o.role];let d=dist(o,run.player)<120?Art.direction(Math.atan2(run.player.y-o.y,run.player.x-o.x)):0;artBlit(c,'sprites','hero/'+cl+'/'+d+'/0',o.x-26,o.y-44,52,52);c.font='bold 9px system-ui';c.textAlign='center';c.fillStyle='#181c23d9';let w=c.measureText(o.name).width+5;c.fillRect(o.x-w/2,o.y-49,w,12);c.fillStyle=o.role==='quest'?'#f7d88b':'#e1d9c7';c.fillText(o.name,o.x,o.y-40);if(o.role==='quest'&&quests.some(q=>q.town===o.town&&!profile.world.quests[q.id]||(q.destination||q.town)===o.town&&profile.world.quests[q.id]?.status==='active'&&profile.world.quests[q.id].progress>=q.goal)){c.fillStyle='#ffd783';c.font='bold 14px system-ui';c.fillText('!',o.x,o.y-54);}return true;}
-  if(o.type==='world-portal'||o.type==='world-camp'||o.type==='world-landmark'){let key=o.type==='world-portal'?'portal/'+(o.biome%4):o.type==='world-camp'?'camp/'+(o.biome%4):o.biome+'/ruin/0';if(!RealmVisual.prop(c,o.biome,o.type==='world-portal'?'portal':o.type==='world-camp'?'tent':'obelisk',0,o.x,o.y,112))blit(c,'props',key,o.x-42,o.y-66,84);c.fillStyle='#f0d9a0';c.font='bold 10px system-ui';c.textAlign='center';if(dist(o,run.player)<180)c.fillText(o.name,o.x,o.y-46);return true;}return false;
+  if(o.type==='world-portal'||o.type==='world-camp'||o.type==='world-landmark'){let key=o.type==='world-portal'?'portal/'+(o.biome%4):o.type==='world-camp'?'camp/'+(o.biome%4):o.biome+'/ruin/0';let detailed=o.type==='world-portal'?RealmVisual.painted(c,'details','arch',o.x,o.y,112,126,17):o.type==='world-landmark'?RealmVisual.painted(c,'details','pillar',o.x,o.y,60,106,12):false;if(!detailed&&!RealmVisual.prop(c,o.biome,o.type==='world-portal'?'portal':o.type==='world-camp'?'tent':'obelisk',0,o.x,o.y,112))blit(c,'props',key,o.x-42,o.y-66,84);c.fillStyle='#f0d9a0';c.font='bold 10px system-ui';c.textAlign='center';if(dist(o,run.player)<180)c.fillText(o.name,o.x,o.y-46);return true;}return false;
  }
  function makeWorldObjects(extra=[]){let g=build();return [...g.npcs,...g.objects].map(o=>({...o})).concat(extra.filter(o=>o&&!o.used&&['loot','gold','ember','flask'].includes(o.type)).slice(-200));}
  function enter(returning=false){

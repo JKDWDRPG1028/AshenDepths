@@ -75,7 +75,7 @@ const Art=(()=>{
  function oval(c,x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();}
  function radial(c,x,y,r,inner,outer){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,inner);g.addColorStop(1,outer);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
  function hash2(x,y,n=0){return ((Math.imul(x+19,73856093)^Math.imul(y+41,19349663)^Math.imul(n+3,83492791))>>>0)%100003;}
- function reset(){state.map=null;state.dungeonChunks?.clear();state.motion.clear();state.passive.clear();state.allies=new WeakMap();state.faceAction=null;state.sparks=[];state.remnants=[];state.lastTime=0;state.lastRun=null;state.minimapTime=-1;}
+ function reset(){state.map=null;if(state.dungeonChunks){for(let {canvas:c} of state.dungeonChunks.values()){c.width=1;c.height=1;}state.dungeonChunks.clear();}state.motion.clear();state.passive.clear();state.allies=new WeakMap();state.faceAction=null;state.sparks=[];state.remnants=[];state.lastTime=0;state.lastRun=null;state.minimapTime=-1;}
  function prepare(r){
   if(state.map===r.map&&state.biome===r.biome&&state.realmReady===(typeof RealmVisual!=='undefined'&&RealmVisual.ready()))return;
   reset();state.realmReady=typeof RealmVisual!=='undefined'&&RealmVisual.ready();state.map=r.map;state.biome=r.biome;state.lastRun=r;state.lastTime=anim;state.torches=[];state.dungeonChunks=new Map();state.chunkStamp=0;state.background=null;
@@ -89,7 +89,7 @@ const Art=(()=>{
  function dungeonChunk(r,cx,cy){
   let key=cx+','+cy,hit=state.dungeonChunks.get(key);if(hit){hit.stamp=++state.chunkStamp;return hit.canvas;}
   const size=16*T,ox=cx*size,oy=cy*size;
-  let chunk=create(size,size),b=chunk.getContext('2d');b.imageSmoothingEnabled=false;b.fillStyle='#090b11';b.fillRect(0,0,size,size);b.translate(-ox,-oy);
+  let mobile=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches,limit=mobile?12:20,chunk;if(state.dungeonChunks.size>=limit){let old=[...state.dungeonChunks].sort((a,b)=>a[1].stamp-b[1].stamp)[0];chunk=old[1].canvas;state.dungeonChunks.delete(old[0]);}else chunk=create(size,size);let b=chunk.getContext('2d');b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='source-over';b.imageSmoothingEnabled=false;b.fillStyle='#090b11';b.fillRect(0,0,size,size);b.translate(-ox,-oy);
   const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:r.map[y*W+x],bi=r.biome;
   let x0=Math.max(0,cx*16-2),y0=Math.max(0,cy*16-2),x1=Math.min(W,(cx+1)*16+2),y1=Math.min(H,(cy+1)*16+2);
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let px=x*T,py=y*T,h=hash2(x,y,bi),floor=at(x,y);
@@ -102,13 +102,13 @@ const Art=(()=>{
    if(!at(x-1,y))for(let i=0;i<5;i++)rect(b,px+i,py,1,T,'rgba(3,6,10,'+(.29-i*.052)+')');
    if(!at(x+1,y))for(let i=0;i<4;i++)rect(b,px+T-1-i,py,1,T,'rgba(3,6,10,'+(.24-i*.049)+')');
    if(!at(x,y+1))rect(b,px,py+T-2,T,2,'#10121966');
-   if(h%13===0&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1))&&!r.objects.some(o=>Math.hypot(o.x-(px+16),o.y-(py+16))<26)){let prop=bi===1||bi===5?'mushroom':bi===4||bi===7?'crystals':h%2?'rubble':'bones';blit(b,'props',prop,px+3,py+1,29,29);}
-   if(!at(x,y-1)&&at(x-1,y)&&at(x+1,y)&&h%8===2&&!r.objects.some(o=>Math.hypot(o.x-(px+16),o.y-(py+10))<36))blit(b,'props',['pillar','effigy','urn','banner','reliquary'][Math.floor(h/8)%5]+'/'+bi,px-6,py-23,44,44);
+   if(h%13===0&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1))&&!r.objects.some(o=>Math.hypot(o.x-(px+16),o.y-(py+16))<26)){let prop=bi===1||bi===5?'mushroom':bi===4||bi===7?'crystals':h%2?'rubble':'bones';if(prop!=='rubble'||!RealmVisual.dungeonProp(b,'rubble',px+16,py+21,35,28,4))blit(b,'props',prop,px+3,py+1,29,29);}
+   if(!at(x,y-1)&&at(x-1,y)&&at(x+1,y)&&h%8===2&&!r.objects.some(o=>Math.hypot(o.x-(px+16),o.y-(py+10))<36)){let name=['brokenpillar','pottery','brazier'][Math.floor(h/8)%3];if(!RealmVisual.dungeonProp(b,name,px+16,py+10,39,52,8))blit(b,'props',['pillar','effigy','urn','banner','reliquary'][Math.floor(h/8)%5]+'/'+bi,px-6,py-23,44,44);}
   }
   if(typeof RealmVisual!=='undefined')RealmVisual.dungeonDetails(b,r,{x:ox,y:oy,w:size,h:size});
-  state.dungeonChunks.set(key,{canvas:chunk,stamp:++state.chunkStamp});if(state.dungeonChunks.size>20){let old=[...state.dungeonChunks].sort((a,b)=>a[1].stamp-b[1].stamp)[0];state.dungeonChunks.delete(old[0]);}return chunk;
+  state.dungeonChunks.set(key,{canvas:chunk,stamp:++state.chunkStamp});return chunk;
  }
- function dungeonGround(r,ox,oy){const size=T*16;for(let cy=Math.floor(oy/size);cy<=Math.floor((oy+view.h)/size);cy++)for(let cx=Math.floor(ox/size);cx<=Math.floor((ox+view.w)/size);cx++)if(cx>=0&&cy>=0&&cx*16<W&&cy*16<H)ctx.drawImage(dungeonChunk(r,cx,cy),cx*size,cy*size);}
+ function dungeonGround(r,ox,oy){const size=T*16;for(let cy=Math.floor(oy/size);cy<=Math.floor((oy+view.h)/size);cy++)for(let cx=Math.floor(ox/size);cx<=Math.floor((ox+view.w)/size);cx++)if(cx>=0&&cy>=0&&cx*16<W&&cy*16<H)RealmVisual.drawChunk(ctx,dungeonChunk(r,cx,cy),cx*size,cy*size,size);}
  // Cardinal facing is relative to the world (screen Y increases south).
  // Hysteresis near diagonals prevents rapid east/north flips from tiny joystick changes.
  function direction(a,previous=null){const x=Math.cos(a),y=Math.sin(a),candidate=Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?0:2);if(previous!==null&&previous!==candidate&&Math.abs(Math.abs(x)-Math.abs(y))<.14){if((previous===0&&y>0)||(previous===1&&x>0)||(previous===2&&y<0)||(previous===3&&x<0))return previous;}return candidate;}
@@ -185,6 +185,7 @@ const Art=(()=>{
  function object(o){
   if(o.type==='relic-chest'){SpellFX.chest(ctx,o,anim);return;}
   if(o.used&&['gold','loot','ember','flask'].includes(o.type))return;
+  if(run.mode!=='world'&&typeof RealmVisual!=='undefined'&&RealmVisual.dungeonObject(ctx,o))return;
   let name=o.type;
   if(['chest','treasury','crate','shrine','fountain'].includes(name)&&o.used)name+='-used';
   if(name==='stairs'&&run.bossDead&&run.floorKills>=run.needed)name='stairs-open';
@@ -206,7 +207,7 @@ const Art=(()=>{
  function light(r,ox,oy){
   if(!state.light||state.light.width!==view.w||state.light.height!==view.h)state.light=create(view.w,view.h);
   let lc=state.light.getContext('2d'),p=r.player,bright=profile.settings.lighting==='clear';lc.globalCompositeOperation='source-over';lc.clearRect(0,0,view.w,view.h);
-  lc.fillStyle=bright?'rgba(3,6,14,.24)':'rgba(4,8,15,.66)';lc.fillRect(0,0,view.w,view.h);lc.globalCompositeOperation='destination-out';
+  lc.fillStyle=bright?'rgba(3,6,14,.19)':'rgba(4,8,15,.54)';lc.fillRect(0,0,view.w,view.h);lc.globalCompositeOperation='destination-out';
   radial(lc,p.x-ox,p.y-oy,bright?275:235,'rgba(0,0,0,1)','rgba(0,0,0,0)');
   for(let t of state.torches){if(!visible(t.x,t.y)||t.x<ox-105||t.x>ox+view.w+105||t.y<oy-105||t.y>oy+view.h+105)continue;let radius=105+7*Math.sin(anim*5+t.phase);radial(lc,t.x-ox,t.y-oy,radius,'rgba(0,0,0,.87)','rgba(0,0,0,0)');}
   for(let o of r.objects){if(o.used||!['exit','shrine','loot','relic-chest'].includes(o.type)||!visible(o.x,o.y)||o.x<ox-45||o.x>ox+view.w+45||o.y<oy-45||o.y>oy+view.h+45)continue;radial(lc,o.x-ox,o.y-oy,40,'rgba(0,0,0,.40)','rgba(0,0,0,0)');}
@@ -219,10 +220,15 @@ const Art=(()=>{
   ctx.fillStyle='#090b11';ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(-ox,-oy);const overworld=r.mode==='world'&&typeof World!=='undefined';if(overworld)World.ground(ctx,ox,oy,view.w,view.h);else dungeonGround(r,ox,oy);
   const on=(x,y,pad=55)=>x>ox-pad&&x<ox+view.w+pad&&y>oy-pad&&y<oy+view.h+pad;
   // scenery, interactive objects, then depth-sorted mobile characters.
-  for(let t of state.torches)if(on(t.x,t.y)&&visible(t.x,t.y)){let f=Math.floor(anim*9+t.phase)%3;ctx.globalAlpha=.22;radial(ctx,t.x,t.y,42,'#eeb15f','#0000');ctx.globalAlpha=1;blit(ctx,'props','torch'+f,t.x-20,t.y-26,40,40);}
+  for(let t of state.torches)if(on(t.x,t.y)&&visible(t.x,t.y)){let f=Math.floor(anim*9+t.phase)%3;ctx.globalAlpha=.22;radial(ctx,t.x,t.y,42,'#eeb15f','#0000');ctx.globalAlpha=1;if(!RealmVisual.dungeonProp(ctx,'torch',t.x,t.y,19,43,10))blit(ctx,'props','torch'+f,t.x-20,t.y-26,40,40);}
   for(let d of state.remnants)if(on(d.x,d.y)){oval(ctx,d.x,d.y+5,11,4,'#19141a9e');for(let i=0;i<3;i++)rect(ctx,d.x+((d.seed+i*17)%15)-7,d.y+((d.seed+i*11)%7),2,1,'#674d4c77');}
-  const landscape=overworld?World.scenery(ox,oy,view.w,view.h):[];
-  for(let o of r.objects)if(on(o.x,o.y)&&visible(o.x,o.y)){if(overworld&&World.drawObject(ctx,o,blit))continue;object(o);}
+  const landscape=overworld?World.scenery(ox,oy,view.w,view.h):[],surfaceActors=[];
+  if(overworld)for(let o of landscape)RealmVisual.shadowScenery(ctx,o);
+  for(let o of r.objects)if(on(o.x,o.y)&&visible(o.x,o.y)){
+   // Service NPCs, carts and tall landmark objects join the same depth ordering as all other actors.
+   if(overworld&&['world-npc','world-cart','world-portal','world-landmark','world-camp'].includes(o.type)){surfaceActors.push({o,depth:o.y});continue;}
+   if(overworld&&World.drawObject(ctx,o,blit))continue;object(o);
+  }
   for(let m of r.mines)if(on(m.x,m.y))blit(ctx,'props','mine',m.x-19,m.y-23,38,38);
   let entities=r.enemies.filter(e=>e.hp>0&&on(e.x,e.y,90)&&visible(e.x,e.y)).map(e=>({e,player:false}));entities.push({e:p,player:true});entities.sort((a,b)=>a.e.y-b.e.y);
   if(r.sanctum){let z=r.sanctum;ctx.save();ctx.globalAlpha=.24+.08*Math.sin(anim*4);radial(ctx,z.x,z.y,105,'#a9eed1','#82bea000');ctx.globalAlpha=.7;ctx.strokeStyle='#bcebd1';ctx.lineWidth=2;ctx.beginPath();ctx.arc(z.x,z.y,103,0,Math.PI*2);ctx.stroke();for(let k=0;k<8;k++){let a=k*Math.PI/4;let x=z.x+Math.cos(a)*91,y=z.y+Math.sin(a)*91;ctx.fillStyle='#d7f6dc';ctx.fillRect(x-2,y-2,4,4);}ctx.restore();}
@@ -230,13 +236,15 @@ const Art=(()=>{
   if(r.pet!=='none'){let pet={x:r.petX||p.x,y:r.petY||p.y};if(on(pet.x,pet.y)){let {dir,frame,pose}=passiveFacing('pet:'+r.pet,pet.x,pet.y,p.x,p.y);shadow(pet,20);blit(ctx,'sprites','pet/'+r.pet+'/'+dir+'/'+frame,pet.x-14,pet.y-24,28,28,pose);}}
   for(let a of r.allies)if(on(a.x,a.y)){let {dir,frame,pose}=passiveFacing(a,a.x,a.y,p.x,p.y);ctx.globalAlpha=.77;blit(ctx,'sprites','enemy/wisp/'+dir+'/'+frame,a.x-14,a.y-24,28,28,pose);ctx.globalAlpha=1;}
   if(overworld){
-   let oi=0;for(let {e,player} of entities){while(oi<landscape.length&&landscape[oi].y<=e.y){World.drawScenery(ctx,landscape[oi++]);}sprite(e,player);}
-   while(oi<landscape.length){let d=landscape[oi++];if(Math.abs(d.x-p.x)<d.size*.30&&d.y-p.y<d.size*.64)ctx.globalAlpha=.55;World.drawScenery(ctx,d);ctx.globalAlpha=1;}
+   let oi=0,actors=[...entities.map(a=>({...a,depth:a.e.y})),...surfaceActors].sort((a,b)=>a.depth-b.depth);
+   function drawLandscape(d){let depth=RealmVisual.depthY(d),overhang=d.building?Math.max(d.size,158):d.size;let hiddenBy=Math.abs(d.x-p.x)<overhang*.46&&p.y<depth&&p.y>depth-overhang*1.14;ctx.globalAlpha=hiddenBy?.58:1;World.drawScenery(ctx,d);ctx.globalAlpha=1;}
+   for(let a of actors){while(oi<landscape.length&&RealmVisual.depthY(landscape[oi])<=a.depth)drawLandscape(landscape[oi++]);if(a.o)World.drawObject(ctx,a.o,blit);else sprite(a.e,a.player);}
+   while(oi<landscape.length)drawLandscape(landscape[oi++]);
   }else for(let {e,player} of entities)sprite(e,player);
   for(let q of r.projectiles)if(on(q.x,q.y))projectile(q);
   for(let f of r.fx)if(f.type!=='text'&&on(f.x,f.y,Math.min(200,(f.radius||80)+30)))effect(f);
   let delta=paused?0:clamp(anim-state.lastTime,0,.05);state.lastTime=anim;for(let s of state.sparks){s.life-=delta;s.x+=s.vx*delta;s.y+=s.vy*delta;ctx.globalAlpha=Math.min(1,s.life*5);rect(ctx,s.x,s.y,s.s,s.s,s.color);}state.sparks=state.sparks.filter(s=>s.life>0);ctx.globalAlpha=1;
-  ctx.restore();if(overworld){let night=Math.max(0,Math.sin(r.time/95-1.6))*.20;if(night>0){ctx.fillStyle='rgba(13,20,40,'+night+')';ctx.fillRect(0,0,view.w,view.h);}let g=ctx.createRadialGradient(view.w/2,view.h/2,Math.min(view.w,view.h)*.26,view.w/2,view.h/2,Math.max(view.w,view.h)*.77);g.addColorStop(0,'#0000');g.addColorStop(1,'#10182332');ctx.fillStyle=g;ctx.fillRect(0,0,view.w,view.h);RealmVisual.atmosphere(ctx,r,ox,oy);}else light(r,ox,oy);
+  ctx.restore();if(overworld){let night=Math.max(0,Math.sin(r.time/95-1.6))*.12;if(night>0){ctx.fillStyle='rgba(13,20,40,'+night+')';ctx.fillRect(0,0,view.w,view.h);}let g=ctx.createRadialGradient(view.w/2,view.h/2,Math.min(view.w,view.h)*.26,view.w/2,view.h/2,Math.max(view.w,view.h)*.77);g.addColorStop(0,'#0000');g.addColorStop(1,'#10182332');ctx.fillStyle=g;ctx.fillRect(0,0,view.w,view.h);RealmVisual.atmosphere(ctx,r,ox,oy);}else light(r,ox,oy);
   // Hide undiscovered tiles after lighting so distant torches never reveal rooms.
   ctx.save();ctx.translate(-ox,-oy);let x0=Math.max(0,Math.floor(ox/T)-1),x1=Math.min(W-1,Math.ceil((ox+view.w)/T)),y0=Math.max(0,Math.floor(oy/T)-1),y1=Math.min(H-1,Math.ceil((oy+view.h)/T));
   if(!overworld)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let d=Math.hypot((x+.5)*T-p.x,(y+.5)*T-p.y);if(!r.seen[y*W+x])rect(ctx,x*T,y*T,T,T,'#090b11');else{if(d>235)rect(ctx,x*T,y*T,T,T,'#080b1245');const seen=(a,b)=>a>=0&&b>=0&&a<W&&b<H&&r.seen[b*W+a];const px=x*T,py=y*T;for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])if(!seen(x+dx,y+dy)){let g=ctx.createLinearGradient(px+(dx>0?T:0),py+(dy>0?T:0),px+(dx>0?T-11:dx<0?11:0),py+(dy>0?T-11:dy<0?11:0));g.addColorStop(0,'#090b11');g.addColorStop(1,'#090b1100');ctx.fillStyle=g;ctx.fillRect(px+(dx>0?T-11:0),py+(dy>0?T-11:0),dx?11:T,dy?11:T);}}}

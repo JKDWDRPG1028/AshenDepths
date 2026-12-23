@@ -16,7 +16,7 @@ const Realm=(()=>{
  function coins(){return Math.floor(profile.gold+(run?.gold||0));}
  function pay(n){if(!Number.isFinite(n)||n<0||coins()<n)return false;let c=run?Math.min(run.gold,n):0;if(run)run.gold-=c;profile.gold-=n-c;return true;}
  function hash(x,y,seed=0){let z=Math.imul(x+73,73856093)^Math.imul(y+139,19349663)^Math.imul(seed+11,83492791);z=Math.imul(z^(z>>>16),0x7feb352d);z=Math.imul(z^(z>>>15),0x846ca68b);return ((z^(z>>>16))>>>0)/4294967295;}
- function tileColor(b,v){const bases=['#486a41','#53764c','#a67b50','#4c597d','#9eb9c1','#425f3c','#625064','#504b78'];return [bases[b],'#a49270',['#365f76','#305a5c','#42666d','#3a5075','#577f9b','#356461','#47375c','#343b66'][b],'#555b65','#777b74','#a38a63','#b28b62','#baa35f','#55594a','#779963','#d35a34','#bcd1db','#365749','#87877b','#847c70'][v]||bases[b];}
+ function tileColor(b,v){const bases=['#9da347','#748457','#c1a06e','#768b86','#c8d4d0','#738d48','#847174','#9b86a2'];return [bases[b],['#d0b57e','#aa9873','#d8b88b','#b5ab9a','#c1c5bb','#baa473','#b0a08b','#c4af9a'][b],['#598e89','#497d79','#688c87','#4d849a','#598ba9','#507e70','#675a75','#626d9d'][b],'#77766e','#a6a39a','#a18a61','#b9a27b','#ac9c57','#52654e','#9da86e','#bc663c','#d0dcd5','#6f7e46','#89887d','#a29989'][v]||bases[b];}
  function terrainFeature(x,y,b){let r=RD.regions[b],n=hash(x,y,45),wave=Math.sin(x*.10)+Math.cos(y*.11)+Math.sin((x-y)*.075)+.22*Math.sin((x+y)*.31),[cx,cy]=r.site;
   let d=Math.hypot((x-cx)*.9,y-cy)/1.5;
   // Broad connected environmental shapes, not independent random tiles.
