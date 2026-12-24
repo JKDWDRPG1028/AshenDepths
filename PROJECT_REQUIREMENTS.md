@@ -1,3 +1,6 @@
+## v8.1 Pixel Combat
+Four directions; two idle, six walk, four attack and four cast frame slots. Procedural pixel artwork, not the approved concept sheet itself. Visual gameplay verification pending.
+
 # Ashen Depths — permanent regression checklist
 - Preserve all 23 classes, original RPG mechanics, talent trees, ascension, equipment, crafting, professions and dungeon expeditions.
 - Preserve 64 underground caverns, four connected starting exits, hidden passages, traps, outposts and exact portal return.
@@ -19,3 +22,6 @@ Grounded underground heroes use rigid separated limb layers; torso remains fixed
 
 ## v7.12 animation regression
 Grounded heroes use distinct painted leg contact/passing frames, with fixed torso and independent weapon gestures. No full-body stretching. Mind flayer levitates. Visual approval remains required; code routing tests alone do not establish natural movement.
+
+## v8.0 pixel actors
+Four directional fixed pixel frames; Wraith and Psion hover. No mesh deformation. Original portraits retained. Visual mobile validation pending.

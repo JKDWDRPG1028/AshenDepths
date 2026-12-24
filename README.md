@@ -1,3 +1,6 @@
+## v8.1 Pixel Combat
+Four directions; two idle, six walk, four attack and four cast frame slots. Procedural pixel artwork, not the approved concept sheet itself. Visual gameplay verification pending.
+
 # v7.12 Painted Stride (experimental)
 Apply over v7.11. Uses lower-body contact/passing artwork from original class atlases, adapted to new heroes; upper bodies remain their own. Four frame selections per direction; side views reuse contact/passing poses. Arms use existing cutout rig. Browser screenshot test timed out; visual asset composites reviewed, not live gameplay.
 
@@ -29,3 +32,6 @@ Replaces the regular grid with scattered chambers, curved variable-width passage
 
 ### v7.11 Articulated Heroes
 Update over v7.10. Three grounded underground heroes use rigid cutout layers with independent leg and arm/weapon transforms, preserving the torso. Psion retains levitation. Existing 19 classes and encounter persistence unchanged. Automated rigid routing, foundation and encounter tests passed; live visual acceptance remains outstanding. Cutouts are derived from existing paintings, not new painted animation frames.
+
+## v8.0 pixel actors
+Install over v7.12. Pixel atlas replaces combat actor rendering; original portraits and environment retained. Generated artwork uses shared archetypes, not bespoke hand-drawn art.

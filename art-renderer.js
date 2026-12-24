@@ -2,6 +2,7 @@
 // Original sprite renderer. Every atlas is bundled locally; no external requests.
 const Art=(()=>{
  const sources={wraithPoses:['wraith-poses.webp',192,3],newBeasts:['new-bestiary.webp',192,6],sprites:['art-characters.png',48,16],tiles:['art-tiles.png',32,16],props:['art-props.png',48,8],heroes:['dark-heroes.webp',192,6],bestiary:['dark-bestiary.webp',192,10],heroesEast:['dark-heroes-east.webp',192,6],heroesNorth:['dark-heroes-north.webp',192,6],bestiaryEast:['dark-bestiary-east.webp',192,10],bestiaryNorth:['dark-bestiary-north.webp',192,10],actionSouth:['dark-actions-south.webp',192,6],actionEast:['dark-actions-east.webp',192,6],actionNorth:['dark-actions-north.webp',192,6],gaitSouth:['dark-gait-south.webp',144,6],gaitEast:['dark-gait-east.webp',144,6],gaitNorth:['dark-gait-north.webp',144,6]};
+ const pixelIndex={"hero/vanguard":0,"hero/ranger":1,"hero/cutpurse":2,"hero/pyromancer":3,"hero/monk":4,"hero/templar":5,"hero/berserker":6,"hero/necromancer":7,"hero/frost":8,"hero/druid":9,"hero/lancer":10,"hero/gunsmith":11,"hero/duelist":12,"hero/storm":13,"hero/warden":14,"hero/oracle":15,"hero/cleric":16,"hero/paladin":17,"hero/wraith":18,"hero/darkelf":19,"hero/tinkerer":20,"hero/deepdwarf":21,"hero/psion":22,"enemy/rat":23,"enemy/husk":24,"enemy/bone":25,"enemy/archer":26,"enemy/warden":27,"enemy/slime":28,"enemy/toad":29,"enemy/spore":30,"enemy/mire":31,"enemy/bog":32,"enemy/imp":33,"enemy/brute":34,"enemy/ember":35,"enemy/sentinel":36,"enemy/golem":37,"enemy/wisp":38,"enemy/seer":39,"enemy/shade":40,"enemy/astral":41,"enemy/watcher":42,"enemy/frost":43,"enemy/wraith":44,"enemy/ice":45,"enemy/wolf":46,"enemy/thorn":47,"enemy/beetle":48,"enemy/cultist":49,"enemy/bell":50,"enemy/mourn":51,"enemy/scarab":52,"enemy/ooze":53,"enemy/reed":54,"enemy/moss":55,"enemy/slag":56,"enemy/hammer":57,"enemy/coal":58,"enemy/starling":59,"enemy/prism":60,"enemy/meteor":61,"enemy/snow":62,"enemy/crystal":63,"enemy/mist":64,"enemy/bramble":65,"enemy/bloom":66,"enemy/root":67,"enemy/hound":68,"enemy/crackle":69,"enemy/mask":70,"enemy/null":71,"enemy/hollow":72,"enemy/rift":73,"enemy/gaoler":74,"enemy/mycocorpse":75,"enemy/marshleech":76,"enemy/forgebound":77,"enemy/quartzspider":78,"enemy/veilbanshee":79,"enemy/frostboar":80,"enemy/thornent":81,"enemy/gargoyle":82,"enemy/ashcultist":83,"enemy/carrioncrawler":84,"enemy/voidknight":85,"boss/0":86,"boss/1":87,"boss/2":88,"boss/3":89,"boss/4":90,"boss/5":91,"boss/6":92,"boss/7":93,"worldboss/0":94,"worldboss/1":95,"worldboss/2":96,"worldboss/3":97,"worldboss/4":98,"worldboss/5":99,"worldboss/6":100,"worldboss/7":101,"rare/0":102,"rare/1":103,"rare/2":104,"rare/3":105,"rare/4":106,"rare/5":107,"rare/6":108,"rare/7":109,"pet/fox":110,"pet/raven":111,"pet/wolf":112,"pet/golem":113,"pet/wisp":114,"mount/elk":115,"mount/courser":116,"mount/ironback":117,"mount/moonveil":118}; sources.pixel=["pixel-actors.png",40,32];
  const images={};function ensureImage(key){if(!images[key]&&sources[key]&&typeof Image!=='undefined'){let i=new Image();i.src=(typeof ASHEN_EMBEDDED_ART!=="undefined"&&ASHEN_EMBEDDED_ART[sources[key][0]])||sources[key][0];images[key]=i;}return images[key];}
  // Legacy pixel sprites are retained as a fallback, but normally never decoded.
  for(let key of Object.keys(sources))if(key!=='sprites')ensureImage(key);
@@ -99,34 +100,8 @@ const Art=(()=>{
  }
  function blit(context,type,key,x,y,w,h,pose=null){
   if(type==='sprites'){
-   let [kind,id,dir,frame]=key.split('/');
-   if(kind==='hero'&&['darkelf','tinkerer','deepdwarf','psion'].includes(id)){
-    const name='hero-'+id;if(!sources[name])sources[name]=[name+'.webp',192,4];const im=ensureImage(name);
-    if(im?.complete&&im.naturalWidth){
-     const d=Number(dir)||0,f=d===2?2:d===3?3:d===1?1:0;
-     const mode=pose?.mode??(Number(frame)===3?'attack':Number(frame)>0?'walk':'idle');
-     const phase=pose?.phase??(mode==='walk'?anim*2.6:mode==='attack'?.45:anim/2.05);
-     // Reuse the original grounded gait clock; spectral heroes deliberately hover.
-     if(id!=='psion'&&mode!=='idle'&&rigidHero(context,id,d,mode,phase,x,y,w,h,pose))return true;
-     const spectral=id==='psion',q=((phase%1)+1)%1,step=Math.floor(q*8)%8;
-     const gaitStage=mode==='walk'&&!spectral?[0,0,1,2,2,2,3,0][step]:-1;
-     let source=name,atlas=im,cols=4,index=f,actualPhase=phase;
-     if(spectral&&id==='darkelf'&&d===0&&mode==='walk'){
-      const gait='hero-darkelf-walk-south';if(!sources[gait])sources[gait]=[gait+'.webp',192,8];const sheet=ensureImage(gait);
-      if(loaded(gait)){source=gait;atlas=sheet;cols=8;index=step;}
-     }
-     const drawn=spectral&&typeof ArtMotion!=='undefined'?ArtMotion.frame(source,atlas,cols,index,96,{mode,phase:actualPhase,form:spectral?'float':'human',style:spectral?'cast':id==='darkelf'?'thrust':'heavy',dir:d,weaponSide:d===3?-1:1,priority:true,attackPhase:pose?.attackPhase,gaitStage,gaitFrame:step,staticGait:source===name&&!spectral}):null;
-     context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.translate(x+w/2,y+h*.85-(spectral?h*.065+Math.sin(anim*3.6)*h*.018:0));
-     if(drawn)context.drawImage(drawn.canvas,-w*(96+drawn.pad)/192,-h*(.85+drawn.pad/192),w*drawn.span/192,h*drawn.span/192);
-     else context.drawImage(atlas,index*192,0,192,192,-w/2,-h*.85,w,h);
-     context.restore();return true;
-    }
-   }
-   if(kind==='hero'&&id==='wraith'&&extension(context,id,dir,frame,x,y,w,h,pose,true))return true;
-   if(kind==='enemy'&&NEW_ENEMY_IDS.includes(id)&&extension(context,id,dir,frame,x,y,w,h,pose))return true;
-   if(kind==='hero'&&painted(context,'heroes',D.classes.findIndex(c=>c.id===id),dir,frame,x,y,w,h,pose))return true;
-   let i=kind==='enemy'?enemyIds.indexOf(id):kind==='boss'?enemyCount+Number(id):kind==='worldboss'?enemyCount+8+Number(id):kind==='rare'?enemyCount+16+Number(id):kind==='pet'?(id==='fox'?enemyCount+27:id==='raven'?enemyCount+28:enemyIds.indexOf(({wolf:'wolf',golem:'golem',wisp:'wisp'})[id])):-1;
-   if(painted(context,'bestiary',i,dir,frame,x,y,w,h,pose))return true;
+   const [kind,id,dir,frame]=key.split('/');const i=pixelIndex[kind+'/'+id];const im=ensureImage('pixel');
+   if(i!==undefined&&im?.complete&&im.naturalWidth){const mode=pose?.mode??(Number(frame)===3?'attack':Number(frame)>0?'walk':'idle');const phase=pose?.phase??0;const active=mode==='attack'||Number.isFinite(pose?.attackPhase);const ap=Math.max(0,Math.min(.999,pose?.attackPhase??phase));const f=active?(pose?.cast?12:8)+Math.floor(ap*4):mode==='walk'?2+Math.floor(((phase%1+1)%1)*6):Math.floor(((phase%1+1)%1)*2);const n=(i*4+(Number(dir)||0))*16+f;context.save();context.imageSmoothingEnabled=false;context.drawImage(im,n%32*40,Math.floor(n/32)*40,40,40,Math.round(x),Math.round(y),Math.round(w??40),Math.round(h??40));context.restore();return true;}
   }
   let i=ART_INDEX[type]?.[key];if(i===undefined&&key.startsWith('pet/'))i=ART_INDEX[type]?.[key.replace('/2/','/0/')];if(i===undefined||!ensureImage(type)?.complete||!images[type].naturalWidth)return false;let [,n,cols]=sources[type],sx=i%cols*n,sy=Math.floor(i/cols)*n;context.drawImage(images[type],sx,sy,n,n,Math.round(x),Math.round(y),Math.round(w??n),Math.round(h??n));return true;
  }
@@ -224,7 +199,7 @@ const Art=(()=>{
  function actorSize(e,player){return player?60:e.worldBoss?96:e.rare?68:e.kind==='boss'?82:e.r>=12?58:['rat','slime','toad','scarab','beetle','ooze'].includes(e.type)?36:50;}
  function mountActor(e,dir,frame,pose){
   const m=Realm.getMount(),i=m?.id==='elk'?enemyCount+16:enemyCount+24+({courser:0,ironback:1,moonveil:2}[m?.id]??0);
-  const mountSize=90;if(!painted(ctx,'bestiary',i,dir,frame,e.x-mountSize/2,e.y-mountSize*.85+3,mountSize,mountSize,pose))return false;
+  const mountSize=90;if(!blit(ctx,'sprites','mount/'+(m?.id||'courser')+'/'+dir+'/'+frame,e.x-mountSize/2,e.y-mountSize*.85+3,mountSize,mountSize,pose))return false;
   // The riding pose layers the upper body at the saddle, rather than drawing standing feet on the horse.
   const rider=61,seat=e.y-(dir===2?50:dir===0?46:m?.id==='elk'?42:47),offset=dir===3?8:dir===1?-8:0;
   ctx.save();ctx.beginPath();ctx.rect(e.x-rider*.76,seat-rider*.64,rider*1.52,rider*.64);ctx.clip();
