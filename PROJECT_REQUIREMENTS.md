@@ -16,3 +16,6 @@
 
 ## v7.11 animation regression requirement
 Grounded underground heroes use rigid separated limb layers; torso remains fixed during gait and attacks. Arms and weapons articulate with gait and attack phase. Psion intentionally levitates. No whole-body mesh stretching for grounded underground heroes. Cutout seams, hidden limb reconstruction and weapon motion require visual acceptance in all four directions; routing tests alone are not acceptance.
+
+## v7.12 animation regression
+Grounded heroes use distinct painted leg contact/passing frames, with fixed torso and independent weapon gestures. No full-body stretching. Mind flayer levitates. Visual approval remains required; code routing tests alone do not establish natural movement.

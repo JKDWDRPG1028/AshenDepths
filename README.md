@@ -1,3 +1,6 @@
+# v7.12 Painted Stride (experimental)
+Apply over v7.11. Uses lower-body contact/passing artwork from original class atlases, adapted to new heroes; upper bodies remain their own. Four frame selections per direction; side views reuse contact/passing poses. Arms use existing cutout rig. Browser screenshot test timed out; visual asset composites reviewed, not live gameplay.
+
 # v7.10 Encounter Stability
 Preserve living cavern enemies and their HP across population ticks and cavern travel. Prevent invalid special spawns. Character artwork and gait unchanged; matching contact/passing artwork remains outstanding.
 

@@ -85,11 +85,14 @@ const Art=(()=>{
   const attack=mode==='attack'?phase:pose?.attackPhase,drive=Number.isFinite(attack)?Math.sin(Math.PI*Math.max(0,Math.min(1,attack))):0;
   context.save();context.imageSmoothingEnabled=true;context.translate(x+w/2,y+h*.85);context.scale(w/192,h/192);context.translate(-96,-192*.85);
   function part(i,px,py,angle=0,dx=0,dy=0){context.save();context.translate(px+dx,py+dy);context.rotate(angle);context.drawImage(im,i*192,d*192,192,192,-px,-py,192,192);context.restore();}
-  function leg(i,sign){const v=wave*sign;part(i,side?cx:cx+sign*9,cut,side?heading*v*.32:v*.045,side?heading*v*4:sign*v*1.5,-Math.max(0,v)*7+(side?0:v*2));}
-  if(side){leg(2,-1);leg(1,1);}else{leg(1,-1);leg(2,1);}
+  const stride='stride-'+id;if(!sources[stride])sources[stride]=[stride+'.webp',192,4];const steps=ensureImage(stride);
+  if(walk&&loaded(stride)){
+   const q=((phase%1)+1)%1,stage=[0,0,1,1,2,2,3,3][Math.floor(q*8)];
+   context.drawImage(steps,stage*192,d*192,192,192,0,0,192,192);
+  }else{part(1,cx,cut);part(2,cx,cut);}
   part(0,96,96); // unchanged torso, head, cloak and equipment
-  const swing=side?heading*wave*.16:wave*.10;
-  const strike=drive*(side?-heading:1)*(id==='deepdwarf'?.85:.62);
+  const swing=side?heading*wave*.32:wave*.23;
+  const strike=drive*(side?-heading:1)*(id==='deepdwarf'?1.25:1.05);
   part(3,...sa,swing+strike,side?heading*drive*7:drive*3,-drive*4);
   part(4,...sb,-swing-strike*.7,side?heading*drive*4:-drive*3,-drive*3);
   context.restore();return true;
@@ -104,7 +107,7 @@ const Art=(()=>{
      const mode=pose?.mode??(Number(frame)===3?'attack':Number(frame)>0?'walk':'idle');
      const phase=pose?.phase??(mode==='walk'?anim*2.6:mode==='attack'?.45:anim/2.05);
      // Reuse the original grounded gait clock; spectral heroes deliberately hover.
-     if(id!=='psion'&&rigidHero(context,id,d,mode,phase,x,y,w,h,pose))return true;
+     if(id!=='psion'&&mode!=='idle'&&rigidHero(context,id,d,mode,phase,x,y,w,h,pose))return true;
      const spectral=id==='psion',q=((phase%1)+1)%1,step=Math.floor(q*8)%8;
      const gaitStage=mode==='walk'&&!spectral?[0,0,1,2,2,2,3,0][step]:-1;
      let source=name,atlas=im,cols=4,index=f,actualPhase=phase;
