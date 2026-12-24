@@ -4,7 +4,7 @@ from scipy.ndimage import distance_transform_edt
 from pathlib import Path
 for i,d in enumerate(json.load(open('delve-layout.json'))):
  if len(sys.argv)>1 and i%int(sys.argv[2])!=int(sys.argv[1]):continue
- w,h=d['w'],d['h']; scale=4; W,H=w//scale,h//scale
+ w,h=d['w'],d['h']; scale=2; W,H=w//scale,h//scale
  mask=Image.new('L',(W,H)); dr=ImageDraw.Draw(mask)
  for r,pts in d['paths']:
   pts=[(x/scale,y/scale) for x,y in pts]; rr=r/scale

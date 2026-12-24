@@ -1,3 +1,7 @@
+# v7.9 Foundation & Stability
+
+Connected edge passages only; unique gate triggers; secret detection retries after 60 seconds; adjacent destination streaming; 1280×768 cavern artwork; migration and pre-import/reset backup, recovery export and blocked autosave on invalid profile; current release labels. Existing character animation assets unchanged. Back up externally before installing. Visual/mobile testing and broader balance work remain outstanding.
+
 ## v7.8 Shared Gait
 Grounded underground heroes use the existing distance-driven motion engine, with stronger stride and lift for static source poses. Dark Elf south retains painted frames. Cerebral Devourer uses spectral hover. Original heroes have separate contact/passing artwork; the other new directions still lack those paintings. Visual validation is outstanding. Requires v7.7.
 

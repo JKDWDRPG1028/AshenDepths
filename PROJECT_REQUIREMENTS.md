@@ -8,3 +8,5 @@
 - Current limitation: new heroes use procedural mesh articulation, not separately painted contact/passing frames; robes and overlapping side-view legs may need dedicated paintings.
 
 - Cerebral Devourer is an explicit exception to grounded gait: intentional levitation using spectral animation, with four directional views.
+
+- Every edge opening must correspond to a unique bidirectional gate. Preserve backup before import/reset/migration; never autosave over an unreadable profile. Test current cache version.
