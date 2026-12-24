@@ -72,7 +72,7 @@ async function importSave(file){if(!file||run)return;try{let raw=JSON.parse(awai
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(b){tab=b.dataset.tab;renderTown();}});$('menuBtn').onclick=showSettings;$('pauseBtn').onclick=showPause;if($('quickPause'))$('quickPause').onclick=showPause;$('bagBtn').onclick=showPack;$('mapBtn').onclick=()=>World.mapModal();
 daily();renderTown();requestAnimationFrame(loop);
 
-if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js?v=8.2.0-illustrated-preview",{updateViaCache:"none"}).catch(e=>console.warn("Offline cache unavailable",e));
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js?v=8.1.0-pixel-combat",{updateViaCache:"none"}).catch(e=>console.warn("Offline cache unavailable",e));
 
 function ascensionButton(id,n){return '<button class="wide ascension-entry '+(n?'ascension-pending':'')+'" onclick="showAscension(\''+id+'\')">Paths of Ascension · '+(n?n+' choice'+(n===1?'':'s')+' ready':Ascension.owned(id).length+' learned')+'</button>';}
 function screenSkillSettings(c){return '<div class="divider"></div><h3>On-screen ability · '+esc(c.name)+'</h3><p class="small">Choose an extra combat button above the movement controls. The original ability bar remains available.</p><select aria-label="On-screen ability" onchange="assignScreenSkill(this.value)">'+[['off','Off'],['q','Q · '+c.q[0]],['r','R · '+c.r[0]]].map(([key,name])=>'<option value="'+key+'" '+(screenSkill(c.id)===key?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select>';}
@@ -94,7 +94,7 @@ function showAscension(id=run?.hero||selected,automatic=false){
 function takeAscension(id,key){if(run&&run.hero!==id||!D.classes.some(c=>c.id===id))return;let automatic=ascensionAutomatic;if(Ascension.choose(id,key)){if(!run)renderTown();else updateHud();if(automatic&&!Ascension.pending(id).length)hideModal(true);else showAscension(id,automatic);}}
 function prestigeAscension(id){if(!confirm('Reset this hero’s mastery and passives for a new Ascension journey? Gear, gold and world progress stay.'))return;if(Ascension.prestige(id)){renderTown();showAscension(id);}}
 
-function reloadLatestArtwork(){save();let u=new URL(location.href);u.searchParams.set('v','8.2.0-illustrated-preview');u.searchParams.set('refresh',Date.now().toString(36));location.assign(u.href);}
+function reloadLatestArtwork(){save();let u=new URL(location.href);u.searchParams.set('v','8.1.0-pixel-combat');u.searchParams.set('refresh',Date.now().toString(36));location.assign(u.href);}
 
 if(ensureDaily())save();
 

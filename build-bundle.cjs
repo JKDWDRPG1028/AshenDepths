@@ -11,7 +11,7 @@ const status=`(()=>{
   const status=RealmVisual.illustratedStatus();
   const painted=PaintedRealm.status();const state=status==='error'||painted==='error'?'error':status==='ready'&&painted==='ready'&&Art.ready()?'ready':'loading';
   badge.dataset.state=state;
-  badge.textContent='v8.2.0-illustrated-preview · '+(state==='ready'?'Art ready':state==='error'?'Art load error':'Loading art');
+  badge.textContent='v8.1.0-pixel-combat · '+(state==='ready'?'Art ready':state==='error'?'Art load error':'Loading art');
   setTimeout(checkArtwork,state==='loading'?200:1000);
  }
  checkArtwork();
@@ -20,7 +20,7 @@ let block='<!-- ASHEN BUNDLE START -->\n'+wrap('const ASHEN_EMBEDDED_ART=Object.
 if(html.includes('<!-- ASHEN BUNDLE START -->'))html=html.replace(/<!-- ASHEN BUNDLE START -->[\s\S]*?<!-- ASHEN BUNDLE END -->/,()=>block);
 else html=html.replace(/<script src="data\.js"><\/script>[\s\S]*?<script src="ui\.js"><\/script>/,()=>block);
 const css='<style data-source="style.css">\n'+read('style.css').replace(/embereach-banner\.webp/g,embedded['embereach-banner.webp'])+'\n</style>';
-html=html.replace(/<link rel="stylesheet" href="style\.css">|<style data-source="style\.css">[\s\S]*?<\/style>/,()=>css).replace(/<html lang="en"(?: data-ashen-build="[^"]+")?>/,'<html lang="en" data-ashen-build="8.2.0-illustrated-preview">');
-if(!html.includes('data-ashen-build="8.2.0-illustrated-preview"')||!html.includes('<!-- ASHEN BUNDLE START -->')||/<script src=/.test(html))throw Error('Bundle construction failed');
+html=html.replace(/<link rel="stylesheet" href="style\.css">|<style data-source="style\.css">[\s\S]*?<\/style>/,()=>css).replace(/<html lang="en"(?: data-ashen-build="[^"]+")?>/,'<html lang="en" data-ashen-build="8.1.0-pixel-combat">');
+if(!html.includes('data-ashen-build="8.1.0-pixel-combat"')||!html.includes('<!-- ASHEN BUNDLE START -->')||/<script src=/.test(html))throw Error('Bundle construction failed');
 fs.writeFileSync(path.join(base,'index.html'),html);
 console.log('Bundled HTML',Buffer.byteLength(html),'bytes with embedded environment and new actor images');
