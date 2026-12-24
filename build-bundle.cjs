@@ -11,7 +11,7 @@ const status=`(()=>{
   const status=RealmVisual.illustratedStatus();
   const painted=PaintedRealm.status();const state=status==='error'||painted==='error'?'error':status==='ready'&&painted==='ready'&&Art.ready()?'ready':'loading';
   badge.dataset.state=state;
-  badge.textContent='v8.7.0-pause-fix · '+(state==='ready'?'Art ready':state==='error'?'Art load error':'Loading art');
+  badge.textContent='v8.8.0-two-class-art · '+(state==='ready'?'Art ready':state==='error'?'Art load error':'Loading art');
   setTimeout(checkArtwork,state==='loading'?200:1000);
  }
  checkArtwork();
@@ -20,7 +20,7 @@ let block='<!-- ASHEN BUNDLE START -->\n'+wrap('const ASHEN_EMBEDDED_ART=Object.
 if(html.includes('<!-- ASHEN BUNDLE START -->'))html=html.replace(/<!-- ASHEN BUNDLE START -->[\s\S]*?<!-- ASHEN BUNDLE END -->/,()=>block);
 else html=html.replace(/<script src="data\.js"><\/script>[\s\S]*?<script src="ui\.js"><\/script>/,()=>block);
 const css='<style data-source="style.css">\n'+read('style.css').replace(/embereach-banner\.webp/g,embedded['embereach-banner.webp'])+'\n</style>';
-html=html.replace(/<link rel="stylesheet" href="style\.css">|<style data-source="style\.css">[\s\S]*?<\/style>/,()=>css).replace(/<html lang="en"(?: data-ashen-build="[^"]+")?>/,'<html lang="en" data-ashen-build="8.7.0-pause-fix">');
-if(!html.includes('data-ashen-build="8.7.0-pause-fix"')||!html.includes('<!-- ASHEN BUNDLE START -->')||/<script src=/.test(html))throw Error('Bundle construction failed');
+html=html.replace(/<link rel="stylesheet" href="style\.css">|<style data-source="style\.css">[\s\S]*?<\/style>/,()=>css).replace(/<html lang="en"(?: data-ashen-build="[^"]+")?>/,'<html lang="en" data-ashen-build="8.8.0-two-class-art">');
+if(!html.includes('data-ashen-build="8.8.0-two-class-art"')||!html.includes('<!-- ASHEN BUNDLE START -->')||/<script src=/.test(html))throw Error('Bundle construction failed');
 fs.writeFileSync(path.join(base,'index.html'),html);
 console.log('Bundled HTML',Buffer.byteLength(html),'bytes with embedded environment and new actor images');
