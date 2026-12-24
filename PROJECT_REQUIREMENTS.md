@@ -10,3 +10,6 @@
 - Cerebral Devourer is an explicit exception to grounded gait: intentional levitation using spectral animation, with four directional views.
 
 - Every edge opening must correspond to a unique bidirectional gate. Preserve backup before import/reset/migration; never autosave over an unreadable profile. Test current cache version.
+
+- Living enemy identity and HP must survive population updates and cavern round trips. Special enemies must not be truncated by ordinary population caps.
+- New grounded classes require matching original contact/passing pose assets; shared timing alone is not acceptance. Psion intentionally levitates.

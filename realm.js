@@ -132,8 +132,11 @@ const Realm=(()=>{
  function selectMount(id){if(!P().mounts.includes(id)||run&&!town())return;P().mount=id;if(run)run.mounted=false;save();ledger('mounts');}
  function spawnSpecial(o){
   if(!run||!ready(o)||run.enemies.some(e=>e.specialId===o.id)||run.enemies.length>=43||dist(o,run.player)>530)return;
+  const scene=PaintedRealm.at(run.player.x,run.player.y),target=PaintedRealm.at(o.x,o.y);
+  if(!scene||scene!==target||!scene.t.wilderness||!passable(o.x,o.y,o.type==='world-boss'?20:11))return;
+  if((run.dormantInstances?.[scene.d.id]||[]).some(e=>e.specialId===o.id&&e.hp>0))return;
   let b=o.biome,old=run.biome;run.biome=b;let type=D.biomes[b].monsters[o.type==='world-boss'?4:Math.min(2,b%4)],e=makeEnemy(type,{x:o.x,y:o.y},o.type==='world-boss');run.biome=old;
-  e.specialId=o.id;e.worldBiome=b;e.name=o.name;e.elite=true;e.mod='';e.alert=false;e.homeX=o.x;e.homeY=o.y;
+  e.specialId=o.id;e.instanceId=scene.d.id;e.worldBiome=b;e.name=o.name;e.elite=true;e.mod='';e.alert=false;e.homeX=o.x;e.homeY=o.y;
   if(o.type==='world-boss'){e.worldBoss=true;e.hp=e.maxhp=Math.round((600+b*280)*difficultyInfo().hp);e.dmg=(19+b*6)*difficultyInfo().dmg;e.speed=53+b*2;e.r=22;}
   else{e.rare=true;e.kind=['charge','healer','ambush','ranged','tank','charge','bomber','ambush'][b];e.hp=e.maxhp=Math.round((120+b*40)*difficultyInfo().hp);e.dmg=(12+b*4)*difficultyInfo().dmg;e.r=13;e.speed=65+b*4;}
   run.enemies.push(e);

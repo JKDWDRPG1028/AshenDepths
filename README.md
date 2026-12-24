@@ -1,3 +1,6 @@
+# v7.10 Encounter Stability
+Preserve living cavern enemies and their HP across population ticks and cavern travel. Prevent invalid special spawns. Character artwork and gait unchanged; matching contact/passing artwork remains outstanding.
+
 # v7.9 Foundation & Stability
 
 Connected edge passages only; unique gate triggers; secret detection retries after 60 seconds; adjacent destination streaming; 1280×768 cavern artwork; migration and pre-import/reset backup, recovery export and blocked autosave on invalid profile; current release labels. Existing character animation assets unchanged. Back up externally before installing. Visual/mobile testing and broader balance work remain outstanding.
