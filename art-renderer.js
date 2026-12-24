@@ -76,6 +76,24 @@ const Art=(()=>{
   else context.drawImage(im,idx%cols*CELL,Math.floor(idx/cols)*CELL,CELL,CELL,-w*.5,-h*.85,w,h);
   context.restore();return true;
  }
+ const rigidMeta={"darkelf":[[117,96,[70,51],[119,51]],[125,98,[97,52],[97,52]],[132,96,[65,52],[126,52]],[125,94,[96,52],[96,52]]],"tinkerer":[[133,98,[74,77],[120,77]],[137,104,[103,78],[103,78]],[135,96,[70,78],[122,78]],[137,88,[89,78],[89,78]]],"deepdwarf":[[137,98,[73,70],[139,73]],[137,108,[104,69],[104,69]],[139,96,[65,70],[126,70]],[137,84,[88,69],[88,69]]]};
+ // Rigid articulated cutouts: no texture scaling, no torso deformation.
+ function rigidHero(context,id,d,mode,phase,x,y,w,h,pose){
+  const name='rig-'+id;if(!sources[name])sources[name]=[name+'.webp',192,5];const im=ensureImage(name);if(!loaded(name))return false;
+  const [cut,cx,sa,sb]=rigidMeta[id][d],side=d===1||d===3,heading=d===3?-1:1;
+  const walk=mode==='walk',wave=walk?Math.sin(phase*Math.PI*2):0;
+  const attack=mode==='attack'?phase:pose?.attackPhase,drive=Number.isFinite(attack)?Math.sin(Math.PI*Math.max(0,Math.min(1,attack))):0;
+  context.save();context.imageSmoothingEnabled=true;context.translate(x+w/2,y+h*.85);context.scale(w/192,h/192);context.translate(-96,-192*.85);
+  function part(i,px,py,angle=0,dx=0,dy=0){context.save();context.translate(px+dx,py+dy);context.rotate(angle);context.drawImage(im,i*192,d*192,192,192,-px,-py,192,192);context.restore();}
+  function leg(i,sign){const v=wave*sign;part(i,side?cx:cx+sign*9,cut,side?heading*v*.32:v*.045,side?heading*v*4:sign*v*1.5,-Math.max(0,v)*7+(side?0:v*2));}
+  if(side){leg(2,-1);leg(1,1);}else{leg(1,-1);leg(2,1);}
+  part(0,96,96); // unchanged torso, head, cloak and equipment
+  const swing=side?heading*wave*.16:wave*.10;
+  const strike=drive*(side?-heading:1)*(id==='deepdwarf'?.85:.62);
+  part(3,...sa,swing+strike,side?heading*drive*7:drive*3,-drive*4);
+  part(4,...sb,-swing-strike*.7,side?heading*drive*4:-drive*3,-drive*3);
+  context.restore();return true;
+ }
  function blit(context,type,key,x,y,w,h,pose=null){
   if(type==='sprites'){
    let [kind,id,dir,frame]=key.split('/');
@@ -86,14 +104,15 @@ const Art=(()=>{
      const mode=pose?.mode??(Number(frame)===3?'attack':Number(frame)>0?'walk':'idle');
      const phase=pose?.phase??(mode==='walk'?anim*2.6:mode==='attack'?.45:anim/2.05);
      // Reuse the original grounded gait clock; spectral heroes deliberately hover.
+     if(id!=='psion'&&rigidHero(context,id,d,mode,phase,x,y,w,h,pose))return true;
      const spectral=id==='psion',q=((phase%1)+1)%1,step=Math.floor(q*8)%8;
      const gaitStage=mode==='walk'&&!spectral?[0,0,1,2,2,2,3,0][step]:-1;
      let source=name,atlas=im,cols=4,index=f,actualPhase=phase;
-     if(id==='darkelf'&&d===0&&mode==='walk'){
+     if(spectral&&id==='darkelf'&&d===0&&mode==='walk'){
       const gait='hero-darkelf-walk-south';if(!sources[gait])sources[gait]=[gait+'.webp',192,8];const sheet=ensureImage(gait);
       if(loaded(gait)){source=gait;atlas=sheet;cols=8;index=step;}
      }
-     const drawn=typeof ArtMotion!=='undefined'?ArtMotion.frame(source,atlas,cols,index,96,{mode,phase:actualPhase,form:spectral?'float':'human',style:spectral?'cast':id==='darkelf'?'thrust':'heavy',dir:d,weaponSide:d===3?-1:1,priority:true,attackPhase:pose?.attackPhase,gaitStage,gaitFrame:step,staticGait:source===name&&!spectral}):null;
+     const drawn=spectral&&typeof ArtMotion!=='undefined'?ArtMotion.frame(source,atlas,cols,index,96,{mode,phase:actualPhase,form:spectral?'float':'human',style:spectral?'cast':id==='darkelf'?'thrust':'heavy',dir:d,weaponSide:d===3?-1:1,priority:true,attackPhase:pose?.attackPhase,gaitStage,gaitFrame:step,staticGait:source===name&&!spectral}):null;
      context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.translate(x+w/2,y+h*.85-(spectral?h*.065+Math.sin(anim*3.6)*h*.018:0));
      if(drawn)context.drawImage(drawn.canvas,-w*(96+drawn.pad)/192,-h*(.85+drawn.pad/192),w*drawn.span/192,h*drawn.span/192);
      else context.drawImage(atlas,index*192,0,192,192,-w/2,-h*.85,w,h);

@@ -23,3 +23,6 @@ All 64 underground areas, including Hearthguard Below, use distinct deterministi
 
 ## 7.3 Organic caverns
 Replaces the regular grid with scattered chambers, curved variable-width passages, irregular outlines and eight layout/palette profiles. Water, chasms and biome-specific props are not implemented. Artwork is rendered at quarter scale and enlarged by the game. Existing classes and RPG systems unchanged. Back up saves before upgrading.
+
+### v7.11 Articulated Heroes
+Update over v7.10. Three grounded underground heroes use rigid cutout layers with independent leg and arm/weapon transforms, preserving the torso. Psion retains levitation. Existing 19 classes and encounter persistence unchanged. Automated rigid routing, foundation and encounter tests passed; live visual acceptance remains outstanding. Cutouts are derived from existing paintings, not new painted animation frames.

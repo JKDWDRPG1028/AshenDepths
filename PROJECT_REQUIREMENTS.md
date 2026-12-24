@@ -13,3 +13,6 @@
 
 - Living enemy identity and HP must survive population updates and cavern round trips. Special enemies must not be truncated by ordinary population caps.
 - New grounded classes require matching original contact/passing pose assets; shared timing alone is not acceptance. Psion intentionally levitates.
+
+## v7.11 animation regression requirement
+Grounded underground heroes use rigid separated limb layers; torso remains fixed during gait and attacks. Arms and weapons articulate with gait and attack phase. Psion intentionally levitates. No whole-body mesh stretching for grounded underground heroes. Cutout seams, hidden limb reconstruction and weapon motion require visual acceptance in all four directions; routing tests alone are not acceptance.
