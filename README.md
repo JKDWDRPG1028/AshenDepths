@@ -35,3 +35,6 @@ Update over v7.10. Three grounded underground heroes use rigid cutout layers wit
 
 ## v8.0 pixel actors
 Install over v7.12. Pixel atlas replaces combat actor rendering; original portraits and environment retained. Generated artwork uses shared archetypes, not bespoke hand-drawn art.
+
+## v8.2 illustrated idle preview
+Replaces only south-facing idle frames for all 23 heroes with extracted illustrated artwork. All other frames and enemies remain v8.1. Experimental, not final animation overhaul.
