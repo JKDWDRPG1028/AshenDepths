@@ -1,6 +1,6 @@
 'use strict';
 // Known-release shell, with all world art and executable code embedded in index.html.
-const VERSION='8.11.0-spectral',CACHE='ashen-depths-'+VERSION+'-'+self.registration.scope;
+const VERSION='8.13.0-spectral-blend',CACHE='ashen-depths-'+VERSION+'-'+self.registration.scope;
 const ROOT=new URL('./',self.registration.scope),SHELL=new URL('index.html?v='+VERSION,ROOT).href;
 const ASSETS=['pixel-actors.png','rig-darkelf.webp','rig-tinkerer.webp','rig-deepdwarf.webp','hero-darkelf-walk-south.webp','realm-landscape.png','realm-creatures.png','realm-banner.png','art-props.png','art-characters.png','art-portraits.png','art-keep.png','world-tiles.png','world-props.png','dark-heroes.webp','dark-bestiary.webp','dark-heroes-north.webp','dark-heroes-east.webp','dark-bestiary-north.webp','dark-bestiary-east.webp','dark-portraits.webp','dark-actions-south.webp','dark-actions-east.webp','dark-actions-north.webp','dark-gait-south.webp','dark-gait-east.webp','dark-gait-north.webp','icon.png','icon-192.png','icon-512.png','manifest.webmanifest'];
 const within=url=>url.origin===ROOT.origin&&url.pathname.startsWith(ROOT.pathname);
@@ -8,7 +8,7 @@ async function install(){
  const cache=await caches.open(CACHE);
  // Demand a fresh and matching shell before this worker can become active.
  const response=await fetch(SHELL,{cache:'reload'});
- if(!response.ok||!(await response.clone().text()).includes('data-ashen-build="8.11.0-spectral"'))throw Error('Waiting for matching release');
+ if(!response.ok||!(await response.clone().text()).includes('data-ashen-build="8.13.0-spectral-blend"'))throw Error('Waiting for matching release');
  await cache.put(SHELL,response);
  await Promise.allSettled(ASSETS.map(async name=>{let url=new URL(name,ROOT).href,res=await fetch(url,{cache:'reload'});if(res.ok)await cache.put(url,res)}));
  await self.skipWaiting();
@@ -34,7 +34,7 @@ self.addEventListener('fetch',e=>{
     let res=await fetch(e.request,{cache:'no-store'});
     if(res.ok){let text=await res.clone().text();
      // Never replace the verified shell with an outdated partial CDN response.
-     if(text.includes('data-ashen-build="8.11.0-spectral"'))await cache.put(SHELL,res.clone());
+     if(text.includes('data-ashen-build="8.13.0-spectral-blend"'))await cache.put(SHELL,res.clone());
      else if(!/data-ashen-build="[^"]+"/.test(text))return await cache.match(SHELL)||res;
      return res;
     }
